@@ -227,8 +227,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   El nombre igual se guarda en Firebase (`por`, `pasadoPor`, `rechazo.por`, `publicadoPor`, historial).
   **Etapas** (a pedido de Guillermo, para arrancar de a poco): el admin elige en Celulares, en la fila de la División, el botón
   "Etapa N" (cada toque avanza 1 → 2 → 3; campo `etapa` en `division_*`, sin campo = 3). 1 (de práctica): D e I, cambiar a mano,
-  Feriados y Colores, **sin ⬆ Publicar** (queda solo en esa PC) y sin Cambios (ni banco, ni rayitas de pedidos, ni acuerdos sin
-  avalar en D; tocar una celda la cambia a mano). 2: + ⬆ Publicar y Cambios (banco, Acordados, Pasar a lo oficial, Rechazar, Autorizar, Cambio de palabra). 3: + 🖨 Ticket. Solo esconde
+  Feriados y Colores, **sin ⬆ Publicar** (queda solo en esa PC) y sin Cambios (ni banco ni acuerdos sin avalar en D). Sí ve las rayitas de
+  los pedidos sin acordar y al tocarlas el pedido, solo para mirar (sin Autorizar ni Me sirve; `soloVer` en `openPedido`, a pedido
+  de Guillermo); tocar cualquier otra celda la cambia a mano. 2: + ⬆ Publicar y Cambios (banco, Acordados, Pasar a lo oficial, Rechazar, Autorizar, Cambio de palabra). 3: + 🖨 Ticket. Solo esconde
   cosas en la PC de la División (`etapaDiv`, `divSinCambios`, `divSinTicket`, clase `div-sin-cambios`); admin y usuarios ven todo.
   **Borrador compartido** (a pedido de Guillermo): lo que la División cambia y no publicó (turnos en ámbar, feriados y colores) no queda solo en la PC:
   va a `borrador_cajeros/{mes}` (`e["<legajo>_<día>"] = {c, n, t}`, `fer`, `col`, `let`) y lo ven al instante todos los de la División en

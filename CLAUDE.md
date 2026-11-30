@@ -243,6 +243,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   cualquier aparato (`startBorrador`, `aplicarBorrador`, `borrTurno`, `borrFeriados`, `borrColores`; enganchado en `saveEdit`/`removeEdit`/`saveFeriados`/`saveColorOverrides`).
   En el cuadro del turno dice "✎ Lo cambió Nombre (fecha)" (`shiftBorr`, `borrQuien`). ⬆ Publicar lo saca del borrador (`borrSacar`).
   Lo que una PC tenía sin publicar de antes se sube la primera vez. El admin no lo usa. Reglas: `REGLAS-FIREBASE-BORRADOR.md`.
+  **El admin también pasa acordados a lo oficial** desde Acordados ("Pasar a lo oficial", misma `oficializarAcuerdo`, sin `pasadoPor`).
+  Antes tenía "Ya lo pasé", que solo marcaba `pasado` sin tocar lo oficial (caso Nemaric/Paz: en la D se veía avalado y a los dos
+  les seguía en azul). Si un acuerdo quedó `pasado` sin estar en lo oficial (`acuerdoEnOficial`), el botón vuelve a aparecer.
   **Lo avalado NO queda trabado** (a pedido de Guillermo, se sacó la traba): el dueño puede cambiar su turno, pedir
   cambio y responder "Me sirve" con las reglas de siempre, y la app no le menciona a la División.
   **Horas extra** (solo cajeros): en el almanaque de cada uno las ve esa persona, el admin y la División (`renderOtSummary`,

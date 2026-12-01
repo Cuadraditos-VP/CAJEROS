@@ -1496,6 +1496,19 @@ function chequear(nombre, cond, detalle) {
       await C.evaluate(() => document.getElementById("festejoOk").click()); await wait(800);
       await C.reload(); await wait(2500);
       chequear("y después de verla no se repite", !(await festejo()).abierto && !be.st[YOC]["uC"].festPend, be.st[YOC]["uC"]);
+      if (html.includes("fuegosArtificiales")) {
+        // Festejo de los 250 usos: estrellas + fuegos artificiales y agradece la colaboración (una sola vez)
+        be.st[YOC]["uC"].ab = 249;
+        await C.reload(); await wait(3500);
+        const f2 = await festejo();
+        const f2b = await C.evaluate(() => ({ num: document.querySelector("#festejo .festejo-num").textContent,
+          txt: document.getElementById("festejoTxt").textContent, fuegos: document.querySelectorAll("#festejo .chispa, #festejo .cohete").length }));
+        chequear("al llegar a los 250 usos: estrellas, fuegos artificiales y agradece la colaboración",
+          abC() === 250 && f2.abierto && f2.estrellas > 10 && f2b.num === "250" && /colaboración/.test(f2b.txt) && f2b.fuegos > 0, { ab: abC(), f2, f2b });
+        await C.evaluate(() => document.getElementById("festejoOk").click());
+        await C.reload(); await wait(2500);
+        chequear("y el de 250 no se repite", !(await festejo()).abierto && abC() === 251, { ab: abC() });
+      }
     }
     const usoAd = await AD.evaluate(id => {
       renderCelulares();

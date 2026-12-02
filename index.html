@@ -381,6 +381,7 @@
       text-shadow: 0 0 3px white;
       pointer-events: none;
     }
+    .restaurar-todo-btn { display: block; width: 100%; margin-top: 12px; }
     .palette-actions {
       margin-top: 14px;
       display: flex;
@@ -2057,6 +2058,7 @@
         <button type="button" class="lineas-btn" data-lineas="claro"><i style="background:#E5E7EB"></i>Gris claro</button>
         <button type="button" class="lineas-btn" data-lineas="oscuro"><i style="background:#6B7280"></i>Gris oscuro</button>
       </div>
+      <button type="button" class="btn btn-clear restaurar-todo-btn" id="restaurarTodoColores">↺ Restaurar todo al original</button>
       <div class="palette-actions">
         <button class="btn btn-clear" id="resetColor">Restablecer este</button>
         <button class="btn btn-done" id="doneColors">Listo</button>
@@ -9650,6 +9652,33 @@
       if (pubL) textMap[colorEditCode] = pubL; else delete textMap[colorEditCode];
       refreshColorsEverywhere();
     });
+    // Colores originales (a pedido de Guillermo, 2/12/2026: los que estaban publicados en diciembre 2026).
+    // "↺ Restaurar todo al original" deja todos los turnos con estos colores y letras; para que lo vean todos, ⬆ Publicar.
+    const COLORES_ORIGINALES = {
+      "MD": "#FFAE6B", "MS": "#FFB8FF", "T3": "#FFD966", "T": "#FFFFFF", "TE": "#B6DC8F", "N": "#44976B",
+      "E1": "#5DC8C0", "E": "#315FB9", "X": "#8848A3", "F": "#DF7272", "LAO": "#595340", "T1": "#F5F5DC",
+      "14F": "#FF6B6B", "LIC": "#C9C9C9", "C/A": "#374151", "FC": "#FFE0B2", "DV": "#CCCCCC", "LINEAS": "#E5E7EB"
+    };
+    const LETRAS_ORIGINALES = { "MS": "#000000", "LIC": "#43310F" };   // los demás: letras automáticas
+    function restaurarTodoColores() {
+      if (!puedeColores()) return;
+      if (!confirm("¿Volver todos los colores (fondo, letras y líneas) a los originales?\n\nQueda en este dispositivo; para que lo vean todos, tocá ⬆ Publicar.")) return;
+      Object.keys(COLORES_ORIGINALES).forEach(k => {
+        const v = COLORES_ORIGINALES[k];
+        if (toHex6(colorMap[k]) !== v) { colorOverrides[k] = v; colorMap[k] = v; }
+      });
+      Object.keys(Object.assign({}, textMap, letrasOverrides, LETRAS_ORIGINALES)).forEach(k => {
+        const v = LETRAS_ORIGINALES[k] || "";
+        if (String(textMap[k] || "").toUpperCase() === v) return;
+        letrasOverrides[k] = v;
+        if (v) textMap[k] = v; else delete textMap[k];
+      });
+      saveColorOverrides();
+      saveLetrasOverrides();
+      refreshColorsEverywhere();
+      showShareToast(pendingColors().length ? "Colores originales puestos. Para que los vean todos, tocá ⬆ Publicar." : "Ya estaban los colores originales.");
+    }
+    document.getElementById("restaurarTodoColores").addEventListener("click", restaurarTodoColores);
     function openColors() {
       if (!puedeColores()) return;
       colorEditCode = null;

@@ -212,7 +212,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   noviembre 2026, para todo el mes (a pedido de Guillermo, para presentarlo en la División), lo publicado (admin o División) antes del 27/11 3:20 (según `changedAt`) no
   aparece en la D; lo publicado después sí, y los pedidos del banco siempre. Si se vuelve a subir el mes con ↑ JSON se
   pierde `changedAt` y todo lo de esos días queda oculto. NO muestra lo que los demás usuarios
-  cambiaron a mano (propios, CJ) mientras no pase a lo oficial. Esquinita naranja = acordado entre los dos (falta
+  cambiaron a mano (propios, CJ) mientras no pase a lo oficial. (En jefes, desde la etapa 2, la D sí muestra lo que cada uno
+  publicó en su fila; en cajeros se probó el 2/12 y Guillermo pidió dejarlo como antes: **no ponerlo acá**.) Esquinita naranja = acordado entre los dos (falta
   avalarlo), verde = avalado (pasado a lo oficial, autorizado, de palabra o publicado a mano por la División). En D se
   cambian turnos a mano igual que en A (ámbar hasta que la División toca ⬆ Publicar; ahí pasan a verde); tocar una celda de un cambio acordado abre Acordados filtrado a ese
   cambio (`abrirCeldaD`, `acuFiltro`, con "Ver todos" y "✎ Cambiar a mano") para pasarlo a lo oficial, imprimir el

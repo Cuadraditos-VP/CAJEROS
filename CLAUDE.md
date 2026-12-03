@@ -161,9 +161,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   En su propia fila, lo que oficializó el admin o la División (igual a lo oficial pero distinto de la inicial) va con
   esquinita **verde** (`ofi` → clase `oficial`) y lo que publicó él, azul (a pedido de Guillermo, para distinguirlos).
   **El admin** en la vista A lo ve igual en todas las filas: verde = oficial, azul = lo cambió el dueño (a pedido de Guillermo, 29/11).
-  **Lo que cambió la División lo ven todos en verde en todas las filas** (a pedido de Guillermo, 3/12: a mano, autorizado,
-  acuerdo avalado o de palabra; `publicadoPor` sin `adm`, `ppMesActual` en `cellMark`), aunque lo haya vuelto a lo de la inicial.
-  Lo que publicó el admin sigue viéndose solo en la fila propia.
+  **Lo oficial que cambió la División o el admin lo ven todos en verde en todas las filas** (a pedido de Guillermo, 3/12; igual
+  que en jefes), aunque lo hayan vuelto a lo de la inicial (`publicadoPor`, `ppMesActual` en `cellMark`). El ⬆ Publicar del admin
+  y "Pasar a lo oficial" de CJ anotan `publicadoPor[k] = {n: "admin", t, adm: 1}` (`publicadoPorAdmin`; antes lo borraban).
+  Al empleado no le llega aviso por lo del admin (a pedido de Guillermo).
 - **Colores fijos** (a pedido de Guillermo): la app se ve igual con el celular en modo claro u oscuro
   (`<meta name="color-scheme" content="only light">` y `color-scheme: only light` en `:root`), para que Chrome/Samsung no la oscurezcan.
 - **Nube del iPhone**: el iPhone nuevo pone un difuminado debajo de la hora que tapaba los botones de arriba. En

@@ -2928,11 +2928,10 @@
       const ini = INITIAL_CODES[pi];
       // En su propia fila, el usuario común ve en verde lo que oficializó el admin o la División
       // (y en azul lo que publicó él), para distinguirlos. El admin lo ve así en todas las filas.
-      // Lo que cambió la División (a mano, autorizado, acuerdo avalado o de palabra) lo ven todos en verde, en todas las filas
-      // (a pedido de Guillermo, 3/12), aunque haya vuelto a lo de la inicial. Lo del admin, solo el dueño y el admin.
-      const xDiv = viewMode === "actual" ? ppMesActual()[(people[pi] || {}).id + ":" + di] : null;
-      if (xDiv && !xDiv.adm) return "ofi";
-      if (ini && shown !== (ini[di] || "")) return viewMode === "actual" && (currentUser === "ADMIN" || esMiFila(people[pi] || {})) ? "ofi" : azul;
+      // Lo oficial que cambió la División o el admin lo ven todos en verde, en todas las filas (a pedido de Guillermo, 3/12),
+      // aunque lo hayan vuelto a lo de la inicial
+      if (viewMode === "actual" && ppMesActual()[(people[pi] || {}).id + ":" + di]) return "ofi";
+      if (ini && shown !== (ini[di] || "")) return viewMode === "actual" ? "ofi" : azul;
       return "";
     }
     function markClass(pi, di) {
@@ -5527,7 +5526,7 @@
           // Lo que salió del banco (autorizado, acordado, de palabra) ya lo marca su pedido
           if (x.a) continue;
           const difiere = (ofi[di] || "") !== (ini[di] || "");
-          const divMano = !!pp[k] && !x.adm;   // la División lo publicó a mano (aunque haya vuelto a lo de la inicial)
+          const divMano = !!pp[k];   // la División o el admin lo publicaron (aunque haya vuelto a lo de la inicial)
           if (!difiere && !divMano) continue;
           const t = Number(ca[k]) || x.t || 0;
           const ocu = D_OCULTAR_VIEJO[currentMes];
@@ -7658,7 +7657,7 @@
         const crudos = Array.isArray(base.people) ? base.people : [];
         const changedAt = Object.assign({}, base.changedAt || {}, { [key]: version });
         await publicarMes(Object.assign({}, base, {
-          mes: currentMes, changedAt, publicadoPor: publicadoPorSin(base, [key]),
+          mes: currentMes, changedAt, publicadoPor: publicadoPorAdmin(base, [key]),
           people: people.map((x, i) => Object.assign({}, crudos.find(y => String(y.id) === String(x.id)) || {},
             { id: x.id, name: x.name, codes: tp.codes[i] }))
         }));
@@ -7743,7 +7742,7 @@
           const changedAt = Object.assign({}, base.changedAt || {});
           tp.cambiados.forEach(k => { changedAt[k] = data.version; });
           await publicarMes(Object.assign({}, base, {
-            mes: currentMes, changedAt, publicadoPor: publicadoPorSin(base, tp.cambiados),
+            mes: currentMes, changedAt, publicadoPor: publicadoPorAdmin(base, tp.cambiados),
             people: people.map((p, i) => Object.assign({}, crudos.find(x => String(x.id) === String(p.id)) || {},
               { id: p.id, name: p.name, codes: tp.codes[i] }))
           }));
@@ -8335,9 +8334,12 @@
     document.getElementById("closeHist").addEventListener("click", () => document.getElementById("histOverlay").classList.remove("open"));
 
     // Lo que el admin ya tenía anotado de quién publicó cada celda, sin las que publica ahora
-    function publicadoPorSin(prev, keys) {
+    // Lo que publica el admin también queda anotado (adm: 1), para verlo en verde aunque vuelva a lo de la inicial (3/12).
+    // Al empleado no le llega aviso por esto (a pedido de Guillermo).
+    function publicadoPorAdmin(prev, keys) {
       const pp = Object.assign({}, (prev && prev.publicadoPor) || {});
-      (keys || []).forEach(k => { delete pp[k]; });
+      const t = Date.now();
+      (keys || []).forEach(k => { pp[k] = { n: "admin", t, adm: 1 }; });
       return pp;
     }
     // Cambia en lo oficial solo esas celdas ({ id, di, code }), leyendo lo último de Firebase

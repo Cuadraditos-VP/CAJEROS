@@ -8066,6 +8066,7 @@
       if (divisionDoc) { divisionDoc = null; setDivisionUI(); }
     }
     function setDivisionUI() {
+      try { actualizarBtnChats(); } catch (e) {}
       document.body.classList.toggle("is-division", soyDivision());
       try { startBorrador(); } catch (e) { console.warn(e); }
       // Si cambia la etapa, la vista D se vuelve a armar (en la 1 no muestra los acuerdos sin avalar)
@@ -10198,7 +10199,7 @@
       const n = noLeidosCon("admin") + misCharlas().reduce((s, c) => s + noLeidosCon(c.id), 0);
       if (n) b.dataset.n = n; else delete b.dataset.n;
       const lg = document.getElementById("logoChats");
-      if (lg && LOGO_CHATS) { if (n) lg.dataset.n = n; else delete lg.dataset.n; }
+      if (lg && LOGO_CHATS) { if (n && lg.classList.contains("puede")) lg.dataset.n = n; else delete lg.dataset.n; }
     }
     function renderChats() {
       const lista = document.getElementById("chatsLista");
@@ -10317,8 +10318,10 @@
       // Escondido por ahora (a pedido de Guillermo, 3/12: "después vemos"). Para volver a mostrarlo: MOSTRAR_CHATS_ARRIBA = true
       if (b) b.style.display = (MOSTRAR_CHATS_ARRIBA && currentUser !== "ADMIN" && miLegajo && !soyExterno()) ? "" : "none";
       const lg = document.getElementById("logoChats");
-      if (lg) lg.classList.toggle("puede", LOGO_CHATS && currentUser !== "ADMIN" && !!miLegajo && !soyExterno());
+      // La División no lo usa (a pedido de Guillermo, 3/12)
+      if (lg) lg.classList.toggle("puede", LOGO_CHATS && currentUser !== "ADMIN" && !!miLegajo && !soyExterno() && !soyDivision());
       if (lg && lg.classList.contains("puede")) novedadLogo();
+      else { const g = document.getElementById("logoNovedad"); if (g) g.remove(); }
       actualizarBadgeChats();
     }
     (function charlas() {

@@ -1881,7 +1881,7 @@
     .logo-chats { position: relative; display: inline-flex; flex-shrink: 0; }
     .logo-chats.puede { cursor: pointer; }
     /* Globito de novedad (una sola vez): "tocá el chalequito" */
-    #logoNovedad { position: fixed; z-index: 1400; max-width: 260px; background: #1f2937; color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 0.92rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+    #logoNovedad { position: fixed; z-index: 990; max-width: 260px; background: #1f2937; color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 0.92rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
     #logoNovedad::before { content: ""; position: absolute; top: -7px; left: var(--flecha, 20px); border: 7px solid transparent; border-top: 0; border-bottom-color: #1f2937; }
     #logoNovedad b { color: #fdba74; }
     #logoNovedad button { margin-top: 10px; width: 100%; border: 0; border-radius: 8px; padding: 8px; background: #ea580c; color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
@@ -2054,6 +2054,7 @@
       </div>
       <div id="shiftAlcance"></div>
       <div id="shiftBorr" class="ped-note info" style="display:none;margin:0 0 8px"></div>
+      <div id="shiftIni" style="display:none;margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#f1f5f9;border:1px solid #e2e8f0;font-size:0.88rem;color:#334155"></div>
       <button type="button" class="bd-pedir" id="shiftPedir" style="display:none;margin:0 0 10px">⇄ Pedir cambio</button>
       <div class="shift-grid" id="shiftGrid"></div>
       <div class="comment-box" style="margin-top:10px;text-align:left">
@@ -8709,6 +8710,7 @@
         ? ("Horas extra de este turno: " + fmtHoras(he) + " · " + code + " · " + kindTxt)
         : ("Horas extra de este turno: 0 h" + (code ? " · " + code : ""));
     }
+    function escHtmlIni(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
     function openShiftPicker(pi, di) {
       if (pedidosMode) { openPedido(pi, di); return; }
       if (viewMode !== "actual" && viewMode !== "division") return;
@@ -8729,6 +8731,14 @@
       if (cEl) cEl.value = getComment(pi, di);
       // En su propia fila: botón para pedir cambio de ese día (o ver el pedido que ya tiene)
       // División: quién de la División probó este cambio (borrador compartido)
+      // Si ese día está cambiado, cuál era el turno en la programación inicial (a pedido de Guillermo, 3/12)
+      const iniEl = document.getElementById("shiftIni");
+      if (iniEl) {
+        const ini = ((INITIAL_CODES[pi] || [])[di] || "").trim(), ahora = ((codesFor(pi) || [])[di] || "").trim();
+        const cambiado = !!INITIAL_CODES[pi] && ini.toUpperCase() !== ahora.toUpperCase();
+        iniEl.style.display = cambiado ? "" : "none";
+        iniEl.innerHTML = cambiado ? "Turno inicial: <b>" + (ini ? escHtmlIni(ini) : "sin turno") + "</b>" + (ahora ? " · ahora: <b>" + escHtmlIni(ahora) + "</b>" : "") : "";
+      }
       const bq = document.getElementById("shiftBorr"), qv = borrQuien(pi, di);
       if (bq) {
         bq.style.display = qv ? "" : "none";

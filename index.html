@@ -1880,6 +1880,11 @@
     /* Logo (chalequito) = mensajes: tocarlo abre la lista de charlas; puntito rojo = sin leer */
     .logo-chats { position: relative; display: inline-flex; flex-shrink: 0; }
     .logo-chats.puede { cursor: pointer; }
+    /* Globito de novedad (una sola vez): "tocá el chalequito" */
+    #logoNovedad { position: fixed; z-index: 1400; max-width: 260px; background: #1f2937; color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 0.92rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+    #logoNovedad::before { content: ""; position: absolute; top: -7px; left: var(--flecha, 20px); border: 7px solid transparent; border-top: 0; border-bottom-color: #1f2937; }
+    #logoNovedad b { color: #fdba74; }
+    #logoNovedad button { margin-top: 10px; width: 100%; border: 0; border-radius: 8px; padding: 8px; background: #ea580c; color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
     .logo-chats[data-n]::after { content: attr(data-n); position: absolute; top: -6px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #dc2626; color: #fff; font-size: 0.65rem; font-weight: 800; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
     /* Tu fila: nombre con fondo suave y una barra al costado */
     tr.mi-fila td.person-id, tr.mi-fila td.person-name { background: #ccfbf1 !important; color: #115e59 !important; font-weight: 800; }
@@ -10271,12 +10276,39 @@
     var MOSTRAR_CHATS_ARRIBA = false;
     // Solo cajeros (a pedido de Guillermo, 3/12): el logo (chalequito) abre los mensajes y lleva el puntito rojo
     var LOGO_CHATS = true;
+    // La primera vez, un globito avisa la novedad (una sola vez por celular; a pedido de Guillermo, 3/12)
+    const NOVEDAD_LOGO_KEY = PROP_PREF + "NovedadLogo";
+    var novedadLogoT = null;
+    function novedadLogo() {
+      if (novedadLogoT || document.getElementById("logoNovedad")) return;
+      try { if (localStorage.getItem(NOVEDAD_LOGO_KEY)) return; } catch (e) { return; }
+      const intentar = () => {
+        novedadLogoT = null;
+        const lg = document.getElementById("logoChats");
+        if (!lg || !lg.classList.contains("puede")) return;
+        // Espera a que no haya ninguna ventana abierta (clave, festejo, novedades…)
+        const r = lg.getBoundingClientRect();
+        if (document.querySelector(".open") || document.hidden || !r.width) { novedadLogoT = setTimeout(intentar, 3000); return; }
+        const g = document.createElement("div");
+        g.id = "logoNovedad";
+        g.innerHTML = '<b>¡Novedad!</b> Tocá el chalequito para escribirle al administrador y ver tus mensajes. Si te escriben, te aparece un puntito rojo.<button type="button">Entendido</button>';
+        document.body.appendChild(g);
+        const izq = Math.max(8, Math.min(r.left - 10, innerWidth - g.offsetWidth - 8));
+        g.style.left = izq + "px"; g.style.top = (r.bottom + 10) + "px";
+        g.style.setProperty("--flecha", Math.max(8, r.left + r.width / 2 - izq - 7) + "px");
+        const cerrar = () => { try { localStorage.setItem(NOVEDAD_LOGO_KEY, "1"); } catch (e) {} g.remove(); };
+        g.querySelector("button").addEventListener("click", cerrar);
+        lg.addEventListener("click", cerrar, { once: true });
+      };
+      novedadLogoT = setTimeout(intentar, 1500);
+    }
     function actualizarBtnChats() {
       const b = document.getElementById("btnChats");
       // Escondido por ahora (a pedido de Guillermo, 3/12: "después vemos"). Para volver a mostrarlo: MOSTRAR_CHATS_ARRIBA = true
       if (b) b.style.display = (MOSTRAR_CHATS_ARRIBA && currentUser !== "ADMIN" && miLegajo && !soyExterno()) ? "" : "none";
       const lg = document.getElementById("logoChats");
       if (lg) lg.classList.toggle("puede", LOGO_CHATS && currentUser !== "ADMIN" && !!miLegajo && !soyExterno());
+      if (lg && lg.classList.contains("puede")) novedadLogo();
       actualizarBadgeChats();
     }
     (function charlas() {

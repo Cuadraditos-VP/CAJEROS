@@ -2928,6 +2928,10 @@
       const ini = INITIAL_CODES[pi];
       // En su propia fila, el usuario común ve en verde lo que oficializó el admin o la División
       // (y en azul lo que publicó él), para distinguirlos. El admin lo ve así en todas las filas.
+      // Lo que cambió la División (a mano, autorizado, acuerdo avalado o de palabra) lo ven todos en verde, en todas las filas
+      // (a pedido de Guillermo, 3/12), aunque haya vuelto a lo de la inicial. Lo del admin, solo el dueño y el admin.
+      const xDiv = viewMode === "actual" ? ppMesActual()[(people[pi] || {}).id + ":" + di] : null;
+      if (xDiv && !xDiv.adm) return "ofi";
       if (ini && shown !== (ini[di] || "")) return viewMode === "actual" && (currentUser === "ADMIN" || esMiFila(people[pi] || {})) ? "ofi" : azul;
       return "";
     }
@@ -4784,6 +4788,17 @@
     function fechaAviso(mes, dia) {
       return mes === currentMes && DAY_LABELS[dia - 1] ? fechaTxt(dia - 1) : dia + "/" + Number(String(mes).slice(5));
     }
+    // Doc oficial del mes (turnos, changedAt, publicadoPor)
+    function docMesOficial(m) { return MES_DATA[m]; }
+    const AVISO_DIV_MANO_DESDE = new Date(2026, 11, 3).getTime();   // avisos de "la División cambió tu turno": desde el 3/12/2026
+    // publicadoPor del mes que se está mirando (se guarda un momento: cellMark lo pide por cada celda)
+    let ppMemo = { mes: null, t: 0, pp: {} };
+    function ppMesActual() {
+      const now = Date.now();
+      if (ppMemo.mes !== currentMes || now - ppMemo.t > 300)
+        ppMemo = { mes: currentMes, t: now, pp: ((docMesOficial(currentMes) || {}).publicadoPor) || {} };
+      return ppMemo.pp;
+    }
     function calcAvisos() {
       const yo = String(miLegajo), out = [];
       Object.keys(pedidosDocs).forEach(k => {
@@ -4846,6 +4861,23 @@
           const ofi = p ? ((p.codes || [])[di] || "") : "";
           out.push({ k: "x:" + k + ":" + dk + ":" + (ds.t || 0), tipo: "x", t: ds.t || 0,
             txt: (ds.por ? escH(laDivision(ds.por)) : "El admin") + " descartó tu cambio del " + fechaAviso(d.mes, di + 1) + " (" + (ds.c || "vacío") + "). Vuelve a " + (ofi || "vacío") + "." });
+        });
+      });
+      // La División cambió a mano un turno de su fila y lo publicó (a pedido de Guillermo, 3/12; solo de ahí en adelante)
+      if (miLegajo) AVAILABLE_MESES.forEach(mes => {
+        const fb = docMesOficial(mes), pp = fb && fb.publicadoPor;
+        if (!pp || !Array.isArray(fb.people)) return;
+        Object.keys(pp).forEach(key => {
+          const x = pp[key] || {};
+          if (x.adm || x.a || !x.n || (Number(x.t) || 0) < AVISO_DIV_MANO_DESDE) return;
+          const cut = key.lastIndexOf(":");
+          if (key.slice(0, cut) !== yo) return;
+          const di = Number(key.slice(cut + 1));
+          const per = fb.people.find(q => String(q.id) === yo);
+          const c = per && Array.isArray(per.codes) ? String(per.codes[di] || "") : "";
+          out.push({ k: "dm:" + mes + ":" + key + ":" + (x.t || 0), tipo: "z", t: x.t || 0,
+            txt: "✅ " + escH(laDivision(x.n)) + " cambió tu turno del " + fechaAviso(mes, di + 1) + ": ahora " +
+              (c ? "tenés <b>" + escH(c) + "</b>" : "ese día quedó vacío") + ". Ya está en la programación oficial." });
         });
       });
       if (currentUser === "ADMIN") avisosAdmin().forEach(a => out.push(a));

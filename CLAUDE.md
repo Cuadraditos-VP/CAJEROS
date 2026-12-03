@@ -124,6 +124,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   "Acordados" y "Celulares" (admin) y "¿Quién sos?" están arriba de ese cuadro.
 - **Avisos** ("Novedades de tus cambios"): interesados en tu pedido, confirmación, pedido
   cerrado con otro, admin lo pasó a lo oficial, admin descartó tu cambio.
+  **La División cambió tu turno** (a pedido de Guillermo, 3/12): cuando la División publica a mano un turno de alguien
+  (`publicadoPor` sin `a` ni `adm`), al dueño le llega "La División cambió tu turno del N: ahora tenés X" (en `calcAvisos`,
+  solo lo publicado desde el 3/12/2026: `AVISO_DIV_MANO_DESDE`). Un aviso por celda (el último).
   Si alguien respondió "Me sirve" a tu pedido y falta confirmar, queda un cartel naranja fijo abajo (`avisoFijo`,
   `actualizarAvisoFijo`) que abre el pedido (`abrirMiPedido`); en Android vibra. Notificaciones push: Guillermo no las quiere.
 - **CJ** (vista del admin): los cambios que manda cada celular (colección `cj_cajeros`),
@@ -158,6 +161,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   En su propia fila, lo que oficializó el admin o la División (igual a lo oficial pero distinto de la inicial) va con
   esquinita **verde** (`ofi` → clase `oficial`) y lo que publicó él, azul (a pedido de Guillermo, para distinguirlos).
   **El admin** en la vista A lo ve igual en todas las filas: verde = oficial, azul = lo cambió el dueño (a pedido de Guillermo, 29/11).
+  **Lo que cambió la División lo ven todos en verde en todas las filas** (a pedido de Guillermo, 3/12: a mano, autorizado,
+  acuerdo avalado o de palabra; `publicadoPor` sin `adm`, `ppMesActual` en `cellMark`), aunque lo haya vuelto a lo de la inicial.
+  Lo que publicó el admin sigue viéndose solo en la fila propia.
 - **Colores fijos** (a pedido de Guillermo): la app se ve igual con el celular en modo claro u oscuro
   (`<meta name="color-scheme" content="only light">` y `color-scheme: only light` en `:root`), para que Chrome/Samsung no la oscurezcan.
 - **Nube del iPhone**: el iPhone nuevo pone un difuminado debajo de la hora que tapaba los botones de arriba. En

@@ -2962,7 +2962,15 @@
     // Días sin programación (a pedido de Guillermo): toda la columna va de un gris parejo, sin turnos ni toques
     // (salvo LAO y LIC, que se ven encima). Días del mes (1, 2, …). Diciembre 2026: 24, 25 y 31.
     const DIAS_CERRADOS_BY_MES = { "2026-12": [24, 25, 31] };
-    function esDiaCerrado(di) { return (DIAS_CERRADOS_BY_MES[currentMes] || []).includes(di + 1); }
+    // Ajustes del mes que vienen en el archivo del mes (así un mes especial no necesita cambiar la app):
+    //   "diasCerrados": [24, 25, 31]   días en gris para todos (sin turnos)
+    //   "grupos": [{"name": "Grupo 1", "count": 10}, …]   cuántos van en cada grupo (ver setGroupsFor)
+    // Si el archivo no los trae, se usa lo de acá (DIAS_CERRADOS_BY_MES, GROUPS_BY_MES).
+    function diasCerradosDe(data, key) {
+      const v = data && Array.isArray(data.diasCerrados) ? data.diasCerrados : null;
+      return v ? v.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 31) : (DIAS_CERRADOS_BY_MES[key] || []);
+    }
+    function esDiaCerrado(di) { return diasCerradosDe(MES_DATA[currentMes], currentMes).includes(di + 1); }
     const PASAN_SOBRE_CERRADO = ["LAO", "LIC"];
     // Solo si es una LAO/LIC de verdad: sigue (pasando por días grises) hasta algún día normal con el mismo código.
     // Una LIC puesta solo en los días grises (para marcarlos) queda gris.
@@ -8453,6 +8461,7 @@
         letras: Object.assign({}, textMap),
         feriados: feriados.map(d => d + 1),
         grupos: GROUPS.map(g => ({ name: g.name, count: g.count })),
+        diasCerrados: diasCerradosDe(MES_DATA[currentMes], currentMes).slice(),
         people: people.map((p, pi) => {
           const notes = [];
           for (let d = 0; d < DAYS; d++) notes.push(getComment(pi, d) || "");

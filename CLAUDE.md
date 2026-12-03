@@ -306,6 +306,17 @@ los turnos, avisar que también hay que tocar esa app.
   registra en `yo_cajeros` como `inv-<código>`. Si se cambia cómo se guardan los turnos o los propios, avisar
   que también hay que tocar las dos Control VP.
 
+## Mes nuevo desde el PDF (a pedido de Guillermo, 3/12)
+Guillermo (o el suplente) pasa el PDF de la programación; se arma `<mes>-<año>.json` y se le **devuelve el archivo** para que lo suba
+desde la app (☰ → ↑ JSON). Nunca va al repo (tiene nombres y legajos). Si el mes ya estaba, lo reemplaza entero.
+- Formato (el mismo que baja ☰ → ↓ JSON, conviene pedir el del mes anterior como modelo): `mes` ("AAAA-MM"), `codigos`, `colores`, `letras`, `feriados` (números de día),
+  `people` = `[{id: legajo (texto), name: "APELLIDO, NOMBRE", codes: [un turno por día, "" si el PDF está vacío]}]` en el orden del PDF.
+- **Ajustes del mes** (van en el archivo, no en el código; `diasCerradosDe` con `MES_DATA`):
+  `diasCerrados: [24, 25, 31]` = días en gris para todos; `grupos: [{name, count}, …]` = cuántos van en cada grupo (`setGroupsFor`, ya existía).
+  Si no vienen, se usa `DIAS_CERRADOS_BY_MES` / `GROUPS_BY_MES` (lo viejo).
+- Preguntar siempre: días en gris, grupos, quién entró o se fue, siglas nuevas y casilleros dudosos. Mostrarle 2 o 3 filas para comparar.
+- El suplente sin GitHub usa el texto de la "Hoja del operador" (lo mismo, para pegar en un chat de Claude).
+
 ## Detalles técnicos útiles
 - **Ahorro de lecturas de Firebase** (a pedido de Guillermo, la app crece): `pedidos_*` y `propios_*` se leen solo de los meses que importan (`mesesALeer`: el anterior, el de hoy, el siguiente y el que se está mirando; consulta `where("mes", "in", …)`). Al elegir otro mes se vuelve a pedir con ese mes (`revisarMesesLeidos`, desde `setMonthGlobals`); no se publica la fila propia de un mes hasta tener lo suyo de Firebase (`mesCargado` en `syncPropios`). La recarga automática no se hace con la app guardada (`document.hidden`). Todo pedido/propio tiene que llevar `mes`.
 - Firebase: Firestore + Auth (anónimo para los celulares, Google para el admin). Admin =

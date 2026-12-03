@@ -1877,6 +1877,10 @@
     /* Logo de la app al lado del mes */
     .app-logo { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
     @media (max-width: 520px) { .app-logo { width: 26px; height: 26px; border-radius: 8px; } }
+    /* Logo (chalequito) = mensajes: tocarlo abre la lista de charlas; puntito rojo = sin leer */
+    .logo-chats { position: relative; display: inline-flex; flex-shrink: 0; }
+    .logo-chats.puede { cursor: pointer; }
+    .logo-chats[data-n]::after { content: attr(data-n); position: absolute; top: -6px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #dc2626; color: #fff; font-size: 0.65rem; font-weight: 800; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
     /* Tu fila: nombre con fondo suave y una barra al costado */
     tr.mi-fila td.person-id, tr.mi-fila td.person-name { background: #ccfbf1 !important; color: #115e59 !important; font-weight: 800; }
     tr.mi-fila td.person-id { box-shadow: inset 4px 0 0 #0f766e; }
@@ -1962,7 +1966,7 @@
         </button>
         <button id="btnOriginalView" class="view-original-btn admin-only" title="Actual">A</button>
         <select id="monthSelect" class="month-select" title="Mes" aria-label="Mes" style="display:none"></select>
-        <img class="app-logo" src="icon-192.png" alt="" aria-hidden="true">
+        <span id="logoChats" class="logo-chats"><img class="app-logo" src="icon-192.png" alt="" aria-hidden="true"></span>
         <h1><span class="title-full" id="titleFull">PROGRAMACIÓN CAJEROS</span><span class="title-short" id="titleShort"></span></h1>
         <button type="button" id="btnFeriados" class="fer-btn admin-only" title="Marcar feriados">Fer</button>
         <button type="button" id="btnColores" class="col-btn admin-only" title="Colores de los turnos" aria-label="Colores de los turnos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.1-.7-.4-1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></button>
@@ -10175,9 +10179,11 @@
     function actualizarBadgeChats() {
       const b = document.getElementById("btnChats");
       if (!b || !chatDocs || !msgDocs) return; // (al arrancar la página todavía no están)
-      if (!puedoChatear()) { delete b.dataset.n; return; }
+      if (!puedoChatear()) { delete b.dataset.n; const lg = document.getElementById("logoChats"); if (lg) delete lg.dataset.n; return; }
       const n = noLeidosCon("admin") + misCharlas().reduce((s, c) => s + noLeidosCon(c.id), 0);
       if (n) b.dataset.n = n; else delete b.dataset.n;
+      const lg = document.getElementById("logoChats");
+      if (lg && LOGO_CHATS) { if (n) lg.dataset.n = n; else delete lg.dataset.n; }
     }
     function renderChats() {
       const lista = document.getElementById("chatsLista");
@@ -10263,15 +10269,25 @@
       } finally { bt.disabled = false; bt.textContent = "Enviar"; }
     }
     var MOSTRAR_CHATS_ARRIBA = false;
+    // Solo cajeros (a pedido de Guillermo, 3/12): el logo (chalequito) abre los mensajes y lleva el puntito rojo
+    var LOGO_CHATS = true;
     function actualizarBtnChats() {
       const b = document.getElementById("btnChats");
       // Escondido por ahora (a pedido de Guillermo, 3/12: "después vemos"). Para volver a mostrarlo: MOSTRAR_CHATS_ARRIBA = true
       if (b) b.style.display = (MOSTRAR_CHATS_ARRIBA && currentUser !== "ADMIN" && miLegajo && !soyExterno()) ? "" : "none";
+      const lg = document.getElementById("logoChats");
+      if (lg) lg.classList.toggle("puede", LOGO_CHATS && currentUser !== "ADMIN" && !!miLegajo && !soyExterno());
       actualizarBadgeChats();
     }
     (function charlas() {
       const ov = document.getElementById("chatsOverlay");
       document.getElementById("btnChats").addEventListener("click", abrirChats);
+      const lg = document.getElementById("logoChats");
+      if (lg) lg.addEventListener("click", () => {
+        // (mantenerlo apretado 3 s es la firma del autor: ahí no abre)
+        if (lg.dataset.largo) { delete lg.dataset.largo; return; }
+        if (LOGO_CHATS && lg.classList.contains("puede")) abrirChats();
+      });
       document.getElementById("closeChats").addEventListener("click", () => ov.classList.remove("open"));
       ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
     })();
@@ -10500,7 +10516,7 @@
     if (!logo) return;
     logo.style.webkitTouchCallout = "none"; logo.draggable = false;
     function soltar() { clearTimeout(t); t = null; }
-    logo.addEventListener("pointerdown", function () { soltar(); t = setTimeout(function () { t = null; cod.classList.add("open"); setTimeout(function () { inp.focus(); }, 50); }, 3000); });
+    logo.addEventListener("pointerdown", function () { soltar(); if (logo.parentNode && logo.parentNode.dataset) delete logo.parentNode.dataset.largo; t = setTimeout(function () { t = null; if (logo.parentNode && logo.parentNode.dataset) logo.parentNode.dataset.largo = "1"; cod.classList.add("open"); setTimeout(function () { inp.focus(); }, 50); }, 3000); });
     ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { logo.addEventListener(ev, soltar); });
     logo.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   })();

@@ -87,6 +87,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   `<mes>_<legajo>`, días como `d0`, `d1`…). Lo de filas ajenas queda solo en ese celular.
   Lo publicado por el usuario manda sobre lo oficial; el admin puede descartarlo y al usuario
   le llega un aviso.
+  El admin y la División (etapa 2+) lo descartan desde el cuadro del turno con "✖ Descartar lo que publicó X" (`shiftDescartar`,
+  `puedeDescartar`; a pedido de Guillermo, 4/12: antes al admin le salía un cartel al tocar la celda). Es la única forma de volver
+  a lo oficial: Restaurar o poner el turno oficial no publica nada y lo del dueño sigue mandando; cambiarlo a otro turno y ⬆ Publicar sí lo reemplaza.
 - **Cambios** (pedidos de cambio de turno, `pedidos_cajeros`): quien pide da su turno de ese
   día y marca lo que **acepta** (`acepta`: uno o varios turnos, `"*"` = cualquiera, o `F`
   ofreciendo sus francos en `francos`). Otros responden "Me sirve"; quien pidió confirma y
@@ -165,6 +168,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **En cajeros, el logo (chalequito) hace de 💬** (a pedido de Guillermo, 3/12; `LOGO_CHATS`, `#logoChats`): tocarlo abre la lista (Administrador + charlas) y lleva el puntito rojo de no leídos. Mantenerlo apretado 3 s sigue siendo la firma del autor (`dataset.largo` evita que abra). En jefes el logo (saco y corbata) hace lo mismo desde el 4/12, pero sin el globito de la novedad. **A la División no le aparece** (a pedido de Guillermo, 3/12; `soyDivision()`, se revisa en `setDivisionUI`). La primera vez sale un globito oscuro debajo del logo con la novedad y "Entendido" (`novedadLogo`, `#logoNovedad`; una sola vez por celular: `localStorage` `<PROP_PREF>NovedadLogo`; espera a que no haya ventanas abiertas).
 - **Turno inicial en el cuadro del turno** (a pedido de Guillermo, 3/12): si el día tocado está cambiado respecto de la programación
   inicial, arriba dice "Turno inicial: X · ahora: Y" (`shiftIni`, compara `INITIAL_CODES` con `codesFor`).
+  En la vista D, si la celda está en verde (publicada), abajo agrega "Avalado por …" (`avaladoPor`, de `publicadoPor`; a pedido de
+  Guillermo, 4/12): "el administrador", o el nombre de quién de la División (lo ven la División y el admin: ya no hay PC compartida, cada uno es División con su legajo).
 - En el cuadro del turno de **su propia fila** ya no sale el cartel "Tu fila: este cambio lo ven todos" (a pedido de Guillermo, 4/12;
   `oculto` en `alcanceDe`). Tampoco el de "Fila de otro: este cambio lo ves solo vos" (4/12).
 - **Pedir cambio desde el cuadro del turno**: al tocar un turno propio (no pasado, no LIC) aparece arriba "⇄ Pedir cambio el N"

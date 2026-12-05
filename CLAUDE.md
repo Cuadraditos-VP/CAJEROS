@@ -185,6 +185,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   con los turnos) y no muestran cartelito al terminar (el botón pasa a "En lo oficial ✓"). En Acordados, a la División no se le repite
   "Lo pasó a lo oficial la División" (al admin sí, con el nombre). El cartel amarillo "para todos, tocá ⬆ Publicar" del cuadro del turno
   a la División solo le sale en un casillero cambiado a mano sin publicar (ámbar; `alcanceDe(pi, di)`).
+- **Ticket y ⬆ Publicar en el cuadro del turno** (a pedido de Guillermo, 6/12): cuando el admin o la División (etapa 2+) cambian un turno a mano,
+  el cuadro no se cierra solo: arriba, en lugar del cartel, quedan **🖨 Ticket** (ticket individual, una sola persona: "Tenía: X · Ahora: Y",
+  `imprimirTicketCelda`, `a.manual` en `ticketHtml`; la División desde la etapa 3) y **⬆ Publicar** (solo esa celda a lo oficial, con `publicarCeldas`;
+  después el cuadro se cierra). `celdaParaPublicar`, `cerrarOSeguirShift`, `publicarCeldaDesdeCuadro`. Los empleados siguen como siempre.
 - En el cuadro del turno de **su propia fila** ya no sale el cartel "Tu fila: este cambio lo ven todos" (a pedido de Guillermo, 4/12;
   `oculto` en `alcanceDe`). Tampoco el de "Fila de otro: este cambio lo ves solo vos" (4/12).
 - **Pedir cambio desde el cuadro del turno**: al tocar un turno propio (no pasado, no LIC) aparece arriba "⇄ Pedir cambio el N"

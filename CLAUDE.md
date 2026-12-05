@@ -253,7 +253,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Colores y feriados** (a pedido de Guillermo): la División tiene arriba un menú ☰ (`btnDivMenu`, `divMenuOverlay`) con Feriados y Colores (`btnFeriadosDiv`,
   `btnColoresDiv`, `puedeColores()`), igual que el admin; su ⬆ Publicar los cuenta y los publica en la colección `cajeros`
   (queda en el historial). Reglas: `REGLAS-FIREBASE-DIVISION.md`.
-  **Número de cambio** (a pedido de Guillermo, 5/12; **por ahora solo en cajeros**): cada cambio que acuerdan dos compañeros lleva un
+  **Número de cambio** (a pedido de Guillermo, 5/12; también en jefes y máquinas): cada cambio que acuerdan dos compañeros lleva un
   número correlativo (Nº 1, 2, 3…, `num` en el pedido) para presentarlo en la División. El contador está en `pedidos_cajeros/numerador`
   (`{n, t}`, sin `mes`: no aparece en las consultas; las reglas de `pedidos_*` ya lo dejan escribir, no hizo falta tocarlas) y se suma en
   la misma transacción que guarda el acuerdo (`guardarAcuerdo`, `siguienteNumero`). Los acordados sin número (de antes, o cerrados con

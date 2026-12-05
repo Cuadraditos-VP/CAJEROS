@@ -10373,8 +10373,11 @@
     const DIV_CHAT = "division";
     var divChatDocs = {}, divChatUnsubs = [];
     function veoChatsDivision() { return puedoChatear() && soyDivision() && etapaDiv() >= 2; }
+    // El admin también los ve, solo para mirar: no contesta ni le avisan (a pedido de Guillermo, 5/12)
+    function adminVeChatsDiv() { return currentUser === "ADMIN"; }
+    var chatsAdmDiv = false; // la lista del logo abierta por el admin, con los mensajes a la División
     function syncChatsDiv() {
-      if (!veoChatsDivision()) {
+      if (!veoChatsDivision() && !adminVeChatsDiv()) {
         if (divChatUnsubs.length) { divChatUnsubs.forEach(u => { try { u(); } catch (e) {} }); divChatUnsubs = []; divChatDocs = {}; }
         return;
       }
@@ -10390,7 +10393,7 @@
             divChatDocs[ch.doc.id] = d;
           });
           primera = false;
-          if (nuevo && !(chatCon && chatCon.div && document.getElementById("mensajeOverlay").classList.contains("open"))) {
+          if (nuevo && veoChatsDivision() && !(chatCon && chatCon.div && document.getElementById("mensajeOverlay").classList.contains("open"))) {
             try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
           }
           if (chatCon) renderMensajes();
@@ -10508,6 +10511,15 @@
         b.addEventListener("click", onClick);
         lista.appendChild(b);
       };
+      // El admin: solo los mensajes a la División, para mirar (sin no leídos)
+      if (chatsAdmDiv) {
+        const cs = divCharlas();
+        if (!cs.length) lista.innerHTML = '<div class="msg-sin">Todavía nadie le escribió a la División.</div>';
+        cs.forEach(c => fila("chat-div", "📨 " + c.name,
+          (String(c.ult.de) === DIV_CHAT ? "División" + (c.ult.porName ? " (" + c.ult.porName + ")" : "") + ": " : "") + c.ult.txt + " · " + msgFecha(c.ult.t), 0,
+          () => abrirChat({ id: c.id, name: c.name, div: true, soloVer: true })));
+        return;
+      }
       // Administrador, siempre arriba
       const yo = String(miLegajo);
       let uAdm = null;
@@ -10535,23 +10547,30 @@
       misCharlas().forEach(c => fila("", c.name, (String(c.ult.de) === yo ? "Vos: " : "") + c.ult.txt + " · " + msgFecha(c.ult.t), noLeidosCon(c.id),
         () => abrirChat({ id: c.id, name: c.name })));
     }
-    function abrirChats() {
-      document.getElementById("chatsOverlay").classList.add("open");
+    function abrirChats(admDiv) {
+      chatsAdmDiv = admDiv === true;
+      const ov = document.getElementById("chatsOverlay");
+      ov.querySelector("h3").textContent = chatsAdmDiv ? "📨 Mensajes a la División" : "💬 Mensajes";
+      ov.querySelector(".msg-ayuda").textContent = chatsAdmDiv
+        ? "Lo que le escriben a la División y lo que ella contesta. Solo para mirar: no podés contestar y no te llegan avisos."
+        : "Para escribirle a un compañero, abrí su almanaque y tocá ✉. Lo que se escriben entre ustedes lo leen solo los dos.";
+      ov.classList.add("open");
       renderChats();
     }
     function abrirChat(per) {
-      chatCon = { id: String(per.id), name: per.name || String(per.id), div: !!per.div };
+      chatCon = { id: String(per.id), name: per.name || String(per.id), div: !!per.div, soloVer: !!per.soloVer };
       msgPara = null;
       document.getElementById("msgTitulo").textContent = (chatCon.id === DIV_CHAT ? "✉ " : chatCon.div ? "📨 " : "💬 ") + chatCon.name;
-      document.getElementById("msgAyuda").textContent = chatCon.id === DIV_CHAT ? "Lo leen los de la División (el administrador no)."
+      document.getElementById("msgAyuda").textContent = chatCon.soloVer ? "Le escribió a la División. Solo para mirar: contesta la División."
+        : chatCon.id === DIV_CHAT ? "Lo leen los de la División (el administrador no)."
         : chatCon.div ? "Le escribió a la División. Lo ven todos los de la División y tu respuesta le llega como \"División\"."
         : "Lo leen solo ustedes dos.";
-      document.getElementById("msgNuevo").hidden = false;
+      document.getElementById("msgNuevo").hidden = chatCon.soloVer;
       document.getElementById("msgTxt").placeholder = "Escribile a " + chatCon.name + "…";
       document.getElementById("mensajeOverlay").classList.add("open");
       msgAbajo = "";
       renderMensajes();
-      setTimeout(() => { try { document.getElementById("msgTxt").focus(); } catch (e) {} }, 50);
+      if (!chatCon.soloVer) setTimeout(() => { try { document.getElementById("msgTxt").focus(); } catch (e) {} }, 50);
     }
     function renderChat() {
       const lista = document.getElementById("msgLista"), otro = chatCon.id;
@@ -10565,13 +10584,13 @@
         const mio = String(m.de) === yo;
         const div = document.createElement("div");
         div.className = "msg-item" + (mio ? "" : " msg-otro");
-        const quien = !mio ? escH(m.deName || otro) : !chatCon.div || String(m.por) === String(miLegajo) ? "Vos" : "La División";
+        const quien = !mio ? escH(m.deName || otro) : chatCon.soloVer ? "División" + (m.porName ? " (" + escH(m.porName) + ")" : "") : !chatCon.div || String(m.por) === String(miLegajo) ? "Vos" : "La División";
         div.innerHTML = '<div class="msg-meta">' + quien + " · " + msgFecha(m.t) + '</div><div class="msg-txt">' + escH(m.txt) + "</div>";
         lista.appendChild(div);
       });
       // Leído: lo que te escribió hasta ahora
       const ult = todos.filter(m => String(m.de) === otro).reduce((t, m) => Math.max(t, m.t || 0), 0);
-      if (ult) { chatVisto(chatCon.div ? "div:" + otro : otro, ult); actualizarBadgeChats(); }
+      if (ult && !chatCon.soloVer) { chatVisto(chatCon.div ? "div:" + otro : otro, ult); actualizarBadgeChats(); }
       const firma = "c" + todos.length;
       if (msgAbajo !== firma) {
         msgAbajo = firma;
@@ -10585,7 +10604,7 @@
       let nom = per ? per.name : "";
       if (!nom) { try { nom = localStorage.getItem("cajYoNombre") || ""; } catch (e) {} }
       const t = Date.now(), dv = chatCon.div && veoChatsDivision();
-      if (chatCon.div && !dv) return;
+      if (chatCon.div && !dv) return; // (el admin solo mira)
       const id = (dv ? DIV_CHAT : yo) + "_" + chatCon.id + "_" + t;
       const data = dv
         ? { de: DIV_CHAT, deName: "División", por: yo, porName: nom, para: chatCon.id, paraName: chatCon.name, uid: fbAuth.currentUser.uid, txt: txt.slice(0, 1000), t, mes: String(currentMes || "") }
@@ -10652,6 +10671,12 @@
         if (LOGO_CHATS && lg.classList.contains("puede")) abrirChats();
       });
       document.getElementById("closeChats").addEventListener("click", () => ov.classList.remove("open"));
+      // En el menú ☰ del admin: los mensajes a la División, solo para mirar (a pedido de Guillermo, 5/12)
+      const bd = document.createElement("button");
+      bd.type = "button"; bd.id = "btnMensajesDivAdm"; bd.className = "json-btn"; bd.textContent = "📨 Mensajes a la División";
+      bd.addEventListener("click", () => { document.getElementById("adminMenuOverlay").classList.remove("open"); try { syncChatsDiv(); } catch (e) {} abrirChats(true); });
+      const ml = document.getElementById("adminMenuList");
+      if (ml) setTimeout(() => ml.appendChild(bd), 0);
       ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
     })();
     (function mensajes() {

@@ -1165,7 +1165,24 @@ function chequear(nombre, cond, detalle) {
         const txtB = await B.evaluate(() => { abrirChat({ id: DIV_CHAT, name: "División" }); const t = document.getElementById("msgLista").innerText; document.getElementById("closeMensaje").click(); return t; });
         chequear("B la ve como de la División, sin el nombre de quién", /te contesta la División/.test(txtB) && !txtB.includes(nomD), txtB);
         const adLeeD = await AD.evaluate(() => fbDb.collection(CHAT_COLLECTION).where("para", "==", "division").get().then(() => "leyó", e => e.code));
-        chequear("el admin no lee los mensajes a la División", adLeeD === "permission-denied", adLeeD);
+        chequear("el admin lee los mensajes a la División", adLeeD === "leyó", adLeeD);
+        const adHilos = await AD.evaluate(b => fbDb.collection(CHAT_COLLECTION).where("para", "==", b).get().then(() => "leyó", e => e.code), s.idb);
+        chequear("pero no las charlas entre compañeros", adHilos === "permission-denied", adHilos);
+        await wait(800);
+        const adVe = await AD.evaluate(([b]) => {
+          if (typeof adminVeChatsDiv !== "function") return null;
+          document.getElementById("btnMensajesDivAdm").click();
+          const lista = document.getElementById("chatsLista").innerText;
+          document.querySelector("#chatsLista .chat-row").click();
+          const r = { lista, txt: document.getElementById("msgLista").innerText, escribir: !document.getElementById("msgNuevo").hidden,
+            puntito: !!document.getElementById("logoChats").dataset.n };
+          document.getElementById("closeMensaje").click(); document.getElementById("closeChats").click();
+          return r;
+        }, [s.idb]);
+        if (adVe) {
+          chequear("el admin los ve en ☰ → Mensajes a la División (con quién de la División contestó)", /te contesta la División/.test(adVe.txt) && adVe.txt.includes(nomD), adVe);
+          chequear("el admin no puede contestar ni le avisan", !adVe.escribir && !adVe.puntito, adVe);
+        }
         const cLeeD = await C.evaluate(() => fbDb.collection(CHAT_COLLECTION).where("para", "==", "division").get().then(() => "leyó", e => e.code));
         chequear("un compañero que no es División tampoco", cLeeD === "permission-denied", cLeeD);
         const cFalso = await C.evaluate(([b, c]) => fbDb.collection(CHAT_COLLECTION).doc("y").set({ de: "division", deName: "División", por: c, para: b, uid: fbAuth.currentUser.uid, txt: "falso", t: 1 }).then(() => "ok", e => e.code), [s.idb, s.idc]);

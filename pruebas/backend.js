@@ -49,6 +49,11 @@ module.exports = function crearBackend(app, turnosColl) {
   function puedeLeer(coll, id, uid, email, filtro) {
     // chats_<app>: charlas entre compañeros, las leen solo los dos (ni el admin): de a uno, o consultando where("de"|"para", "==", su legajo)
     if (coll === "chats_" + app) {
+      // El admin ve lo que se le escribe a la División (solo para mirar), nunca las charlas entre compañeros
+      if (email === ADMIN) {
+        if (id != null) { const m = (st[coll] || {})[id]; return !m || m.de === "division" || m.para === "division"; }
+        return !!filtro && (filtro.campo === "de" || filtro.campo === "para") && filtro.op === "==" && filtro.val === "division";
+      }
       const yo = (st["yo_" + app] || {})[uid];
       if (!registrado(uid)) return false;
       // Lo que se le escribe a la División (para/de "division"): lo leen los de la División desde la etapa 2

@@ -177,6 +177,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   (`DIV_CHAT`, `veoChatsDivision`, `syncChatsDiv`, `divChatDocs`). La División tiene el logo con su puntito y en la lista ve "📨 Nombre"
   por cada uno que le escribió (`divCharlas`, `noLeidosDiv`, leído = `ChatVisto:div:<legajo>`); contesta como "División"
   (`de: "division"`, `por`/`porName` = quién fue, no se muestra). Reglas: `esDivisionMensajes` en las reglas de `chats_*`.
+  **El admin los ve, solo para mirar** (a pedido de Guillermo, 5/12): ☰ → "📨 Mensajes a la División" (`btnMensajesDivAdm`, `abrirChats(true)`,
+  `chatsAdmDiv`, `adminVeChatsDiv`, `soloVer` en `abrirChat`): ve la lista y cada charla, con quién de la División contestó; sin cuadro para
+  escribir, sin puntito ni vibración. Reglas: `allow read: if esAdmin()` con `para`/`de` == "division" (no ve las charlas entre compañeros).
 - **Turno inicial en el cuadro del turno** (a pedido de Guillermo, 3/12): si el día tocado está cambiado respecto de la programación
   inicial, arriba dice "Turno inicial: X · ahora: Y" (`shiftIni`, compara `INITIAL_CODES` con `codesFor`).
   En la vista D, si la celda está en verde (publicada), abajo agrega "Avalado por …" (`avaladoPor`, de `publicadoPor`; a pedido de

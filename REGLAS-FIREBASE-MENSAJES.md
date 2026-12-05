@@ -32,7 +32,8 @@ En el almanaque de un compañero, el ✉ abre la charla con él; arriba, 💬 Me
 Doc `<de>_<para>_<hora>`: `de`, `deName`, `para`, `paraName`, `uid`, `txt`, `t`, `mes`. Las leen **solo los dos** (ni el admin).
 
 **Mensajes a la División** (5/12): en la lista del logo está "✉ División"; va con `para: "division"`. Los leen todos los de
-la División desde la etapa 2 (el admin no) y contestan con `de: "division"` y `por`/`porName` = quién fue.
+la División desde la etapa 2 y contestan con `de: "division"` y `por`/`porName` = quién fue.
+Desde el 5/12 **el admin también los lee** (☰ → 📨 Mensajes a la División), solo para mirar: no contesta y no le llegan avisos.
 
 ```
     // De la División desde la etapa 2 (sin etapa = 3): lee y contesta los mensajes a la División
@@ -47,6 +48,9 @@ la División desde la etapa 2 (el admin no) y contestan con `de: "division"` y `
             || resource.data.para == string(get(yoPath()).data.get('id', '-')));
       // Mensajes a la División (para/de "division"): los leen los de la División desde la etapa 2 (el admin no)
       allow read: if esDivisionMensajes()
+        && (resource.data.para == 'division' || resource.data.de == 'division');
+      // El admin también los ve, solo para mirar (5/12): no escribe ahí y no ve las charlas entre compañeros
+      allow read: if esAdmin()
         && (resource.data.para == 'division' || resource.data.de == 'division');
       // La División contesta como "División" (en por, el legajo de quién fue)
       allow create: if esDivisionMensajes()

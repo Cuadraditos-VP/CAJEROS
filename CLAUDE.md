@@ -281,10 +281,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   acordó todavía** (esquinita celeste, `dped`: el turno no cambia; tocarla abre el pedido para verlo o autorizarlo, con
   "✎ Cambiar a mano"), y encima **lo que se cambió a mano en
   ese mismo celular** (ámbar) (`marcasCerrados` → `D_CODES`, `D_MARKS`, `D_KEYS`). También muestra en verde **todo lo oficial que quedó distinto de la inicial** (lo publicado por la División, por el
-  admin o al volver a subir el mes; a pedido de Guillermo, caso Aguiar). Excepción por mes (`D_OCULTAR_VIEJO`): en
-  noviembre 2026, para todo el mes (a pedido de Guillermo, para presentarlo en la División), lo publicado (admin o División) antes del 27/11 3:20 (según `changedAt`) no
-  aparece en la D; lo publicado después sí, y los pedidos del banco siempre. Si se vuelve a subir el mes con ↑ JSON se
-  pierde `changedAt` y todo lo de esos días queda oculto. **Esquinita fucsia** = acordado sin avalar (antes naranja; a pedido de Guillermo, 3/12, para no confundirlo con el ámbar).
+  admin o al volver a subir el mes; a pedido de Guillermo, caso Aguiar). (`D_OCULTAR_VIEJO`, por mes, quedó vacío: la de
+  noviembre 2026, que ocultaba lo publicado antes del 27/11 3:20, se sacó a pedido de Guillermo el 5/12 porque la D no mostraba
+  cambios oficiales que las horas extra sí contaban, caso Rojas.) **Esquinita fucsia** = acordado sin avalar (antes naranja; a pedido de Guillermo, 3/12, para no confundirlo con el ámbar).
   El admin, en la vista **A**, también ve en fucsia los acuerdos sin avalar (`cellMark` → `dacu` con `ACU_CELDAS`); los usuarios comunes no:
   así el azul le queda solo para lo que cada uno cambió a mano en su fila. NO muestra lo que los demás usuarios
   cambiaron a mano (propios, CJ) mientras no pase a lo oficial. (En jefes, desde la etapa 2, la D sí muestra lo que cada uno

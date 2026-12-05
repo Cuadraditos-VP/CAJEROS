@@ -10,6 +10,9 @@ al repo** (es público; el historial viejo todavía los tiene hasta pasarlo a pr
 Esta app tiene una gemela casi idéntica para los **jefes**: `Cuadraditos-VP/progjefes`.
 **Casi todo cambio va en las dos.** Si la sesión no tiene el otro repo, agregalo con
 `add_repo` y aplicá el mismo cambio. Las diferencias reales están más abajo.
+**Y hay una tercera:** desde el 4/12/2026 **Máquinas** (`Cuadraditos-VP/maquinas`) es una copia de Jefes (otro Firebase,
+colecciones `*_maquinas`, llaves del celular `maq…`, recuadros INSPECTORES/ASISTENTES). Lo que se cambie acá va también
+allá; sus diferencias están en el `CLAUDE.md` de ese repo.
 
 ## Cómo trabaja el dueño (Guillermo, admin)
 - Habla en español rioplatense y no es programador: respuestas cortas y claras, sin jerga.
@@ -181,7 +184,11 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   más de 70 px; si es más alto que la pantalla, solo desde el título; soltar sobre un turno/día no lo elige). Para que no
   "chispee": se mueve con requestAnimationFrame, el fondo oscuro se aclara a la par y no se toca la opacidad del cuadro.
 - Arriba: solo el selector de mes (el título solo si hay un único mes) y un botón con el
-  apellido del usuario (`btnMiAlmanaque`) que abre su almanaque; el admin no lo ve.
+  apellido del usuario (`btnMiAlmanaque`) que abre su almanaque; el admin y la División no lo ven (a pedido de Guillermo, 5/12).
+- **Globito de acordados sin resolver** (a pedido de Guillermo, 5/12): al admin y a la División (desde la etapa 2), el botón
+  Cambios lleva arriba a la izquierda un globito fucsia con cuántos cambios acordados del mes faltan pasar a lo oficial o
+  rechazar (`data-acu` en `updatePedidosBar`; los `pasado` que no quedaron en lo oficial también cuentan). El rojo de la
+  derecha sigue siendo el de las novedades.
 - **Buscador de nombres** (solo cajeros, a pedido de Guillermo): arriba a la izquierda, en la fila del título y sobre la
   columna de legajos y nombres del primer recuadro (`ubicar` lo alinea con esa columna). Solo en pantallas anchas (PC, ≥760px; en el celular no entra) y solo si hay gente en la grilla.
   Busca por nombre o legajo (sin importar acentos); con Enter o tocando el resultado lleva a esa fila y la resalta en amarillo.

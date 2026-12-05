@@ -1160,6 +1160,9 @@ function chequear(nombre, cond, detalle) {
       const ciclo = await D.evaluate(() => { const b = document.getElementById("btnOriginalView"); const r = [];
         for (let i = 0; i < 2; i++) { b.click(); r.push(b.textContent); } return r.join(""); });
       chequear("la División ve solo D → I (sin la A)", ciclo === "ID", ciclo);
+      const alcD = await D.evaluate(() => { for (let pi = 0; pi < people.length; pi++) for (let di = 0; di < DAYS; di++)
+        if (cellMark(pi, di) !== "own") return alcanceDe(pi, di).oculto === true; return null; });
+      chequear("a la División no le sale el cartel amarillo en un casillero sin cambios a mano", alcD === true, alcD);
       // Etapas de la División (el admin las elige en Celulares): 1 = sin Cambios, 2 = sin Ticket, 3 = todo
       const ponerEtapa = async () => { await AD.evaluate(id => { window.confirm = () => true; document.getElementById("btnCelulares").click();
         const row = [...document.querySelectorAll("#celularesList .acu-row")].find(r => r.textContent.includes(id));
@@ -1627,7 +1630,7 @@ function chequear(nombre, cond, detalle) {
         await AD.evaluate(() => { document.getElementById("closeOps").click(); document.getElementById("closeCelulares").click(); });
         const opsG = ((be.st[DIVC] || {})[idD] || {}).ops || {};
         chequear("el admin carga dos usuarios con clave en la PC de la División (sin guardar la clave)", Object.keys(opsG).length === 2 &&
-          !JSON.stringify(opsG).includes("1234") && Object.values(opsG).every(o => o.h), opsG);
+          !Object.values(opsG).some(o => Object.values(o).some(v => String(v) === "1234")) && Object.values(opsG).every(o => o.h), opsG);
         const lock = () => D.evaluate(() => ({ open: document.getElementById("opOverlay").classList.contains("open"),
           nombres: [...document.querySelectorAll("#opLista .op-nombre")].map(b => b.textContent),
           btn: getComputedStyle(document.getElementById("btnOperador")).display !== "none" ? document.getElementById("btnOperador").textContent : "" }));

@@ -4700,8 +4700,8 @@
       const da = String(d.ofrece || oficialDe(pi, di)).toUpperCase();
       const cambios = o.cambios.map(c => ({ id: String(p.id), di: c.di, code: c.code }));
       const lineas = cambios.map(c => "Día " + (c.di + 1) + ": " + (oficialDe(pi, c.di) || "vacío") + " → " + (c.code || "vacío"));
-      if (!confirm("¿Autorizar el pedido de " + p.name + "?\n\n" + lineas.join("\n") +
-        "\n\nPasa a la programación oficial y le llega el aviso: " + textoAutorizado({ por: { name: nombreAutorizante(), adm: currentUser === "ADMIN" } }) + ".")) return;
+      // Pregunta corta (a pedido de Guillermo, 6/12: menos carteles)
+      if (!confirm("¿Autorizar a " + p.name + "?\n\n" + lineas.join("\n"))) return;
       const t = Date.now();
       const autId = "acuerdo_" + id + "_" + t;
       const aut = { mes: currentMes, dia: di + 1, estado: "autorizado", t, id: String(p.id), name: p.name, ofrece: da, quiere: o.code,
@@ -4723,7 +4723,6 @@
         });
         choques.forEach(c => descartarPropio(currentMes, c.id, c.di, true));
         regDiv("autoriza", "Autorizó el pedido de " + p.name + " (" + lineas.map(x => x.replace(/^Día (\d+)/, (m, n) => diaMesTxt(n))).join("; ") + ")");
-        showShareToast("Autorizado: " + p.name + " el " + (di + 1) + ". Ya está en lo oficial.");
       } catch (err) {
         pedidosDocs[id] = d; delete pedidosDocs[autId];
         refreshAfterEdit(); updatePedidosBar();
@@ -5547,15 +5546,16 @@
       return true;
     }
     // Dónde va a quedar el cambio de esa fila
-    function alcanceDe(pi) {
+    function alcanceDe(pi, di) {
       const me = miPersona();
       // En su propia fila no se muestra el cartel (a pedido de Guillermo, 4/12)
       if (me && me.pi === pi) return { cls: "pub", txt: "Tu fila: este cambio lo ven todos.", oculto: true };
       if (currentUser === "ADMIN") return { cls: "pub", txt: "Lo ven todos cuando toques ⬆ Publicar." };
       if (soyExterno()) return { cls: "priv", txt: "Solo en tu celular: este cambio lo ves solo vos." };
+      // A la División, solo en un casillero cambiado a mano sin publicar (ámbar); en lo demás, sin cartel (a pedido de Guillermo, 6/12)
       if (soyDivision()) return { cls: "priv", txt: divSinCambios()
         ? "División (práctica): lo ven solo los de la División, en cualquier PC. No se publica."
-        : "División: ya lo ven los de la División; para todos, tocá ⬆ Publicar." };
+        : "División: ya lo ven los de la División; para todos, tocá ⬆ Publicar.", oculto: di == null || cellMark(pi, di) !== "own" };
       if (!me && miLegajo) return { cls: "priv", txt: "Solo en tu celular: este cambio lo ves solo vos." };
       if (!me) return { cls: "priv", txt: "Solo en tu celular. Elegí quién sos (en Cambios) para que los cambios de tu fila los vean todos." };
       // En la fila de otro tampoco (a pedido de Guillermo, 4/12)
@@ -5747,7 +5747,8 @@
         const pi = people.findIndex(p => String(p.id) === String(c.id));
         return "• " + (pi >= 0 ? people[pi].name : c.id) + " el " + (c.di + 1) + ": " + ((pi >= 0 && oficialDe(pi, c.di)) || "vacío") + " → " + (c.code || "vacío");
       });
-      if (!confirm("¿Pasar este cambio a lo oficial?\n\n" + lineas.join("\n") + "\n\nLo ven todos y a los dos les llega un aviso.")) return;
+      // Pregunta corta (a pedido de Guillermo, 6/12: menos carteles)
+      if (!confirm("¿Pasar a lo oficial?\n\n" + lineas.map(x => x.replace(/^• /, "")).join("\n"))) return;
       const choques = cambios.filter(c => { const pub = propCode(currentMes, c.id, c.di); return pub != null && pub !== c.code; });
       const nom = nombreAutorizante();
       // El admin no deja nombre (a los dos les dice "El admin")
@@ -5760,7 +5761,6 @@
           tx => tx.update(fbDb.collection(PED_COLLECTION).doc(k), adm ? { pasado: true } : { pasado: true, pasadoPor: nom }));
         choques.forEach(c => descartarPropio(currentMes, String(c.id), c.di, true));
         regDiv("pasa", "Pasó a lo oficial el cambio acordado del " + diaMesTxt(a.dia) + " (" + lineas.map(x => x.replace(/^• /, "")).join("; ") + ")");
-        showShareToast("Listo: el cambio pasó a lo oficial.");
       } catch (err) {
         a.pasado = prevPasado; if (!adm || !prevPasado) delete a.pasadoPor;
         renderAcuerdos(); updatePedidosBar();
@@ -5927,7 +5927,7 @@
               '<div>' + a.con.name + ': ' + a.dia + ' F → ' + a.ofrece + ' · ' + a.dia2 + ' ' + a.cubre + ' → F</div>'
             : '<div>' + a.name + ': ' + a.ofrece + ' → ' + a.quiere + '</div>' +
               '<div>' + a.con.name + ': ' + a.con.tiene + ' → ' + a.con.recibe + '</div>') +
-          (a.pasadoPor ? '<div style="font-size:0.72rem;color:#5b21b6">' + (a.palabra ? "De palabra · lo cargó " : "Lo pasó a lo oficial ") + (nomDivVisible(a.pasadoPor) ? escH(a.pasadoPor) + ' (División)' : 'la División') + '</div>'
+          (a.pasadoPor && (a.palabra || currentUser === "ADMIN") ? '<div style="font-size:0.72rem;color:#5b21b6">' + (a.palabra ? "De palabra · lo cargó " : "Lo pasó a lo oficial ") + (nomDivVisible(a.pasadoPor) ? escH(a.pasadoPor) + ' (División)' : 'la División') + '</div>'
             : a.palabra ? '<div style="font-size:0.72rem;color:#5b21b6">De palabra · lo cargó el admin</div>' : '') +
           noOficialesDeAcuerdo(a).map(x => '<div class="ped-note warn acu-nooficial" style="margin-top:4px">⚠ ' + escH(textoNoOficial(x)) + '</div>').join("") +
           (a.estado === "rechazado" ? '<div style="font-size:0.75rem;color:#b91c1c;font-weight:700">❌ Rechazado por ' + escH(a.rechazo && a.rechazo.adm ? "el admin" : (nomDivVisible(a.rechazo && a.rechazo.por) || "la División")) +
@@ -8791,7 +8791,7 @@
           return;
         }
       }
-      const alc = alcanceDe(pi);
+      const alc = alcanceDe(pi, di);
       const alcEl = document.getElementById("shiftAlcance");
       alcEl.className = "alc-" + alc.cls;
       alcEl.textContent = alc.txt;

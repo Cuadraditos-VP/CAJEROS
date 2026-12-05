@@ -1160,6 +1160,9 @@ function chequear(nombre, cond, detalle) {
       const ciclo = await D.evaluate(() => { const b = document.getElementById("btnOriginalView"); const r = [];
         for (let i = 0; i < 2; i++) { b.click(); r.push(b.textContent); } return r.join(""); });
       chequear("la División ve solo D → I (sin la A)", ciclo === "ID", ciclo);
+      const alcD = await D.evaluate(() => { for (let pi = 0; pi < people.length; pi++) for (let di = 0; di < DAYS; di++)
+        if (cellMark(pi, di) !== "own") return alcanceDe(pi, di).oculto === true; return null; });
+      chequear("a la División no le sale el cartel amarillo en un casillero sin cambios a mano", alcD === true, alcD);
       // Etapas de la División (el admin las elige en Celulares): 1 = sin Cambios, 2 = sin Ticket, 3 = todo
       const ponerEtapa = async () => { await AD.evaluate(id => { window.confirm = () => true; document.getElementById("btnCelulares").click();
         const row = [...document.querySelectorAll("#celularesList .acu-row")].find(r => r.textContent.includes(id));

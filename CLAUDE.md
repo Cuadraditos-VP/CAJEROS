@@ -220,6 +220,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   que en jefes), aunque lo hayan vuelto a lo de la inicial (`publicadoPor`, `ppMesActual` en `cellMark`). El ⬆ Publicar del admin
   y "Pasar a lo oficial" de CJ anotan `publicadoPor[k] = {n: "admin", t, adm: 1}` (`publicadoPorAdmin`; antes lo borraban).
   Al empleado no le llega aviso por lo del admin (a pedido de Guillermo).
+  **Sacar la marquita verde** (a pedido de Guillermo, 6/12; caso Ortiz, LAO cambiado sin querer y vuelto): si lo oficial quedó igual a la inicial
+  pero con `publicadoPor`, al admin le sale en el cuadro del turno "Sacar la marquita verde" (`marcaVerdeSobrante`, `sacarMarcaVerde`: borra esa
+  clave de `publicadoPor` con una transacción y lo anota en el historial).
 - **Colores fijos** (a pedido de Guillermo): la app se ve igual con el celular en modo claro u oscuro
   (`<meta name="color-scheme" content="only light">` y `color-scheme: only light` en `:root`), para que Chrome/Samsung no la oscurezcan.
 - **Nube del iPhone**: el iPhone nuevo pone un difuminado debajo de la hora que tapaba los botones de arriba. En

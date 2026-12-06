@@ -11148,7 +11148,9 @@
         ov.classList.add("open");
         if (!fbReady || !fbDb) { body.innerHTML = '<p class="op-intro">Sin conexión con Firebase.</p>'; return; }
         Promise.all([fbDb.collection("probala_visitas").get(), fbDb.collection("probala_quiero").get()]).then(([vs, qs]) => {
-          const v = vs.docs.map(d => d.data() || {}), q = qs.docs.map(d => d.data() || {});
+          // (las anotaciones "prueba…" son de cuando se probaron las reglas: no cuentan)
+          const real = d => !/^prueba/.test(d.id);
+          const v = vs.docs.filter(real).map(d => d.data() || {}), q = qs.docs.filter(real).map(d => d.data() || {});
           const ahora = Date.now(), dia = 864e5;
           const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
           const cuenta = f => v.filter(f).length;

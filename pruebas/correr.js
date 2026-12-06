@@ -2318,6 +2318,29 @@ function chequear(nombre, cond, detalle) {
       await C.close();
     }
 
+    if (html.includes("btnAgregarCod")) {
+      console.log("\nAgregar códigos a \"Otros\" desde Colores");
+      const sacar = pg => pg.evaluate(() => document.querySelectorAll('[id$="Overlay"].open, [id$="overlay"].open').forEach(o => o.classList.remove("open")));
+      const AO = await be.celular(browser, URL, "uOtrosAd", "guillermo.nemaric@gmail.com", errores);
+      const UO = await be.celular(browser, URL, "uOtrosU", null, errores);
+      await wait(2500); await sacar(AO); await sacar(UO);
+      const enOtros = (pg, c) => pg.evaluate(c => !!document.querySelector('#shiftOtros [data-code="' + c + '"]'), c);
+      await AO.evaluate(() => { window.confirm = () => true; openColors(); document.getElementById("btnAgregarCod").click(); });
+      await AO.fill("#nuevoCod", "15l"); await AO.click("#nuevoCodOk"); await wait(300);
+      chequear("el admin agrega 15L y le aparece en \"Otros\"", await enOtros(AO, "15L"), await AO.evaluate(() => codigosExtra()));
+      await AO.evaluate(() => document.getElementById("btnAgregarCod").click());
+      await AO.fill("#nuevoCod", "T"); await AO.click("#nuevoCodOk"); await wait(200);
+      chequear("no deja agregar un código que ya está", /ya está/.test(await AO.evaluate(() => document.getElementById("nuevoCodMsg").textContent)));
+      chequear("antes de publicar, el otro no lo ve", !(await enOtros(UO, "15L")));
+      await AO.evaluate(() => document.getElementById("btnPublish").click()); await wait(2000);
+      chequear("con ⬆ Publicar le aparece a otro celular", await enOtros(UO, "15L"));
+      const comun = await UO.evaluate(() => { const antes = codigosExtra().length; colorOverrides = {}; document.getElementById("nuevoCod").value = "99Z"; agregarCodigo(); return codigosExtra().length === antes; });
+      chequear("un usuario común no puede agregar códigos", comun);
+      await AO.evaluate(() => { colorEditCode = "15L"; renderColorEditor(); document.getElementById("quitarCod").click(); document.getElementById("btnPublish").click(); }); await wait(2000);
+      chequear("quitarlo y publicar lo saca de \"Otros\" en el otro celular", !(await enOtros(UO, "15L")));
+      await AO.close(); await UO.close();
+    }
+
     console.log("");
     chequear("sin errores de JavaScript en las páginas", !errores.length, errores);
   } catch (e) {

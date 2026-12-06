@@ -318,6 +318,18 @@
       user-select: none;
     }
     .shift-option:hover { transform: scale(1.05); border-color: #1e293b; }
+    .agregar-cod { margin-top: 10px; }
+    .agregar-cod-btn { width: 100%; border: 2px dashed #94a3b8; background: #fff; color: #334155; border-radius: 8px;
+      padding: 9px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    #agregarCodForm { margin-top: 8px; padding: 10px; border-radius: 10px; background: #f1f5f9; }
+    .agregar-cod-fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .agregar-cod-fila:last-child { margin-bottom: 0; }
+    #nuevoCod { width: 130px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; font-size: 16px; font-weight: 700; text-transform: uppercase; }
+    .agregar-cod-fila label { font-size: 0.75rem; font-weight: 700; color: #334155; display: flex; align-items: center; gap: 6px; }
+    #nuevoCodColor { width: 48px; height: 34px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 2px; background: #fff; }
+    #nuevoCodCA { border: 1px solid #cbd5e1; background: #374151; color: #fff; border-radius: 8px; padding: 7px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .agregar-cod-msg { font-size: 0.78rem; font-weight: 600; margin-top: 6px; color: #334155; }
+    .agregar-cod-msg.mal { color: #b91c1c; }
     .shift-otros-btn { background: #fff; color: #475569; border: 2px dashed #94a3b8; }
     .shift-otros { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
       padding: 8px; border-radius: 10px; background: #f1f5f9; }
@@ -2125,6 +2137,21 @@
       </div>
       <p style="font-size:0.75rem;color:#64748b;margin:-6px 0 10px">Tocá un turno y elegí el color del fondo y de las letras. Para que lo vean todos, tocá ⬆ Publicar.</p>
       <div class="shift-grid" id="colorCodes"></div>
+      <div class="agregar-cod">
+        <button type="button" id="btnAgregarCod" class="agregar-cod-btn">＋ Agregar código</button>
+        <div id="agregarCodForm" style="display:none">
+          <div class="agregar-cod-fila">
+            <input type="text" id="nuevoCod" maxlength="5" placeholder="Código (ej. 15L)" autocomplete="off" autocapitalize="characters">
+            <label>Color <input type="color" id="nuevoCodColor" value="#374151"></label>
+            <button type="button" id="nuevoCodCA">Como C/A</button>
+          </div>
+          <div class="agregar-cod-fila">
+            <button type="button" id="nuevoCodOk" class="btn btn-done">Agregar</button>
+            <button type="button" id="nuevoCodCancel" class="btn btn-clear">Cancelar</button>
+          </div>
+        </div>
+        <div id="nuevoCodMsg" class="agregar-cod-msg"></div>
+      </div>
       <div id="colorEditor" style="display:none;margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
           <span class="code-badge" id="colorCodeBadge" style="padding:4px 12px;border-radius:6px;font-weight:800;border:1px solid rgba(0,0,0,.15)">—</span>
@@ -2138,6 +2165,7 @@
             <input type="color" id="letraCustom" style="width:56px;height:36px;border:1px solid #cbd5e1;border-radius:8px;padding:2px;background:#fff;cursor:pointer">
           </label>
           <button type="button" id="letraAuto" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 10px;font-size:0.72rem;font-weight:700;color:#334155;cursor:pointer">Letras automáticas</button>
+          <button type="button" id="quitarCod" style="display:none;border:1px solid #fca5a5;background:#fff;border-radius:8px;padding:7px 10px;font-size:0.72rem;font-weight:700;color:#b91c1c;cursor:pointer">Quitar este código</button>
         </div>
       </div>
       <div class="lineas-row">
@@ -2925,6 +2953,36 @@
       Object.defineProperty(textMap, k, { get: () => textMap["C/A"], set: () => {}, enumerable: false, configurable: false });
     });
 
+    // Códigos agregados desde la app (a pedido de Guillermo, 6/12): el admin o la División los agregan en Colores y van a "Otros".
+    // La lista viaja dentro de los colores publicados, en la clave "OTROS" ("15L,22X"); vale la del último mes publicado
+    // hasta el que se está viendo (así pasa sola al mes siguiente y se puede quitar).
+    function mesesConColores() {
+      const out = [];
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf("cajFb:") === 0) out.push(k.slice(6)); } } catch (e) {}
+      return out.filter(k => /^\d{4}-\d{2}$/.test(k)).sort();
+    }
+    function publicadoEnColores(clave) {
+      const meses = mesesConColores().filter(k => k <= currentMes);
+      for (let i = meses.length - 1; i >= 0; i--) {
+        const c = loadFbCache(meses[i]);
+        if (c && c.colores && typeof c.colores[clave] === "string") return c.colores[clave];
+      }
+      return null;
+    }
+    function codigosExtra() {
+      const lista = typeof colorOverrides.OTROS === "string" ? colorOverrides.OTROS : publicadoEnColores("OTROS");
+      return String(lista || "").split(",").map(normCode)
+        .filter((c, i, a) => c && a.indexOf(c) === i && OTROS_TURNOS.indexOf(c) < 0 && c !== "OTROS" && c !== "LINEAS");
+    }
+    // Deja la lista y el color de cada uno en colorMap (para pintarlos y para que ⬆ Publicar los lleve)
+    function aplicarExtras() {
+      const ex = codigosExtra();
+      colorMap.OTROS = ex.join(",");
+      ex.forEach(c => { if (!colorMap[c]) colorMap[c] = publicadoEnColores(c) || colorMap["C/A"] || "#374151"; });
+      return ex;
+    }
+    function nombreColor(c) { return c === "LINEAS" ? "líneas de la grilla" : c === "OTROS" ? "códigos de Otros" : c; }
+
     // Codes the user requested, in exact order (display labels)
     const SUMMARY_CODES = ["MD", "MS", "T3", "T", "TE", "N", "E1", "E", "X", "F", "LAO"];
 
@@ -2961,6 +3019,7 @@
     }
     function applyColors() {
       aplicarLineas();
+      aplicarExtras();
       document.querySelectorAll("[data-code]").forEach(el => {
         const code = el.dataset.code;
         if (!code) return;
@@ -7893,6 +7952,7 @@
     function pendingColors() {
       const fb = loadFbCache(currentMes);
       const pub = Object.assign({}, BASE_COLORS, (MES_DATA[currentMes] && MES_DATA[currentMes].colores) || {}, (fb && fb.colores) || {});
+      pub.OTROS = publicadoEnColores("OTROS") || "";   // la lista de "Otros" puede venir de un mes anterior
       const out = Object.keys(colorOverrides).filter(k =>
         String(colorOverrides[k] || "").toUpperCase() !== String(pub[k] || "").toUpperCase());
       const pubL = publishedLetras();
@@ -8002,7 +8062,7 @@
       const choques = choquesConPropios(tp);
       const partes = [];
       if (nt) partes.push("• " + nt + (nt === 1 ? " turno cambiado" : " turnos cambiados") + " (pasan a lo oficial: los ven todos y Control VP)");
-      if (cols.length) partes.push("• Colores: " + cols.map(c => c === "LINEAS" ? "líneas de la grilla" : c).join(", "));
+      if (cols.length) partes.push("• Colores: " + cols.map(nombreColor).join(", "));
       if (ferChange) partes.push("• Feriados de " + MES.nombre.toLowerCase() + ": " + (feriados.length ? feriados.map(x => x + 1).join(", ") : "ninguno"));
       const msg = (partes.length
         ? "¿Publicar para todos?\n\n" + partes.join("\n")
@@ -8683,7 +8743,7 @@
       }).filter(c => c.pi >= 0).sort((a, b) => a.pi - b.pi || a.di - b.di);
       const lineas = cambios.map(c => "• " + people[c.pi].name + " el " + (c.di + 1) + ": " + (c.antes || "vacío") + " → " + (c.code || "vacío"));
       const choques = choquesConPropios(tp);
-      const txtCols = cols.length ? "Colores: " + cols.map(c => c === "LINEAS" ? "líneas de la grilla" : c).join(", ") : "";
+      const txtCols = cols.length ? "Colores: " + cols.map(nombreColor).join(", ") : "";
       const txtFer = ferChange ? "Feriados de " + MES.nombre.toLowerCase() + ": " + (feriados.length ? feriados.map(x => x + 1).join(", ") : "ninguno") : "";
       const partes = (lineas.length > 15 ? lineas.slice(0, 15).concat("… y " + (lineas.length - 15) + " más") : lineas).slice();
       if (lineas.length) partes.push("(los turnos pasan a la programación oficial)");
@@ -8858,7 +8918,8 @@
     }
     function buildShiftGrid() {
       shiftGrid.innerHTML = "";
-      const principales = ALL_SHIFT_CODES.filter(c => OTROS_TURNOS.indexOf(c) < 0);
+      const extras = aplicarExtras();
+      const principales = ALL_SHIFT_CODES.filter(c => OTROS_TURNOS.indexOf(c) < 0 && extras.indexOf(c) < 0);
       const agregar = (code, dest) => {
         const opt = document.createElement("div");
         opt.className = "shift-option";
@@ -8883,7 +8944,7 @@
       const box = document.createElement("div");
       box.id = "shiftOtros";
       box.className = "shift-otros";
-      OTROS_TURNOS.forEach(code => agregar(code, box));
+      OTROS_TURNOS.concat(extras).forEach(code => agregar(code, box));
       shiftGrid.appendChild(box);
       mostrarOtros(otrosAbierto);
     }
@@ -8951,7 +9012,7 @@
         el.classList.toggle("selected", el.dataset.code === codesFor(pi)[di]);
       });
       // "Otros" se abre solo si el turno de ese día es uno de ellos
-      mostrarOtros(OTROS_TURNOS.indexOf((codesFor(pi)[di] || "").trim().toUpperCase()) >= 0);
+      mostrarOtros(OTROS_TURNOS.concat(codigosExtra()).indexOf((codesFor(pi)[di] || "").trim().toUpperCase()) >= 0);
       const cEl = document.getElementById("shiftComment");
       if (cEl) cEl.value = getComment(pi, di);
       // En su propia fila: botón para pedir cambio de ese día (o ver el pedido que ya tiene)
@@ -10000,7 +10061,7 @@
     const colorsOverlay = document.getElementById("colorsOverlay");
     function colorCodesList() {
       const out = [];
-      ALL_SHIFT_CODES.concat(OTROS_TURNOS).forEach(c => { if (c && out.indexOf(c) < 0) out.push(c); });
+      ALL_SHIFT_CODES.concat(OTROS_TURNOS, aplicarExtras()).forEach(c => { if (c && out.indexOf(c) < 0) out.push(c); });
       people.forEach(p => (p.codes || []).forEach(c => { c = normCode(c); if (c && out.indexOf(c) < 0) out.push(c); }));
       // 10A, 10J y 13D usan el color de C/A: no se eligen aparte
       return out.filter(c => COMO_CA.indexOf(c) < 0);
@@ -10051,7 +10112,63 @@
       document.getElementById("colorCodeHex").textContent = "Fondo " + cur + " · Letras " + (textMap[colorEditCode] ? fgCur : "automáticas") + (cambiado ? " · cambiado" : "");
       document.getElementById("colorCustom").value = cur;
       document.getElementById("letraCustom").value = fgCur;
+      document.getElementById("quitarCod").style.display = codigosExtra().indexOf(colorEditCode) >= 0 ? "" : "none";
     }
+    // ---- Agregar / quitar códigos de "Otros" (solo el admin y la División) ----
+    function msgCodigo(txt, mal) {
+      const el = document.getElementById("nuevoCodMsg");
+      el.textContent = txt || ""; el.classList.toggle("mal", !!mal);
+    }
+    document.getElementById("btnAgregarCod").addEventListener("click", () => {
+      if (!puedeColores()) return;
+      const f = document.getElementById("agregarCodForm");
+      const abrir = f.style.display === "none";
+      f.style.display = abrir ? "" : "none";
+      msgCodigo("");
+      if (abrir) {
+        document.getElementById("nuevoCodColor").value = toHex6(colorMap["C/A"] || "#374151");
+        document.getElementById("nuevoCod").focus();
+      }
+    });
+    document.getElementById("nuevoCodCancel").addEventListener("click", () => {
+      document.getElementById("agregarCodForm").style.display = "none"; msgCodigo("");
+    });
+    document.getElementById("nuevoCodCA").addEventListener("click", () => {
+      document.getElementById("nuevoCodColor").value = toHex6(colorMap["C/A"] || "#374151");
+    });
+    function agregarCodigo() {
+      if (!puedeColores()) return;
+      const inp = document.getElementById("nuevoCod");
+      const code = normCode(String(inp.value || "").replace(/\s+/g, ""));
+      if (!/^[A-Z0-9\/]{1,5}$/.test(code)) { msgCodigo("Escribí el código: hasta 5 letras o números.", true); return; }
+      const ex = codigosExtra();
+      if (["OTROS", "LINEAS", "BLOQ"].indexOf(code) >= 0 || ALL_SHIFT_CODES.indexOf(code) >= 0 || OTROS_TURNOS.indexOf(code) >= 0 || ex.indexOf(code) >= 0) {
+        msgCodigo("El código " + code + " ya está.", true); return;
+      }
+      const hex = toHex6(document.getElementById("nuevoCodColor").value);
+      colorOverrides.OTROS = ex.concat(code).join(",");
+      colorOverrides[code] = hex;
+      colorMap[code] = hex;
+      saveColorOverrides();
+      inp.value = "";
+      document.getElementById("agregarCodForm").style.display = "none";
+      colorEditCode = null;
+      refreshColorsEverywhere();
+      msgCodigo("Listo: " + code + " está en \"Otros\". Para que lo vean todos, tocá ⬆ Publicar.");
+    }
+    document.getElementById("nuevoCodOk").addEventListener("click", agregarCodigo);
+    document.getElementById("nuevoCod").addEventListener("keydown", e => { if (e.key === "Enter") agregarCodigo(); });
+    document.getElementById("quitarCod").addEventListener("click", () => {
+      const code = colorEditCode;
+      if (!puedeColores() || !code || codigosExtra().indexOf(code) < 0) return;
+      if (!confirm("¿Quitar el código " + code + " de \"Otros\"?\n\nLos turnos que ya lo tienen no cambian. Para que lo vean todos, tocá ⬆ Publicar.")) return;
+      colorOverrides.OTROS = codigosExtra().filter(c => c !== code).join(",");
+      delete colorOverrides[code];
+      saveColorOverrides();
+      colorEditCode = null;
+      refreshColorsEverywhere();
+      msgCodigo("Se quitó " + code + ". Para que lo vean todos, tocá ⬆ Publicar.");
+    });
     function refreshColorsEverywhere() {
       renderGroups();
       buildShiftGrid();
@@ -10137,6 +10254,8 @@
     function openColors() {
       if (!puedeColores()) return;
       colorEditCode = null;
+      document.getElementById("agregarCodForm").style.display = "none";
+      msgCodigo("");
       renderColorCodes();
       renderColorEditor();
       colorsOverlay.classList.add("open");

@@ -2395,6 +2395,22 @@ function chequear(nombre, cond, detalle) {
       await AHi.close();
     }
 
+    if (html.includes("btnSacarVerde")) {
+      console.log("\nSacar la marquita verde que quedó al volver a lo de la inicial");
+      const AV = await be.celular(browser, URL, "uVerdeAdm", "guillermo.nemaric@gmail.com", errores);
+      await wait(2500);
+      const di = 22;
+      const pub = async code => { await AV.evaluate(([di, code]) => { document.querySelectorAll('[id$="Overlay"].open, [id$="overlay"].open').forEach(o => o.classList.remove("open"));
+        window.confirm = () => true; saveEdit(1, di, code); document.getElementById("btnPublish").click(); }, [di, code]); await wait(2000); };
+      const ini = await AV.evaluate(di => (INITIAL_CODES[1] || [])[di] || "", di);
+      await pub(ini === "F" ? "T" : "F");
+      await pub(ini);
+      chequear("al volverlo a lo de la inicial queda con la marquita verde", await AV.evaluate(di => cellMark(1, di) === "ofi" && marcaVerdeSobrante(1, di), di));
+      await AV.evaluate(di => { openShiftPicker(1, di); document.getElementById("btnSacarVerde").click(); }, di); await wait(1500);
+      chequear("\"Sacar la marquita verde\" la saca", await AV.evaluate(di => cellMark(1, di) !== "ofi" && !marcaVerdeSobrante(1, di), di));
+      await AV.close();
+    }
+
     console.log("");
     chequear("sin errores de JavaScript en las páginas", !errores.length, errores);
   } catch (e) {

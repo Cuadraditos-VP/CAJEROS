@@ -5183,6 +5183,31 @@
       if (!pp || !["oficial", "davalado"].includes(markClass(pi, di))) return "";
       return pp.adm ? "el administrador" : (String(pp.n || "") || "la División");   // la D la usan solo la División y el admin: ven el nombre
     }
+    // Lo oficial es igual a la inicial pero publicadoPor la sigue marcando en verde (ej. el admin lo cambió sin querer y lo volvió)
+    function marcaVerdeSobrante(pi, di) {
+      if (currentUser !== "ADMIN" || viewMode !== "actual" || !people[pi] || !INITIAL_CODES[pi]) return false;
+      if (!ppMesActual()[people[pi].id + ":" + di]) return false;
+      const ini = ((INITIAL_CODES[pi] || [])[di] || ""), ofi = ((ORIGINAL_CODES[pi] || [])[di] || "");
+      return ini === ofi && ((codesFor(pi) || [])[di] || "") === ofi;
+    }
+    function sacarMarcaVerde(pi, di, btn) {
+      const p = people[pi], k = p.id + ":" + di;
+      const ref = fbDb.collection(TURNOS_COLLECTION).doc(currentMes);
+      btn.disabled = true; btn.textContent = "Sacando…";
+      fbDb.runTransaction(tx => tx.get(ref).then(snap => {
+        if (!snap.exists) return;
+        const pp = Object.assign({}, snap.data().publicadoPor || {});
+        delete pp[k];
+        tx.update(ref, { publicadoPor: pp });
+      })).then(() => {
+        regDiv("publica", "Sacó la marquita verde de " + p.name + " el " + (di + 1) + " (igual que en la inicial)");
+        btn.textContent = "✓ Listo";
+        setTimeout(() => { closeShiftPicker(); refreshAfterEdit(); }, 600);
+      }).catch(err => {
+        btn.disabled = false; btn.textContent = "Sacar la marquita verde";
+        showShareToast(err && err.code === "permission-denied" ? "Firebase no dejó sacarla (revisá las reglas)." : "No se pudo. Revisá la conexión y probá de nuevo.");
+      });
+    }
     function ppMesActual() {
       const now = Date.now();
       if (ppMemo.mes !== currentMes || now - ppMemo.t > 300)
@@ -9182,6 +9207,14 @@
         iniEl.innerHTML = (cambiado ? "Turno inicial: <b>" + (ini ? escHtmlIni(ini) : "sin turno") + "</b>" + (ahora ? " · ahora: <b>" + escHtmlIni(ahora) + "</b>" : "") : "") +
           (av ? (cambiado ? "<br>" : "") + "Avalado por <b>" + escHtmlIni(av) + "</b>" : "") +
           (nro ? (cambiado || av ? "<br>" : "") + "Cambio <b>Nº " + nro + "</b>" : "");
+        // Admin: si lo oficial volvió a lo de la inicial pero quedó la marquita verde, la puede sacar (a pedido de Guillermo, 6/12)
+        if (marcaVerdeSobrante(pi, di)) {
+          iniEl.style.display = "";
+          iniEl.insertAdjacentHTML("beforeend", (iniEl.innerHTML ? "<br>" : "") +
+            '<span style="color:#166534">Está igual que en la inicial, pero quedó con la marquita verde.</span> ' +
+            '<button type="button" id="btnSacarVerde" style="margin-top:4px;border:0;border-radius:6px;background:#166534;color:#fff;font-weight:700;padding:5px 10px;cursor:pointer">Sacar la marquita verde</button>');
+          document.getElementById("btnSacarVerde").addEventListener("click", e => sacarMarcaVerde(pi, di, e.currentTarget));
+        }
       }
       const bq = document.getElementById("shiftBorr"), qv = borrQuien(pi, di);
       if (bq) {

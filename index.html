@@ -318,6 +318,9 @@
       user-select: none;
     }
     .shift-option:hover { transform: scale(1.05); border-color: #1e293b; }
+    .shift-otros-btn { background: #fff; color: #475569; border: 2px dashed #94a3b8; }
+    .shift-otros { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      padding: 8px; border-radius: 10px; background: #f1f5f9; }
     .shift-option.selected {
       border-color: #2563eb;
       box-shadow: 0 0 0 2px rgba(37,99,235,0.4);
@@ -2440,7 +2443,12 @@
     // Orden de los turnos en los selectores (a pedido de Guillermo). Los que no están acá van al final.
     // Turnos que se muestran con otro código (a pedido de Guillermo: todo lo que diga 14F va como C/A)
     const CODIGO_REEMPLAZO = { "14F": "C/A" };
-    const ORDEN_TURNOS = ["MD","MS","T3","T","TE","N","E","E1","X","F","14F","DV","LAO","10A","10J","C/A","LIC"];
+    const ORDEN_TURNOS = ["MD","MS","T3","T","TE","N","E","E1","X","F","14F","DV","LAO","10A","10J","13D","C/A","LIC"];
+    // Turnos que en el cuadro del turno van aparte, detrás del botón "Otros" (a pedido de Guillermo, 6/12).
+    // Están siempre, aunque el mes no los traiga.
+    const OTROS_TURNOS = ["10A","10J","13D","DV","FC"];
+    // Estos llevan siempre el color (y las letras) de C/A: si se cambia el de C/A, cambian con él.
+    const COMO_CA = ["10A","10J","13D"];
     function ordenarTurnos(list) {
       const pos = c => { const i = ORDEN_TURNOS.indexOf(c); return i < 0 ? ORDEN_TURNOS.length : i; };
       list = list.filter((c, i) => list.indexOf(c) === i);
@@ -2910,6 +2918,12 @@
       return (code && textMap[code]) || getTextColor(bg);
     }
     applyColorOverrides();
+    // 10A, 10J y 13D leen el color y las letras de C/A (no se guardan ni se publican aparte)
+    COMO_CA.forEach(k => {
+      delete colorMap[k]; delete textMap[k];
+      Object.defineProperty(colorMap, k, { get: () => colorMap["C/A"], set: () => {}, enumerable: false, configurable: false });
+      Object.defineProperty(textMap, k, { get: () => textMap["C/A"], set: () => {}, enumerable: false, configurable: false });
+    });
 
     // Codes the user requested, in exact order (display labels)
     const SUMMARY_CODES = ["MD", "MS", "T3", "T", "TE", "N", "E1", "E", "X", "F", "LAO"];
@@ -3044,7 +3058,7 @@
     }
 
     // Códigos que se fusionan en un solo bloque cuando aparecen varios días seguidos
-    const BLOCK_CODES = ["LAO", "10A", "10J", "C/A", "LIC"];
+    const BLOCK_CODES = ["LAO", "10A", "10J", "13D", "C/A", "LIC"];
     // En estos bloques las líneas verticales de la grilla (días y DO/LU) pasan por encima.
     // Para volver a como estaba (bloque liso, sin líneas), dejar la lista vacía.
     const LINEAS_EN_BLOQUES = ["LIC"];
@@ -8835,9 +8849,17 @@
     const shiftGrid = document.getElementById("shiftGrid");
     const shiftPersonDay = document.getElementById("shiftPersonDay");
 
+    let otrosAbierto = false;
+    function mostrarOtros(abrir) {
+      otrosAbierto = !!abrir;
+      const box = document.getElementById("shiftOtros"), btn = document.getElementById("shiftOtrosBtn");
+      if (box) box.style.display = otrosAbierto ? "" : "none";
+      if (btn) btn.textContent = otrosAbierto ? "Otros ▴" : "Otros ▾";
+    }
     function buildShiftGrid() {
       shiftGrid.innerHTML = "";
-      ALL_SHIFT_CODES.forEach(code => {
+      const principales = ALL_SHIFT_CODES.filter(c => OTROS_TURNOS.indexOf(c) < 0);
+      const agregar = (code, dest) => {
         const opt = document.createElement("div");
         opt.className = "shift-option";
         opt.dataset.code = code;
@@ -8849,8 +8871,21 @@
           opt.style.color = fgFor(code, bg);
         }
         opt.addEventListener("click", () => applyShift(code));
-        shiftGrid.appendChild(opt);
-      });
+        dest.appendChild(opt);
+      };
+      principales.forEach(code => agregar(code, shiftGrid));
+      // "Otros": 10A, 10J, 13D, DV y FC, en un renglón que se abre y se cierra
+      const bo = document.createElement("div");
+      bo.id = "shiftOtrosBtn";
+      bo.className = "shift-option shift-otros-btn";
+      bo.addEventListener("click", () => mostrarOtros(!otrosAbierto));
+      shiftGrid.appendChild(bo);
+      const box = document.createElement("div");
+      box.id = "shiftOtros";
+      box.className = "shift-otros";
+      OTROS_TURNOS.forEach(code => agregar(code, box));
+      shiftGrid.appendChild(box);
+      mostrarOtros(otrosAbierto);
     }
     buildShiftGrid();
 
@@ -8915,6 +8950,8 @@
       document.querySelectorAll(".shift-option").forEach(el => {
         el.classList.toggle("selected", el.dataset.code === codesFor(pi)[di]);
       });
+      // "Otros" se abre solo si el turno de ese día es uno de ellos
+      mostrarOtros(OTROS_TURNOS.indexOf((codesFor(pi)[di] || "").trim().toUpperCase()) >= 0);
       const cEl = document.getElementById("shiftComment");
       if (cEl) cEl.value = getComment(pi, di);
       // En su propia fila: botón para pedir cambio de ese día (o ver el pedido que ya tiene)
@@ -9963,9 +10000,10 @@
     const colorsOverlay = document.getElementById("colorsOverlay");
     function colorCodesList() {
       const out = [];
-      ALL_SHIFT_CODES.forEach(c => { if (c && out.indexOf(c) < 0) out.push(c); });
+      ALL_SHIFT_CODES.concat(OTROS_TURNOS).forEach(c => { if (c && out.indexOf(c) < 0) out.push(c); });
       people.forEach(p => (p.codes || []).forEach(c => { c = normCode(c); if (c && out.indexOf(c) < 0) out.push(c); }));
-      return out;
+      // 10A, 10J y 13D usan el color de C/A: no se eligen aparte
+      return out.filter(c => COMO_CA.indexOf(c) < 0);
     }
     function colorChoices() {
       const out = [];

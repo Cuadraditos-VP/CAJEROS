@@ -352,11 +352,13 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   siempre sino detrás del botón "Otros ▾" (`OTROS_TURNOS`, `mostrarOtros`; están siempre, aunque el mes no los traiga; se abre solo si el
   turno del día es uno de ellos). 10A, 10J y 13D llevan siempre el color y las letras de C/A (`COMO_CA`: `colorMap`/`textMap` los leen de
   C/A, no se eligen en Colores ni se publican aparte). 13D se dibuja como bloque, igual que C/A. DV y FC conservan su color.
-  **Agregar códigos desde la app** (a pedido de Guillermo, 6/12; solo el admin y la División, `puedeColores`): en Colores, "＋ Agregar código"
-  (`btnAgregarCod`, `agregarCodigo`): código de hasta 5 letras/números + color (o "Como C/A", que copia el color de ese momento). Va a "Otros".
-  La lista viaja en los colores publicados con la clave `OTROS` ("15L,22X"; no hizo falta tocar las reglas) y vale la del último mes
-  publicado hasta el que se ve (`codigosExtra`, `publicadoEnColores`, `aplicarExtras`): pasa sola al mes siguiente. Tocando el código en
-  Colores, "Quitar este código" (`quitarCod`). Siempre con ⬆ Publicar.
+  **Códigos desde la app** (a pedido de Guillermo, 6/12; solo el admin y la División desde la **etapa 3**, `puedeCodigos`): en Colores,
+  "＋ Agregar código" (`btnAgregarCod`, `agregarCodigo`: hasta 5 letras/números + color o "Como C/A", que copia el color de ese momento, y
+  "Directo" o "En Otros"). Tocando **cualquier** código en Colores, "En el cuadro del turno: Directo / En Otros / Quitado" (`codLugar`,
+  `ponerLugar`). Los quitados siguen en Colores tachados para volver a ponerlos; los turnos que ya los tienen no cambian.
+  Viaja en los colores publicados como tres listas: `OTROS`, `PRINCIPAL` y `QUITADOS` ("15L,22X"; no hizo falta tocar las reglas); lo que
+  no está en ninguna va a su lugar de siempre (`OTROS_TURNOS` → Otros). Vale la del último mes publicado hasta el que se ve
+  (`listaCod`, `publicadoEnColores`, `ubicacionCodigos`, `aplicarExtras`): pasa sola al mes siguiente. Siempre con ⬆ Publicar.
 - **Licencia (LIC)**: no lleva texto (solo el color; el selector de turnos sí dice LIC). Los días de
   licencia **oficial** no se pueden cambiar ni pedir (`esLicencia` en `puedeEditar`): solo el admin los puede corregir.
   Si el usuario se puso LIC él mismo (no viene de lo oficial), la puede sacar (caso Sanchez, que se la puso sin querer y quedó trabada).

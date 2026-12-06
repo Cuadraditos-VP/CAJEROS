@@ -2336,8 +2336,23 @@ function chequear(nombre, cond, detalle) {
       chequear("con ⬆ Publicar le aparece a otro celular", await enOtros(UO, "15L"));
       const comun = await UO.evaluate(() => { const antes = codigosExtra().length; colorOverrides = {}; document.getElementById("nuevoCod").value = "99Z"; agregarCodigo(); return codigosExtra().length === antes; });
       chequear("un usuario común no puede agregar códigos", comun);
-      await AO.evaluate(() => { colorEditCode = "15L"; renderColorEditor(); document.getElementById("quitarCod").click(); document.getElementById("btnPublish").click(); }); await wait(2000);
-      chequear("quitarlo y publicar lo saca de \"Otros\" en el otro celular", !(await enOtros(UO, "15L")));
+      const etapas = await UO.evaluate(() => { const sd = window.soyDivision, dd = divisionDoc; window.soyDivision = () => true;
+        divisionDoc = { etapa: 2 }; const e2 = puedeCodigos(); divisionDoc = { etapa: 3 }; const e3 = puedeCodigos();
+        window.soyDivision = sd; divisionDoc = dd; return { e2, e3 }; });
+      chequear("la División recién en la etapa 3 puede agregar y quitar códigos", !etapas.e2 && etapas.e3, etapas);
+      const directo = (pg, c) => pg.evaluate(c => !!document.querySelector('#shiftGrid > [data-code="' + c + '"]'), c);
+      await AO.evaluate(() => {
+        const lugar = (c, l) => { colorEditCode = c; renderColorEditor(); document.querySelector('#codLugar [data-lugar="' + l + '"]').click(); };
+        lugar("15L", "q"); lugar("T", "o"); lugar("DV", "p");
+        document.getElementById("btnAgregarCod").click(); document.getElementById("nuevoCod").value = "22X";
+        document.querySelector('#nuevoCodLugar [data-lugar="p"]').click(); agregarCodigo();
+        document.getElementById("btnPublish").click(); }); await wait(2000);
+      chequear("quitarlo y publicar lo saca de \"Otros\" en el otro celular", !(await enOtros(UO, "15L")) && !(await directo(UO, "15L")));
+      chequear("un código de siempre (T) se puede pasar a \"Otros\"", (await enOtros(UO, "T")) && !(await directo(UO, "T")));
+      chequear("uno de \"Otros\" (DV) se puede pasar a directo", (await directo(UO, "DV")) && !(await enOtros(UO, "DV")));
+      chequear("se puede agregar un código directo (22X)", await directo(UO, "22X"));
+      chequear("el quitado sigue en Colores (tachado) para volver a ponerlo", await AO.evaluate(() => { renderColorCodes();
+        return [...document.querySelectorAll("#colorCodes .cod-quitado")].some(e => e.textContent.indexOf("15L") === 0); }));
       await AO.close(); await UO.close();
     }
 

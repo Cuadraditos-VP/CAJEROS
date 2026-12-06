@@ -359,6 +359,11 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   Viaja en los colores publicados como tres listas: `OTROS`, `PRINCIPAL` y `QUITADOS` ("15L,22X"; no hizo falta tocar las reglas); lo que
   no está en ninguna va a su lugar de siempre (`OTROS_TURNOS` → Otros). Vale la del último mes publicado hasta el que se ve
   (`listaCod`, `publicadoEnColores`, `ubicacionCodigos`, `aplicarExtras`): pasa sola al mes siguiente. Siempre con ⬆ Publicar.
+- **Cuadro de horas extra por turno** (solo cajeros, a pedido de Guillermo, 6/12): ☰ → "⏱ Horas extra" (admin, `btnHorasExtra`) y en el ☰ de
+  la División desde la etapa 3 (`btnHorasDiv`, `puedeCodigos`). Filas = turnos que suman horas (× quita, "＋ Agregar turno" suma con ceros),
+  columnas `COLS_HORAS`: LU…DO, FERIADO, JU FERIADO, JU VÍSPERA (`dayKindOf`; un jueves feriado y víspera cuenta como FERIADO). Arranca con
+  las reglas de antes (`OT_DEFAULT`: T3, TE, E, E1, X; JU VÍSPERA = día común, todavía no hubo caso). Viaja en los colores publicados como
+  `HORAS` (JSON) con ⬆ Publicar y vale para **todos los meses** (`ultimoPublicado`, `tablaHoras`, `horasDe`). "↺ Volver a lo de siempre".
 - **Licencia (LIC)**: no lleva texto (solo el color; el selector de turnos sí dice LIC). Los días de
   licencia **oficial** no se pueden cambiar ni pedir (`esLicencia` en `puedeEditar`): solo el admin los puede corregir.
   Si el usuario se puso LIC él mismo (no viene de lo oficial), la puede sacar (caso Sanchez, que se la puso sin querer y quedó trabada).

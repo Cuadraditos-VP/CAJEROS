@@ -2356,6 +2356,32 @@ function chequear(nombre, cond, detalle) {
       await AO.close(); await UO.close();
     }
 
+    if (html.includes('id="horasOverlay"')) {
+      console.log("\nCuadro de horas extra por turno");
+      const sacar = pg => pg.evaluate(() => document.querySelectorAll('[id$="Overlay"].open, [id$="overlay"].open').forEach(o => o.classList.remove("open")));
+      const AH = await be.celular(browser, URL, "uHorasAd", "guillermo.nemaric@gmail.com", errores);
+      const UH = await be.celular(browser, URL, "uHorasU", null, errores);
+      await wait(2500); await sacar(AH); await sacar(UH);
+      const filas = pg => pg.evaluate(() => [...document.querySelectorAll("#horasTabla tr[data-ct]")].map(r => r.dataset.ct));
+      await AH.evaluate(() => { window.confirm = () => true; abrirHoras(); });
+      const ini = await filas(AH);
+      chequear("arranca con los turnos de siempre (T3, TE, E, E1, X)", ["T3","TE","E","E1","X"].every(c => ini.includes(c)) && ini.length === 5, ini);
+      chequear("las reglas de siempre: E el domingo 2, el feriado igual que el domingo", await AH.evaluate(() => { const t = tablaHoras();
+        return t.E.do === OT_DEFAULT.E.do && t.E.fer === t.E.do && t.T3.lu === OT_DEFAULT.T3.lu; }));
+      await AH.evaluate(() => { const i = document.querySelector('#horasTabla tr[data-ct="E"] input[data-k="lu"]'); i.value = "3,5"; i.dispatchEvent(new Event("change", { bubbles: true })); });
+      chequear("cambiar un valor (con coma) cambia el cálculo", await AH.evaluate(() => tablaHoras().E.lu === 3.5));
+      await AH.evaluate(() => document.querySelector('#horasTabla tr[data-ct="X"] .horas-quitar').click());
+      chequear("× quita el turno", !(await filas(AH)).includes("X") && await AH.evaluate(() => !tablaHoras().X));
+      await AH.evaluate(() => { const s = document.getElementById("horasNuevo"); s.value = [...s.options].map(o => o.value).find(v => v === "M") || s.options[0].value; document.getElementById("horasAgregar").click(); });
+      const agregado = await AH.evaluate(() => document.getElementById("horasNuevo") && Object.keys(tablaHoras()).length);
+      chequear("＋ agrega un turno con ceros", agregado === 5, agregado);
+      chequear("antes de publicar, el otro sigue con lo de siempre", await UH.evaluate(() => tablaHoras().E.lu === OT_DEFAULT.E.lu && !!tablaHoras().X));
+      await AH.evaluate(() => document.getElementById("btnPublish").click()); await wait(2000);
+      chequear("con ⬆ Publicar le llega a otro celular", await UH.evaluate(() => tablaHoras().E.lu === 3.5 && !tablaHoras().X));
+      chequear("un usuario común no puede abrir el cuadro", await UH.evaluate(() => { abrirHoras(); return !document.getElementById("horasOverlay").classList.contains("open"); }));
+      await AH.close(); await UH.close();
+    }
+
     console.log("");
     chequear("sin errores de JavaScript en las páginas", !errores.length, errores);
   } catch (e) {

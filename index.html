@@ -1456,6 +1456,22 @@
     #adminMenuList #btnFeriados { font-size: 0; }
     #adminMenuList #btnFeriados::after { content: "Feriados"; font-size: 0.92rem; }
     #adminMenuList #btnColores::after { content: "Colores"; }
+    #adminMenuList #btnHorasExtra { display: flex !important; }
+    .horas-modal { max-width: 760px; width: 96vw; }
+    .horas-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .horas-tabla { border-collapse: collapse; font-size: 0.8rem; min-width: 100%; width: max-content; }
+    .horas-tabla th { background: #1e3a5f; color: #fff; font-size: 0.66rem; font-weight: 800; padding: 6px 3px; white-space: nowrap; position: sticky; top: 0; }
+    .horas-tabla th.fer, .horas-tabla td.fer { background-color: #fee2e2; }
+    .horas-tabla th.fer { background: #b91c1c; }
+    .horas-tabla td { border-top: 1px solid #e2e8f0; padding: 3px; text-align: center; }
+    .horas-tabla td.ct { position: sticky; left: 0; background: #fff; padding: 3px 4px; z-index: 1; }
+    .horas-tabla td.ct span { display: inline-block; min-width: 34px; padding: 5px 4px; border-radius: 6px; font-weight: 800; }
+    .horas-tabla input { width: 46px; min-width: 46px; max-width: none; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 2px; text-align: center; font-size: 16px; font-weight: 700; background: #fff; }
+    .horas-tabla input:disabled { background: #f1f5f9; color: #334155; border-color: transparent; }
+    .horas-quitar { border: 0; background: none; color: #b91c1c; font-size: 1.1rem; font-weight: 800; cursor: pointer; padding: 2px 6px; }
+    .horas-agregar { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+    .horas-agregar select { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; font-size: 16px; font-weight: 700; }
+    .horas-agregar button { border: 2px dashed #94a3b8; background: #fff; color: #334155; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
     .publish-btn { background: #16a34a; }
     .publish-btn.pending { background: #dc2626; }
     .publish-btn:disabled { opacity: 0.6; cursor: wait; }
@@ -2003,6 +2019,7 @@
         <h1><span class="title-full" id="titleFull">PROGRAMACIÓN CAJEROS</span><span class="title-short" id="titleShort"></span></h1>
         <button type="button" id="btnFeriados" class="fer-btn admin-only" title="Marcar feriados">Fer</button>
         <button type="button" id="btnColores" class="col-btn admin-only" title="Colores de los turnos" aria-label="Colores de los turnos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.1-.7-.4-1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></button>
+        <button type="button" id="btnHorasExtra" class="json-btn admin-only" title="Horas extra por turno" style="display:none">⏱ Horas extra</button>
         <button type="button" id="btnExportJson" class="json-btn admin-only" title="Exportar JSON">↓ JSON</button>
         <button type="button" id="btnImportJson" class="json-btn admin-only" title="Importar JSON">↑ JSON</button>
         <button type="button" id="btnMiAlmanaque" class="mi-btn" title="Mi almanaque" style="display:none"></button>
@@ -2409,6 +2426,25 @@
       <div id="yoList"></div>
     </div>
   </div>
+  <div class="palette-overlay" id="horasOverlay">
+    <div class="palette-modal horas-modal">
+      <div class="palette-header">
+        <h3>Horas extra por turno</h3>
+        <button class="close-btn" id="closeHoras" title="Cerrar">×</button>
+      </div>
+      <p style="font-size:0.75rem;color:#64748b;margin:-6px 0 10px">Horas extra de cada turno según el día. Vacío = 0. Un jueves que es feriado y víspera cuenta como FERIADO. Para que lo vean todos, tocá ⬆ Publicar.</p>
+      <div class="horas-scroll"><table class="horas-tabla" id="horasTabla"></table></div>
+      <div class="horas-agregar">
+        <select id="horasNuevo"></select>
+        <button type="button" id="horasAgregar">＋ Agregar turno</button>
+      </div>
+      <div id="horasMsg" class="agregar-cod-msg"></div>
+      <div class="palette-actions">
+        <button class="btn btn-clear" id="horasRestaurar">↺ Volver a lo de siempre</button>
+        <button class="btn btn-done" id="horasListo">Listo</button>
+      </div>
+    </div>
+  </div>
   <div class="palette-overlay" id="divMenuOverlay">
     <div class="palette-modal adm-menu-modal">
       <div class="palette-header">
@@ -2418,6 +2454,7 @@
       <div id="divMenuList">
         <button type="button" id="btnFeriadosDiv" class="fer-btn">📅 Feriados</button>
         <button type="button" id="btnColoresDiv" class="col-btn">🎨 Colores</button>
+        <button type="button" id="btnHorasDiv" class="json-btn">⏱ Horas extra</button>
       </div>
     </div>
   </div>
@@ -2618,13 +2655,63 @@
     //  - jueves → "jue"; jueves feriado → "juefer" (horario de jueves, T3 de feriado)
     //  - jueves víspera de feriado → como víspera: "comun", o "dom" si además es feriado
     function dayKind(di) { return dayKindOf(MES, feriados, di); }
-    const OT_TABLE = {
-      T3: { comun: 2.5, sab: 3.75, dom: 5, jue: 2.5, juefer: 5 },
-      TE: { comun: 2, sab: 2, dom: 2, jue: 2, juefer: 2 },
-      E:  { comun: 2, sab: 2, dom: 2, jue: 2, juefer: 2 },
-      E1: { comun: 2, sab: 2, dom: 2, jue: 4, juefer: 4 },
-      X:  { comun: 3, sab: 3, dom: 3, jue: 5, juefer: 5 }
-    };
+    // Horas extra por turno y tipo de día. Columnas (a pedido de Guillermo, 6/12):
+    // lu ma mi ju vi sa do · fer (feriado) · jufer (jueves feriado) · juvis (jueves víspera de feriado).
+    // Prioridad: feriado (el jueves feriado aparte; jueves feriado y víspera = feriado) → jueves víspera → día de la semana.
+    // Se editan desde ☰ → Horas extra (admin y División etapa 3) y viajan en los colores publicados, clave "HORAS".
+    const COLS_HORAS = [["lu","LU"],["ma","MA"],["mi","MI"],["ju","JU"],["vi","VI"],["sa","SA"],["do","DO"],["fer","FERIADO"],["jufer","JU FERIADO"],["juvis","JU VÍSPERA"]];
+    // Las de siempre (las reglas que había hasta el 6/12)
+    const OT_DEFAULT = (() => {
+      const viejo = {
+        T3: { comun: 2.5, sab: 3.75, dom: 5, jue: 2.5, juefer: 5 },
+        TE: { comun: 2, sab: 2, dom: 2, jue: 2, juefer: 2 },
+        E:  { comun: 2, sab: 2, dom: 2, jue: 2, juefer: 2 },
+        E1: { comun: 2, sab: 2, dom: 2, jue: 4, juefer: 4 },
+        X:  { comun: 3, sab: 3, dom: 3, jue: 5, juefer: 5 }
+      };
+      const out = {};
+      Object.keys(viejo).forEach(c => { const v = viejo[c];
+        out[c] = { lu: v.comun, ma: v.comun, mi: v.comun, ju: v.jue, vi: v.comun, sa: v.sab, do: v.dom, fer: v.dom, jufer: v.juefer, juvis: v.comun }; });
+      return out;
+    })();
+    function limpiarTablaHoras(t) {
+      const out = {};
+      Object.keys(t || {}).forEach(c => {
+        const code = normCode(c); if (!code || typeof t[c] !== "object") return;
+        const row = {};
+        COLS_HORAS.forEach(([k]) => { const n = Number(t[c][k]); row[k] = isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; });
+        out[code] = row;
+      });
+      return out;
+    }
+    // La tabla que vale: la que se está editando en este aparato, o la última publicada (de cualquier mes), o la de siempre.
+    // Vale para todos los meses (también los anteriores).
+    function tablaHorasTxt() {
+      if (typeof colorOverrides.HORAS === "string" && colorOverrides.HORAS) return colorOverrides.HORAS;
+      return ultimoPublicado("HORAS") || "";
+    }
+    function ultimoPublicado(clave) {
+      const meses = mesesConColores();
+      for (let i = meses.length - 1; i >= 0; i--) {
+        const c = loadFbCache(meses[i]);
+        if (c && c.colores && typeof c.colores[clave] === "string" && c.colores[clave]) return c.colores[clave];
+      }
+      return null;
+    }
+    let tablaHorasCache = { txt: null, t: null };
+    function tablaHoras() {
+      const txt = tablaHorasTxt();
+      if (tablaHorasCache.txt === txt && tablaHorasCache.t) return tablaHorasCache.t;
+      let t = null;
+      if (txt) { try { t = limpiarTablaHoras(JSON.parse(txt)); } catch (e) { t = null; } }
+      if (!t) t = limpiarTablaHoras(OT_DEFAULT);
+      tablaHorasCache = { txt, t };
+      return t;
+    }
+    function horasDe(code, info, fers, di) {
+      const row = tablaHoras()[String(code || "").trim().toUpperCase()];
+      return row ? (row[dayKindOf(info, fers, di)] || 0) : 0;
+    }
     /** ¿El día siguiente es feriado? (el último día del mes mira el 1 del mes siguiente) */
     function esVisperaEnMes(info, fers, di) {
       if (di + 1 < info.days) return fers.indexOf(di + 1) !== -1;
@@ -2637,11 +2724,11 @@
       const wd = (MES.startWd + di) % 7;
       const fer = isFeriado(di);
       if (wd === 3) {
-        if (esVisperaEnMes(MES, feriados, di)) return fer ? "jueves feriado y víspera de feriado" : "jueves víspera de feriado";
+        if (esVisperaEnMes(MES, feriados, di)) return fer ? "jueves feriado y víspera de feriado (cuenta como feriado)" : "jueves víspera de feriado";
         return fer ? "jueves feriado" : "jueves";
       }
       const kind = dayKind(di);
-      return kind === "dom" ? "domingo o feriado" : kind === "sab" ? "sábado" : "día común";
+      return kind === "fer" ? "feriado" : ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][wd];
     }
     function fmtHoras(n) {
       const r = Math.round(n * 100) / 100;
@@ -2653,13 +2740,13 @@
       const wd = (info.startWd + di) % 7;
       const fer = fers.indexOf(di) !== -1;
       if (wd === 3) {
-        // Jueves: si es víspera de feriado manda la víspera (aunque también sea feriado)
-        if (esVisperaEnMes(info, fers, di)) return fer ? "dom" : "comun";
-        return fer ? "juefer" : "jue";
+        // Jueves: feriado y víspera = feriado; solo feriado = jueves feriado; solo víspera = jueves víspera
+        const vis = esVisperaEnMes(info, fers, di);
+        if (fer) return vis ? "fer" : "jufer";
+        return vis ? "juvis" : "ju";
       }
-      if (fer || wd === 6) return "dom";
-      if (wd === 5) return "sab";
-      return "comun";
+      if (fer) return "fer";
+      return ["lu", "ma", "mi", "ju", "vi", "sa", "do"][wd];
     }
     function prevMesKey(key) {
       const info = mesInfo(key);
@@ -2814,9 +2901,7 @@
         for (let day = fromDay; day <= toDay && day <= info.days; day++) {
           const di = day - 1;
           const code = codes[di] || "";
-          const row = OT_TABLE[code];
-          if (!row) continue;
-          const h = row[dayKindOf(info, fers, di)] || 0;
+          const h = horasDe(code, info, fers, di);
           if (!h) continue;
           total += h;
           if (part === "prev") prevMonth += h;
@@ -3019,6 +3104,7 @@
     // Deja las listas y el color de los agregados en colorMap (para pintarlos y para que ⬆ Publicar los lleve)
     function aplicarExtras() {
       LISTAS_COD.forEach(k => { colorMap[k] = listaCod(k).join(","); });
+      colorMap.HORAS = tablaHorasTxt() || JSON.stringify(tablaHoras());
       codigosExtra().forEach(c => { if (!colorMap[c]) colorMap[c] = publicadoEnColores(c) || colorMap["C/A"] || "#374151"; });
       return ubicacionCodigos();
     }
@@ -3030,7 +3116,7 @@
     }
     function nombreColor(c) {
       return c === "LINEAS" ? "líneas de la grilla" : c === "OTROS" ? "códigos en Otros" : c === "PRINCIPAL" ? "códigos directos"
-        : c === "QUITADOS" ? "códigos quitados" : c;
+        : c === "QUITADOS" ? "códigos quitados" : c === "HORAS" ? "horas extra" : c;
     }
 
     // Codes the user requested, in exact order (display labels)
@@ -8002,7 +8088,8 @@
     function pendingColors() {
       const fb = loadFbCache(currentMes);
       const pub = Object.assign({}, BASE_COLORS, (MES_DATA[currentMes] && MES_DATA[currentMes].colores) || {}, (fb && fb.colores) || {});
-      LISTAS_COD.forEach(k => { pub[k] = publicadoEnColores(k) || ""; });   // las listas de códigos pueden venir de un mes anterior
+      LISTAS_COD.forEach(k => { pub[k] = publicadoEnColores(k) || ""; });
+      pub.HORAS = ultimoPublicado("HORAS") || JSON.stringify(limpiarTablaHoras(OT_DEFAULT));   // las listas de códigos pueden venir de un mes anterior
       const out = Object.keys(colorOverrides).filter(k =>
         String(colorOverrides[k] || "").toUpperCase() !== String(pub[k] || "").toUpperCase());
       const pubL = publishedLetras();
@@ -9002,9 +9089,7 @@
     buildShiftGrid();
 
     function horasExtraDeTurno(code, di) {
-      const row = OT_TABLE[String(code || "").trim().toUpperCase()];
-      if (!row) return 0;
-      return row[dayKind(di)] || 0;
+      return horasDe(code, MES, feriados, di);
     }
     function actualizarHorasExtraTurno() {
       const el = document.getElementById("shiftOt");
@@ -10362,16 +10447,112 @@
     document.getElementById("btnFeriadosDiv").addEventListener("click", openFeriados);
 
     // Fer, Colores, JSON y Publicar van en la ventana del botón ☰ (en el celular y en la PC).
+    // ========== HORAS EXTRA POR TURNO (a pedido de Guillermo, 6/12) ==========
+    // Cuadro con los turnos que suman horas (filas) y el tipo de día (columnas). Lo editan el admin y la División (etapa 3);
+    // va en los colores publicados (clave "HORAS", JSON) con ⬆ Publicar y vale para todos los meses.
+    const horasOverlay = document.getElementById("horasOverlay");
+    function fmtNum(n) { return n ? String(n).replace(".", ",") : ""; }
+    function guardarTablaHoras(t) {
+      const txt = JSON.stringify(limpiarTablaHoras(t));
+      const pub = ultimoPublicado("HORAS") || JSON.stringify(limpiarTablaHoras(OT_DEFAULT));
+      if (txt === pub) delete colorOverrides.HORAS; else colorOverrides.HORAS = txt;
+      saveColorOverrides();
+      colorMap.HORAS = txt;
+      updatePublishBtn();
+      if (personOverlay.classList.contains("open") && currentCalPi !== null) { try { renderOtSummary(currentCalPi); } catch (e) {} }
+    }
+    function codigosParaHoras() {
+      const out = [];
+      ubicacionCodigos().todos.forEach(c => { if (out.indexOf(c) < 0) out.push(c); });
+      people.forEach(p => (p.codes || []).forEach(c => { c = normCode(c); if (c && out.indexOf(c) < 0) out.push(c); }));
+      return ordenarTurnos(out);
+    }
+    function renderHoras() {
+      const edita = puedeCodigos();
+      const t = tablaHoras();
+      const codes = ordenarTurnos(Object.keys(t));
+      const tab = document.getElementById("horasTabla");
+      let h = '<tr><th>CT</th>' + COLS_HORAS.map(([k, n]) => '<th class="' + (k === "fer" || k === "jufer" ? "fer" : "") + '">' + n.replace(" ", "<br>") + '</th>').join("") + (edita ? '<th></th>' : '') + '</tr>';
+      codes.forEach(c => {
+        const bg = colorMap[c] || "#e2e8f0";
+        h += '<tr data-ct="' + escHtmlIni(c) + '"><td class="ct"><span style="background:' + bg + ';color:' + fgFor(c, bg) + '">' + escHtmlIni(c) + '</span></td>' +
+          COLS_HORAS.map(([k]) => '<td class="' + (k === "fer" || k === "jufer" ? "fer" : "") + '"><input inputmode="decimal" data-k="' + k + '" value="' + fmtNum(t[c][k]) + '"' + (edita ? '' : ' disabled') + '></td>').join("") +
+          (edita ? '<td><button type="button" class="horas-quitar" title="Quitar ' + escHtmlIni(c) + '">×</button></td>' : '') + '</tr>';
+      });
+      if (!codes.length) h += '<tr><td colspan="' + (COLS_HORAS.length + 2) + '" style="padding:12px;color:#64748b">Ningún turno suma horas extra.</td></tr>';
+      tab.innerHTML = h;
+      const sel = document.getElementById("horasNuevo");
+      const libres = codigosParaHoras().filter(c => !t[c]);
+      sel.innerHTML = libres.map(c => '<option value="' + escHtmlIni(c) + '">' + escHtmlIni(c) + '</option>').join("");
+      document.querySelector("#horasOverlay .horas-agregar").style.display = edita && libres.length ? "" : "none";
+      document.getElementById("horasRestaurar").style.display = edita ? "" : "none";
+    }
+    function abrirHoras() {
+      if (!puedeCodigos()) return;
+      document.getElementById("horasMsg").textContent = "";
+      renderHoras();
+      horasOverlay.classList.add("open");
+    }
+    document.getElementById("horasTabla").addEventListener("change", e => {
+      const inp = e.target.closest("input[data-k]");
+      if (!inp || !puedeCodigos()) return;
+      const c = inp.closest("tr").dataset.ct, k = inp.dataset.k;
+      const n = Number(String(inp.value || "0").replace(",", ".").trim() || 0);
+      if (!isFinite(n) || n < 0 || n > 24) { document.getElementById("horasMsg").textContent = "Poné un número de horas (por ejemplo 2,5)."; inp.value = fmtNum(tablaHoras()[c][k]); return; }
+      const t = JSON.parse(JSON.stringify(tablaHoras()));
+      t[c][k] = n;
+      guardarTablaHoras(t);
+      inp.value = fmtNum(tablaHoras()[c][k]);
+      document.getElementById("horasMsg").textContent = "Para que lo vean todos, tocá ⬆ Publicar.";
+    });
+    document.getElementById("horasTabla").addEventListener("click", e => {
+      const b = e.target.closest(".horas-quitar");
+      if (!b || !puedeCodigos()) return;
+      const c = b.closest("tr").dataset.ct;
+      if (!confirm("¿Quitar " + c + " del cuadro? Deja de sumar horas extra.")) return;
+      const t = JSON.parse(JSON.stringify(tablaHoras()));
+      delete t[c];
+      guardarTablaHoras(t);
+      renderHoras();
+      document.getElementById("horasMsg").textContent = c + " ya no suma horas extra. Para que lo vean todos, tocá ⬆ Publicar.";
+    });
+    document.getElementById("horasAgregar").addEventListener("click", () => {
+      const c = document.getElementById("horasNuevo").value;
+      if (!c || !puedeCodigos()) return;
+      const t = JSON.parse(JSON.stringify(tablaHoras()));
+      if (t[c]) return;
+      t[c] = {}; COLS_HORAS.forEach(([k]) => { t[c][k] = 0; });
+      guardarTablaHoras(t);
+      renderHoras();
+      const inp = document.querySelector('#horasTabla tr[data-ct="' + c + '"] input');
+      if (inp) inp.focus();
+      document.getElementById("horasMsg").textContent = "Cargá las horas de " + c + ". Para que lo vean todos, tocá ⬆ Publicar.";
+    });
+    document.getElementById("horasRestaurar").addEventListener("click", () => {
+      if (!puedeCodigos() || !confirm("¿Volver el cuadro a las horas de siempre (T3, TE, E, E1 y X)?")) return;
+      guardarTablaHoras(OT_DEFAULT);
+      renderHoras();
+      document.getElementById("horasMsg").textContent = "Listo. Para que lo vean todos, tocá ⬆ Publicar.";
+    });
+    const cerrarHoras = () => horasOverlay.classList.remove("open");
+    document.getElementById("closeHoras").addEventListener("click", cerrarHoras);
+    document.getElementById("horasListo").addEventListener("click", cerrarHoras);
+    document.getElementById("btnHorasExtra").addEventListener("click", abrirHoras);
+    document.getElementById("btnHorasDiv").addEventListener("click", abrirHoras);
+
     // Menú ☰ de la División (Feriados y Colores; acá se suman otras herramientas)
     (function menuDivision() {
       const overlay = document.getElementById("divMenuOverlay");
       const cerrar = () => overlay.classList.remove("open");
-      document.getElementById("btnDivMenu").addEventListener("click", () => overlay.classList.add("open"));
+      document.getElementById("btnDivMenu").addEventListener("click", () => {
+        document.getElementById("btnHorasDiv").style.display = puedeCodigos() ? "" : "none";
+        overlay.classList.add("open");
+      });
       document.getElementById("closeDivMenu").addEventListener("click", cerrar);
       overlay.addEventListener("click", (e) => { if (e.target === overlay || e.target.closest("#divMenuList button")) cerrar(); });
     })();
     (function menuAdmin() {
-      const IDS = ["btnFeriados", "btnColores", "btnExportJson", "btnImportJson", "btnPublish"];
+      const IDS = ["btnFeriados", "btnColores", "btnHorasExtra", "btnExportJson", "btnImportJson", "btnPublish"];
       const QUEDA_ABIERTO = ["btnPublish"]; // para ver "Publicando…"
       const overlay = document.getElementById("adminMenuOverlay");
       const lista = document.getElementById("adminMenuList");

@@ -3544,6 +3544,7 @@
       } else {
         dayBody1.innerHTML = "";
         dayBody2.innerHTML = "";
+        daySplit.querySelectorAll(".day-pane.dia-extra").forEach(p => p.remove());   // las columnas de más de la PC (repartirDia)
         fillDayHead(dayHead1, daySortByShift ? "Por turno" : "Lista");
         if (!daySortByShift) {
           let acc = 0;

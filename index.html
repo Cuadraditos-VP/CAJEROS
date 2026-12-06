@@ -11118,6 +11118,67 @@
       const lista = document.getElementById("adminMenuList");
       if (lista) lista.appendChild(b);
     })();
+    // ===== PROBALA (a pedido de Guillermo, 6/12) =====
+    // La versión de prueba para otros sectores (Cuadraditos-VP/probala) anota, sin nombres, cuántos la abren
+    // (probala_visitas/{aparato}: primera, ult, ab, pedidos, cambios, disp) y quién la quiere para su sector
+    // (probala_quiero/{aparato}: sector, t). Solo el admin lo lee: ☰ → 📊 Probala. Reglas: REGLAS-FIREBASE-PROBALA.md
+    (function probala() {
+      const lista = document.getElementById("adminMenuList");
+      if (!lista) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "btnProbala"; b.className = "json-btn"; b.textContent = "📊 Probala";
+      lista.appendChild(b);
+      let ov = null;
+      const sinAcentos = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+      const escP = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const fecha = t => { const d = new Date(Number(t) || 0); return d.getDate() + "/" + (d.getMonth() + 1) + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+      function abrir() {
+        document.getElementById("adminMenuOverlay").classList.remove("open");
+        if (!ov) {
+          ov = document.createElement("div");
+          ov.className = "palette-overlay"; ov.id = "probalaOverlay";
+          ov.innerHTML = '<div class="palette-modal"><div class="palette-header"><h3>📊 Probala</h3>' +
+            '<button class="close-btn" id="closeProbala" aria-label="Cerrar">×</button></div><div id="probalaBody"></div></div>';
+          document.body.appendChild(ov);
+          ov.querySelector("#closeProbala").addEventListener("click", () => ov.classList.remove("open"));
+          ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
+        }
+        const body = ov.querySelector("#probalaBody");
+        body.innerHTML = '<p class="op-intro">Cargando…</p>';
+        ov.classList.add("open");
+        if (!fbReady || !fbDb) { body.innerHTML = '<p class="op-intro">Sin conexión con Firebase.</p>'; return; }
+        Promise.all([fbDb.collection("probala_visitas").get(), fbDb.collection("probala_quiero").get()]).then(([vs, qs]) => {
+          const v = vs.docs.map(d => d.data() || {}), q = qs.docs.map(d => d.data() || {});
+          const ahora = Date.now(), dia = 864e5;
+          const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
+          const cuenta = f => v.filter(f).length;
+          const fila = (txt, n) => '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e2e8f0"><span>' + txt + '</span><b>' + n + '</b></div>';
+          let h = '<p class="op-intro">La versión de prueba para otros sectores. No guarda nombres: cada celular cuenta como una persona.</p>';
+          h += '<h4 style="margin:10px 0 4px">Visitas</h4>' +
+            fila("Personas que la probaron", v.length) +
+            fila("La usaron hoy", cuenta(x => (x.ult || 0) >= hoy0.getTime())) +
+            fila("En los últimos 7 días", cuenta(x => (x.ult || 0) >= ahora - 7 * dia)) +
+            fila("Veces que la abrieron (en total)", v.reduce((a, x) => a + (Number(x.ab) || 0), 0)) +
+            fila("Pidieron un cambio", cuenta(x => (x.pedidos || 0) > 0)) +
+            fila("Cerraron un cambio", cuenta(x => (x.cambios || 0) > 0)) +
+            fila("Desde iPhone / Android / PC", cuenta(x => /iPhone|iPad/.test(x.disp)) + " / " + cuenta(x => /Android/.test(x.disp)) + " / " + cuenta(x => !/iPhone|iPad|Android/.test(x.disp || "")));
+          // Sectores: se juntan los que escribieron igual (sin importar mayúsculas ni acentos)
+          const grupos = {};
+          q.forEach(x => { const k = sinAcentos(x.sector); if (!k) return; (grupos[k] = grupos[k] || { nom: String(x.sector).trim(), n: 0 }).n++; });
+          const orden = Object.values(grupos).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom, "es"));
+          h += '<h4 style="margin:16px 0 4px">"¡La quiero para mi sector!": ' + q.length + '</h4>' +
+            (orden.length ? orden.map(g => fila(escP(g.nom), g.n)).join("") : '<p class="op-intro">Todavía nadie.</p>');
+          if (q.length) h += '<h4 style="margin:16px 0 4px">Los últimos</h4>' + q.slice().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 15)
+            .map(x => '<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:.9rem">' + escP(x.sector) + ' <span style="color:#64748b">· ' + fecha(x.t) + '</span></div>').join("");
+          body.innerHTML = h;
+        }).catch(err => {
+          body.innerHTML = '<p class="op-intro">' + (err && err.code === "permission-denied"
+            ? "Firebase todavía no deja leerlo: faltan las reglas de Probala (REGLAS-FIREBASE-PROBALA.md)."
+            : "No se pudo cargar. Revisá la conexión.") + '</p>';
+        });
+      }
+      b.addEventListener("click", abrir);
+    })();
     document.getElementById("closeFeriados").addEventListener("click", () => {
       document.getElementById("feriadosOverlay").classList.remove("open");
     });

@@ -370,6 +370,13 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   licencia **oficial** no se pueden cambiar ni pedir (`esLicencia` en `puedeEditar`): solo el admin los puede corregir.
   Si el usuario se puso LIC él mismo (no viene de lo oficial), la puede sacar (caso Sanchez, que se la puso sin querer y quedó trabada).
 
+## Probala (la versión de prueba, otro repositorio)
+`Cuadraditos-VP/probala` (cuadraditos-vp.github.io/probala/) es esta app con un Firebase de mentira y compañeros inventados,
+para que la prueben otros sectores (anónima: sin el nombre del dueño). Se arma desde acá con `node armar.js ../CAJEROS`
+(en ese repo): **después de cambiar Cajeros, conviene volver a armarla y publicarla**. Lo único que sale de la demo va al
+Firebase de Cajeros: `probala_visitas` y `probala_quiero` (sin nombres); el admin lo ve en ☰ → **📊 Probala** (`btnProbala`,
+a pedido de Guillermo, 6/12). Reglas: `REGLAS-FIREBASE-PROBALA.md`.
+
 ## Programar Cajeros (otra app, otro repositorio)
 La app para **armar** la programación está en su propio repositorio, `Cuadraditos-VP/porogramar-cajeros`
 (cuadraditos-vp.github.io/porogramar-cajeros/). A pedido de Guillermo **no se mezcla con este repositorio**: los cambios

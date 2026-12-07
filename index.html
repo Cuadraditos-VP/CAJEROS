@@ -1162,6 +1162,12 @@
       gap: 2px;
       cursor: pointer;
     }
+    /* Bloques en el almanaque (LIC, LAO… y los días grises): los días seguidos se unen */
+    .cal-day.cb-der { margin-right: -5px; border-right-color: transparent; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .cal-day.cb-izq { border-left-color: transparent; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    .cal-day.cal-cerrado { background: #a3a3a3; border-color: #a3a3a3; color: #fff; cursor: default; }
+    .cal-day.cal-cerrado.cb-der { border-right-color: transparent; }
+    .cal-day.cal-cerrado.cb-izq { border-left-color: transparent; }
     .cal-num { font-size: 0.8rem; font-weight: 900; opacity: 0.8; }
     .cal-code { font-size: 0.7rem; font-weight: 600; }
     .cal-row {
@@ -9738,7 +9744,15 @@
       // Vista almanaque (grilla de 7 columnas)
       let gridHtml = WEEKDAY_ABBR.map(d => `<div class="cal-wd">${d}</div>`).join("");
       for (let i = 0; i < MES.startWd; i++) gridHtml += `<div class="cal-empty"></div>`;
+      const bloq = calBloques(codesArr);
       for (let d = 0; d < DAYS; d++) {
+        const b = bloq[d];
+        const unir = (b.izq ? " cb-izq" : "") + (b.der ? " cb-der" : "");
+        // Día gris (sin programación): como en la grilla, sin turno y sin tocarlo
+        if (b.cerrado) {
+          gridHtml += `<div class="cal-day cal-cerrado${unir}${d === diaHoy() ? hoyCls : ""}"><span class="cal-num">${d + 1}</span><span class="cal-code">&nbsp;</span></div>`;
+          continue;
+        }
         const code = codesArr[d] || "";
         const bg = code ? (colorMap[code] || "#e2e8f0") : "#f8fafc";
         const fg = code ? fgFor(code, bg) : "#94a3b8";
@@ -9749,9 +9763,9 @@
         const dotG = cmtG ? '<span class="comment-dot"></span>' : "";
         const pendingG = shiftOverlay.classList.contains("open") && shiftPersonIdx === pi && shiftDayIdx === d ? " pending-shift" : "";
         const nextG = (d + 1) > 25 ? " ot-next" : "";
-        gridHtml += `<div class="cal-day${d === diaHoy() ? hoyCls : ""}${edited ? " " + edited : ""}${hasC}${pendingG}${nextG}" data-pi="${pi}" data-di="${d}" style="background:${bg};color:${fg}" title="${titleG}">
+        gridHtml += `<div class="cal-day${unir}${d === diaHoy() ? hoyCls : ""}${edited ? " " + edited : ""}${hasC}${pendingG}${nextG}" data-pi="${pi}" data-di="${d}" style="background:${bg};color:${fg}" title="${titleG}">
           <span class="cal-num">${d + 1}</span>
-          <span class="cal-code">${code || "·"}</span>${dotG}
+          <span class="cal-code">${b.etiqueta ? (code || "·") : "&nbsp;"}</span>${dotG}
         </div>`;
       }
       personCalGrid.innerHTML = gridHtml;
@@ -9826,6 +9840,23 @@
         .forEach(el => el.classList.add("pending-shift"));
     }
 
+    // Almanaque: LIC, LAO, etc. y los días grises (24, 25, 31…) van en bloque, como en la grilla
+    // (a pedido de Guillermo, 7/12). Se unen los días seguidos de la misma semana; el nombre va solo
+    // en el primero de cada renglón.
+    function calBloques(codesArr) {
+      const tipo = d => {
+        if (esDiaCerrado(d) && !tapaCerrado(codesArr, d)) return "#cerrado";
+        const c = String(codesArr[d] || "").toUpperCase();
+        return BLOCK_CODES.includes(c) ? c : "";
+      };
+      const t = Array.from({ length: DAYS }, (_, d) => tipo(d));
+      return t.map((k, d) => {
+        const col = (MES.startWd + d) % 7;
+        const izq = !!k && d > 0 && col > 0 && t[d - 1] === k;
+        const der = !!k && d < DAYS - 1 && col < 6 && t[d + 1] === k;
+        return { cerrado: k === "#cerrado", izq, der, etiqueta: !izq };
+      });
+    }
     function closePersonCalendar() {
       personOverlay.classList.remove("open");
       calModoPedir = false;
@@ -9895,20 +9926,32 @@
         ctx.font = "700 13px " + FONT;
         WEEKDAY_ABBR.forEach((d, i) => ctx.fillText(d, PAD + i * (CW + GAP) + CW / 2, top + 15));
       }
+      const bloq = calBloques(codesArr);
       for (let d = 0; d < DAYS; d++) {
+        const b = bloq[d];
         const slot = isRow ? d : MES.startWd + d;
         const c = isRow ? slot : slot % 7;
         const r = isRow ? 0 : Math.floor(slot / 7);
         const x = PAD + c * (CW + GAP);
         const y = top + WD_H + r * (CH + GAP);
-        const code = codesArr[d] || "";
-        const bg = code ? (colorMap[code] || "#e2e8f0") : "#f8fafc";
-        const fg = code ? fgFor(code, bg) : "#94a3b8";
+        const code0 = codesArr[d] || "";
+        const code = b.cerrado || !b.etiqueta ? "" : code0;
+        const bg = b.cerrado ? "#a3a3a3" : code0 ? (colorMap[code0] || "#e2e8f0") : "#f8fafc";
+        const fg = b.cerrado ? "#ffffff" : code0 ? fgFor(code0, bg) : "#94a3b8";
         rrect(ctx, x, y, CW, CH, 8);
         ctx.fillStyle = bg; ctx.fill();
         ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = 1; ctx.stroke();
+        // En bloque (LIC, LAO, días grises): se estira hasta el día de al lado y sin la rayita del medio
+        if (!isRow && (b.izq || b.der)) {
+          if (b.izq) ctx.fillRect(x - 1, y + 0.5, 10, CH - 1);
+          if (b.der) ctx.fillRect(x + CW - 9, y + 0.5, 9 + GAP + 1, CH - 1);
+          ctx.beginPath();
+          ctx.moveTo(b.izq ? x - 1 : x + 8, y); ctx.lineTo(b.der ? x + CW + GAP + 1 : x + CW - 8, y);
+          ctx.moveTo(b.izq ? x - 1 : x + 8, y + CH); ctx.lineTo(b.der ? x + CW + GAP + 1 : x + CW - 8, y + CH);
+          ctx.stroke();
+        }
         // Marca de editado (triángulo), igual que en pantalla
-        const mark = cellMark(pi, d);
+        const mark = b.cerrado ? "" : cellMark(pi, d);
         if (mark) {
           const sz = mark === "own" ? 16 : 12;
           ctx.save(); rrect(ctx, x, y, CW, CH, 8); ctx.clip();
@@ -9931,7 +9974,7 @@
           ctx.fillText(String(d + 1), cx, y + 28);
           ctx.globalAlpha = 1;
           ctx.font = "700 15px " + FONT;
-          ctx.fillText(code || "·", cx, y + 52);
+          ctx.fillText(code || (b.cerrado || code0 ? "" : "·"), cx, y + 52);
         }
       }
       return cv;

@@ -1355,15 +1355,6 @@
 
     /* Horas extras en almanaque individual */
 
-    .cal-day.ot-next, .cal-day-h.ot-next {
-      outline: 1px dashed #94a3b8;
-      outline-offset: -2px;
-    }
-    /* Hoy manda sobre la marca de horas extra (si no, el punteado tapaba el borde verde) */
-    .cal-day.ot-next.hoy-cal, .cal-day-h.ot-next.hoy-cal {
-      outline: 4px solid #0f766e;
-      outline-offset: -4px;
-    }
 
     .ot-summary {
       margin-top: 12px;
@@ -9763,8 +9754,7 @@
         const titleG = cmtG ? cmtG.replace(/"/g, "&quot;") : "";
         const dotG = cmtG ? '<span class="comment-dot"></span>' : "";
         const pendingG = shiftOverlay.classList.contains("open") && shiftPersonIdx === pi && shiftDayIdx === d ? " pending-shift" : "";
-        const nextG = (d + 1) > 25 ? " ot-next" : "";
-        gridHtml += `<div class="cal-day${unir}${d === diaHoy() ? hoyCls : ""}${edited ? " " + edited : ""}${hasC}${pendingG}${nextG}" data-pi="${pi}" data-di="${d}" style="background:${bg};color:${fg}" title="${titleG}">
+        gridHtml += `<div class="cal-day${unir}${d === diaHoy() ? hoyCls : ""}${edited ? " " + edited : ""}${hasC}${pendingG}" data-pi="${pi}" data-di="${d}" style="background:${bg};color:${fg}" title="${titleG}">
           <span class="cal-num">${d + 1}</span>
           <span class="cal-code">${b.etiqueta ? (code || "·") : "&nbsp;"}</span>${dotG}
         </div>`;

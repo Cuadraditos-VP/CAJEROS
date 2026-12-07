@@ -159,6 +159,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Bloques en el almanaque** (a pedido de Guillermo, 7/12): LIC, LAO y los demás `BLOCK_CODES`, y los días grises (24, 25, 31),
   van en bloque como en la grilla: los días seguidos de la misma semana se unen y el nombre va solo en el primero de cada renglón;
   el día gris no tiene turno ni se toca (`calBloques`, clases `cb-izq`/`cb-der`/`cal-cerrado`; también en la imagen de compartir).
+  Los días del 26 en adelante ya **no** van punteados (era la marca `ot-next` del período de horas extra; se sacó a pedido de Guillermo, 7/12).
 - **Mensaje al administrador** (a pedido de Guillermo, 3/12): en el almanaque propio, el ✉ a la izquierda de compartir (`btnMsgCal`)
   abre `mensajeOverlay` (`abrirMensajes`): su charla con el admin y un cuadro para escribir (`enviarMensaje`). Va a `mensajes_cajeros`
   (doc `<legajo>_<hora>`: `id`, `name`, `uid`, `txt`, `t`, `mes`); cada uno lee solo los de su legajo (`where("id", "==", …)`, `startMensajes`).

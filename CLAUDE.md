@@ -325,7 +325,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   (`nombreAutorizante` → `opActual`); arriba un botón 👤 Apellido abre "Cambiar mi clave" y "Cerrar sesión". Se cierra sola a los 15 min sin tocar la PC
   (`OP_INACTIVO_MS`; se guarda en `localStorage` para sobrevivir la recarga automática). Sin usuarios cargados funciona como antes.
   **Historial** (`historial_*`, `regDiv`): entra, sale, se cerró sola, autorizó, pasó a lo oficial, de palabra, rechazó,
-  publicó a mano, imprimió ticket. Solo lo lee el admin (Celulares → "📜 Historial (División y vos)", filtro por persona).
+  publicó a mano, imprimió ticket. Cada renglón tiene un 🗑 para borrarlo (`hist-borrar`; a pedido de Guillermo, 8/12, para sacar los de prueba). Solo lo lee el admin (Celulares → "📜 Historial (División y vos)", filtro por persona).
   **También anota lo del admin** (a pedido de Guillermo, 6/12): sale como "Administrador" (`adm: 1`, sin PC): su ⬆ Publicar (turnos, colores,
   feriados; `textoTurnosAdmin`), lo que pasa desde CJ, autorizar, pasar a lo oficial, rechazar, cambio de palabra y ticket. Lo ve solo él.
   Reglas: `REGLAS-FIREBASE-HISTORIAL.md`.

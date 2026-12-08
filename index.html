@@ -11273,7 +11273,8 @@
     // Solo cajeros (a pedido de Guillermo, 3/12): el logo (chalequito) abre los mensajes y lleva el puntito rojo
     var LOGO_CHATS = true;
     // La primera vez, un globito avisa la novedad (una sola vez por celular; a pedido de Guillermo, 3/12)
-    const NOVEDAD_LOGO_KEY = PROP_PREF + "NovedadLogo";
+    // "NovedadLogo2": el recordatorio de que se pueden escribir (a pedido de Guillermo, 8/12) sale otra vez, aunque ya hayan visto el primero
+    const NOVEDAD_LOGO_KEY = PROP_PREF + "NovedadLogo2";
     var novedadLogoT = null;
     function novedadLogo() {
       if (novedadLogoT || document.getElementById("logoNovedad")) return;
@@ -11287,7 +11288,10 @@
         if (document.querySelector(".open") || document.hidden || !r.width) { novedadLogoT = setTimeout(intentar, 3000); return; }
         const g = document.createElement("div");
         g.id = "logoNovedad";
-        g.innerHTML = '<b>¡Novedad!</b> Tocá el chalequito para escribirle al administrador y ver tus mensajes. Si te escriben, te aparece un puntito rojo.<button type="button">Entendido</button>';
+        g.innerHTML = (soyDivision()
+          ? '<b>¡Recordá!</b> Tocando el chalequito ves lo que les escriben los cajeros a la División y les podés contestar. También le podés escribir al administrador. Si hay algo nuevo, aparece un puntito rojo.'
+          : '<b>¡Recordá!</b> Tocando el chalequito podés escribirle a un compañero, a la División o al administrador. A un compañero también desde su almanaque, con el ✉. Si alguien te escribe, aparece un puntito rojo.') +
+          '<button type="button">Entendido</button>';
         document.body.appendChild(g);
         const izq = Math.max(8, Math.min(r.left - 10, innerWidth - g.offsetWidth - 8));
         g.style.left = izq + "px"; g.style.top = (r.bottom + 10) + "px";

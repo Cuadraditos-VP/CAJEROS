@@ -11283,6 +11283,8 @@
         novedadLogoT = null;
         const lg = document.getElementById("logoChats");
         if (!lg || !lg.classList.contains("puede")) return;
+        // A la División en etapa 1 no le sale (todavía no ve los mensajes a la División; le saldrá al pasar a la 2)
+        if (soyDivision() && etapaDiv() < 2) return;
         // Espera a que no haya ninguna ventana abierta (clave, festejo, novedades…)
         const r = lg.getBoundingClientRect();
         if (document.querySelector(".open") || document.hidden || !r.width) { novedadLogoT = setTimeout(intentar, 3000); return; }

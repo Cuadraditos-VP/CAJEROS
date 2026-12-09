@@ -213,6 +213,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
 - **Vista de un día en la PC** (a pedido de Guillermo, 6/12): al tocar un día (la vista con "Ver mes"), en pantallas anchas (≥760px) la lista
   se reparte en las columnas que hagan falta para verla entera sin bajar, hasta las que entren a lo ancho (`repartirDia`, clase `dia-cols`,
   columnas extra `.dia-extra`; se rehace al cambiar el tamaño de la ventana). En el celular sigue en una sola columna.
+  **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
+  Todos · Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`): Tarde = MD, MS, T3, T, TE; Noche = N, E, E1, X. Se mantiene al pasar de
+  día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.
 - **Pedir cambio desde el cuadro del turno**: al tocar un turno propio (no pasado, no LIC) aparece arriba "⇄ Pedir cambio el N"
   (o "Ver mi pedido…"), que abre `openPedido` de ese día (`shiftPedir`).
   Ese cuadro, el almanaque individual y el banco de cambios se cierran arrastrándolos con el dedo hacia arriba (`deslizarParaCerrar(overlayId, cerrar)`,

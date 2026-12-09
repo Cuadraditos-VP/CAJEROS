@@ -71,6 +71,34 @@ function chequear(nombre, cond, detalle) {
     chequear("con \"Sí, soy yo\" queda registrado", (await P.evaluate(() => miLegajo)) === idP);
     chequear("sin ventanitas del sistema (no andan bien en iPhone)", dialogos === 0, dialogos);
     chequear("registrado ve la programación protegida", await veDatos(P));
+    if (await P.evaluate(() => !!document.getElementById("diaFiltro"))) {
+      console.log("Filtro Tarde / Noche de la vista de un día (PC)");
+      await P.setViewportSize({ width: 1300, height: 800 });
+      const fil = await P.evaluate(async () => {
+        const espera = ms => new Promise(r => setTimeout(r, ms));
+        selectedDay = 10; refreshAfterEdit(); await espera(200);
+        const codigos = () => [...document.querySelectorAll("#daySplit tbody tr")].map(tr => {
+          const pi = Number(tr.dataset.pi ?? tr.getAttribute("data-pi")); return normCode((codesFor(pi)[10] || ""));
+        });
+        const todos = codigos();
+        const r = {};
+        for (const f of ["tarde", "noche"]) {
+          document.querySelector('#diaFiltro button[data-f="' + f + '"]').click(); await espera(200);
+          r[f] = codigos();
+        }
+        document.querySelector('#diaFiltro button[data-f=""]').click(); await espera(200);
+        r.vuelve = codigos().length === todos.length;
+        selectedDay = null; refreshAfterEdit();
+        r.todos = todos;
+        return r;
+      });
+      await P.setViewportSize({ width: 420, height: 900 });
+      chequear("Tarde muestra solo MD, MS, T3, T y TE", fil.tarde.length > 0 && fil.tarde.every(c => ["MD", "MS", "T3", "T", "TE"].includes(c)) &&
+        fil.tarde.length === fil.todos.filter(c => ["MD", "MS", "T3", "T", "TE"].includes(c)).length, fil);
+      chequear("Noche muestra solo N, E, E1 y X", fil.noche.length > 0 && fil.noche.every(c => ["N", "E", "E1", "X"].includes(c)) &&
+        fil.noche.length === fil.todos.filter(c => ["N", "E", "E1", "X"].includes(c)).length, fil);
+      chequear("Todos vuelve a mostrar la lista entera", fil.vuelve, fil);
+    }
     console.log("Compartir almanaque");
     const comp = await P.evaluate(async () => {
       const mio = people.findIndex(p => String(p.id) === String(miLegajo));

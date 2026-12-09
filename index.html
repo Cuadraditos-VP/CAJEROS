@@ -1109,6 +1109,11 @@
       font-size: 0.72rem;
       cursor: pointer;
     }
+    /* Filtro Tarde / Noche de la vista de un día, solo en la PC (a pedido de Guillermo, 9/12) */
+    #diaFiltro { display: none; margin-left: 10px; }
+    @media (min-width: 760px) { #diaFiltro { display: inline-flex; gap: 3px; vertical-align: middle; } }
+    #dayFilterBar #diaFiltro button { margin: 0; background: #2c4f7c; color: #e2e8f0; }
+    #dayFilterBar #diaFiltro button.on { background: #fff; color: #1e3a5f; }
     header p { margin-top: 4px; }
     tbody td:not(.sticky-col):not(.sticky-col-2):not(.day-only) {
       font-size: 0.68rem !important;
@@ -2072,6 +2077,7 @@
     <div id="sinDatos"><div id="sinDatosTxt"></div><button type="button" id="sinDatosYo">¿Quién sos?</button></div>
     <div id="dayFilterBar">
       <span id="dayFilterLabel">Sólo un día</span>
+      <span id="diaFiltro" role="group" aria-label="Filtrar por turno"><button type="button" data-f="" class="on">Todos</button><button type="button" data-f="tarde">Tarde</button><button type="button" data-f="noche">Noche</button></span>
       <button type="button" id="btnClearDay">Ver mes</button>
     </div>
 
@@ -2988,6 +2994,9 @@
     let selectedDay = null; // índice de día (0-based) o null = mes completo
     let daySortByShift = true; // vista día: siempre ordenada por turno
     const DAY_VIEW_ORDER = ["MD","MS","T3","T","TE","N","E1","E","X","F"];
+    // Filtro de la vista de un día en la PC (a pedido de Guillermo, 9/12): Tarde o Noche
+    const FILTRO_DIA = { tarde: ["MD", "MS", "T3", "T", "TE"], noche: ["N", "E", "E1", "X"] };
+    let filtroDia = "";
 
     // Todos los códigos de turno asignables desde el abanico (además de "vacío")
     let ALL_SHIFT_CODES = ordenarTurnos(DEFAULT_SHIFT_CODES);
@@ -3561,6 +3570,7 @@
             const codesArr = codesFor(pi);
             const code = (codesArr[selectedDay] || "").toUpperCase();
             if (DAY_VIEW_ORDER.indexOf(code) === -1) return;
+            if (filtroDia && window.innerWidth >= 760 && !FILTRO_DIA[filtroDia].includes(normCode(code))) return;
             ranked.push({ pi, order: DAY_VIEW_ORDER.indexOf(code), code });
           });
           ranked.sort((a, b) => a.order - b.order || a.pi - b.pi);
@@ -3615,7 +3625,7 @@
       let tm = null;
       window.addEventListener("resize", () => {
         clearTimeout(tm);
-        tm = setTimeout(() => { if (selectedDay !== null) repartirDia(); }, 150);
+        tm = setTimeout(() => { if (selectedDay === null) return; if (filtroDia) refreshAfterEdit(); else repartirDia(); }, 150);
       });
     })();
     function normCode(c) {
@@ -9788,6 +9798,13 @@
         else irADia(selectedDay + (e.key === "ArrowRight" ? 1 : -1));
       });
     })();
+    document.getElementById("diaFiltro").addEventListener("click", e => {
+      const b = e.target.closest("button[data-f]");
+      if (!b) return;
+      filtroDia = b.dataset.f;
+      document.querySelectorAll("#diaFiltro button").forEach(x => x.classList.toggle("on", x === b));
+      if (selectedDay !== null) refreshAfterEdit();
+    });
     document.getElementById("btnClearDay").addEventListener("click", () => {
       selectedDay = null;
       daySortByShift = true;

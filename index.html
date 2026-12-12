@@ -5484,6 +5484,7 @@
         } else {
           const x = e.pub, a = Number(x.a) || 0;
           txt = x.sinQuien ? "Publicado en lo oficial"
+            : x.con ? "Cambió con " + escHtmlIni(x.conName || "un compañero") + " · lo avaló " + escHtmlIni(quien(x))
             : (a === 1 ? "Autorizado por " : a === 2 ? "Acuerdo pasado a lo oficial por " : a === 3 ? "De palabra, lo cargó " : "Cambiado a mano por ") + escHtmlIni(quien(x));
         }
         corre = nuevo;
@@ -8615,6 +8616,7 @@
       const data = { mes: currentMes, version: Date.now(), colores: Object.assign({}, colorMap), letras: Object.assign({}, textMap), feriados: feriados.map(d => d + 1) };
       try {
         if (nt) {
+          const txtTurnos = textoTurnosAdmin(tp);   // antes de publicar: después lo "de antes" ya es lo nuevo
           const base = MES_DATA[currentMes] || {};
           const crudos = Array.isArray(base.people) ? base.people : [];
           const changedAt = Object.assign({}, base.changedAt || {});
@@ -8625,7 +8627,9 @@
               { id: p.id, name: p.name, codes: tp.codes[i] }))
           }));
           choques.forEach(x => descartarPropio(currentMes, x.id, x.di));
-          regDiv("publica", "Publicó: " + textoTurnosAdmin(tp));
+          regDiv("publica", "Publicó: " + txtTurnos);
+          tp.cambiados.forEach(k => { const cut = k.lastIndexOf(":"), pi = people.findIndex(x => String(x.id) === k.slice(0, cut));
+            if (pi >= 0) intercGuardar(pi, Number(k.slice(cut + 1)), null); });
         }
         await fbDb.collection(FB_COLLECTION).doc(currentMes).set(data);
         if (cols.length) regDiv("colores", "Cambió colores: " + cols.map(nombreColor).join(", "));
@@ -8721,6 +8725,8 @@
       const mes = currentMes, k = borrKey(p.id, di);
       const igual = code == null || String(code || "") === String((ORIGINAL_CODES[pi] || [])[di] || "");
       const val = igual ? firebase.firestore.FieldValue.delete() : { c: String(code || ""), n: nombreAutorizante(), t: Date.now() };
+      const ip = INTERC_PEND && INTERC_PEND[pi + ":" + di];   // intercambio con doble clic: con quién
+      if (ip && !igual) Object.assign(val, ip);
       borrPend[k] = igual ? null : val;
       borrEscribir(mes, { [borrCampo(k)]: val })
         .then(() => { if (borrPend[k] === (igual ? null : val)) delete borrPend[k]; })
@@ -9004,12 +9010,12 @@
     // Anota en el historial lo que hizo la División (no frena nada si falla)
     // Texto de los turnos que publica el admin con ⬆ Publicar, para el historial
     function textoTurnosAdmin(tp) {
-      const l = tp.cambiados.map(k => {
+      const cs = tp.cambiados.map(k => {
         const cut = k.lastIndexOf(":"), id = k.slice(0, cut), di = Number(k.slice(cut + 1));
         const pi = people.findIndex(x => String(x.id) === id);
-        if (pi < 0) return "";
-        return people[pi].name + " el " + (di + 1) + ": " + (((ORIGINAL_CODES[pi] || [])[di]) || "vacío") + " → " + ((tp.codes[pi] || [])[di] || "vacío");
+        return pi < 0 ? null : { pi, di, antes: ((ORIGINAL_CODES[pi] || [])[di]) || "", code: (tp.codes[pi] || [])[di] || "", con: intercDe(pi, di, tp.codes) };
       }).filter(Boolean);
+      const l = lineasTurnos(cs).map(x => x.replace(/^• /, ""));
       return l.length > 40 ? l.slice(0, 40).join("; ") + "; … y " + (l.length - 40) + " más" : l.join("; ");
     }
     function regDiv(tipo, txt, op) {
@@ -9293,7 +9299,10 @@
         const cut = k.lastIndexOf(":"), id = k.slice(0, cut), di = Number(k.slice(cut + 1));
         const pi = people.findIndex(p => String(p.id) === id);
         if (pi < 0) return;
-        sumarHistCelda(hc, k, { c: ((codes[pi] || [])[di]) || "", d: ((ORIGINAL_CODES[pi] || [])[di]) || "", n: "admin", t, adm: 1 });
+        const e = { c: ((codes[pi] || [])[di]) || "", d: ((ORIGINAL_CODES[pi] || [])[di]) || "", n: "admin", t, adm: 1 };
+        const con = intercDe(pi, di, codes);
+        if (con) { e.con = con.id; e.conName = con.name; }
+        sumarHistCelda(hc, k, e);
       });
       return hc;
     }
@@ -9328,7 +9337,7 @@
           const k = c.id + ":" + c.di;
           changedAt[k] = version;
           publicadoPor[k] = por;
-          sumarHistCelda(histCeldas, k, Object.assign({ c: c.code || "", d: antes }, por));
+          sumarHistCelda(histCeldas, k, Object.assign({ c: c.code || "", d: antes }, por, c.con ? { con: String(c.con.id), conName: String(c.con.name || "") } : {}));
         });
         const upd = { people: ppl, changedAt, publicadoPor, version };
         if (conHist) upd.histCeldas = histCeldas;
@@ -9366,9 +9375,9 @@
       const cambios = tp.cambiados.map(k => {
         const cut = k.lastIndexOf(":"), id = k.slice(0, cut), di = Number(k.slice(cut + 1));
         const pi = people.findIndex(p => String(p.id) === id);
-        return { id, di, pi, code: (tp.codes[pi] || [])[di] || "", antes: (ORIGINAL_CODES[pi] || [])[di] || "" };
+        return { id, di, pi, code: (tp.codes[pi] || [])[di] || "", antes: (ORIGINAL_CODES[pi] || [])[di] || "", con: pi >= 0 ? intercDe(pi, di, tp.codes) : null };
       }).filter(c => c.pi >= 0).sort((a, b) => a.pi - b.pi || a.di - b.di);
-      const lineas = cambios.map(c => "• " + people[c.pi].name + " el " + (c.di + 1) + ": " + (c.antes || "vacío") + " → " + (c.code || "vacío"));
+      const lineas = lineasTurnos(cambios);
       const choques = choquesConPropios(tp);
       const txtCols = cols.length ? "Colores: " + cols.map(nombreColor).join(", ") : "";
       const txtFer = ferChange ? "Feriados de " + MES.nombre.toLowerCase() + ": " + (feriados.length ? feriados.map(x => x + 1).join(", ") : "ninguno") : "";
@@ -9383,6 +9392,7 @@
         if (cambios.length) {
           await publicarCeldas(cambios, false);
           borrSacar(currentMes, cambios, false);
+          cambios.forEach(c => intercGuardar(c.pi, c.di, null));
           regDiv("publica", lineas.map(x => x.replace(/^• /, "")).join("; "));
           choques.forEach(x => descartarPropio(currentMes, x.id, x.di));
         }
@@ -9771,7 +9781,59 @@
       if (on) t[p.id + ":" + di] = Date.now(); else delete t[p.id + ":" + di];
       try { localStorage.setItem(editTimesKey(currentMes), JSON.stringify(t)); } catch (e) {}
     }
+    // Intercambios con doble clic entre dos filas filtradas (a pedido de Guillermo, 12/12): se recuerda con quién cambió cada
+    // casillero, para que al publicar quede "Cambió con X · lo avaló Y" (historia del casillero y 📜 Historial).
+    // Se guarda en este aparato (localStorage) y, en la División, también en el borrador compartido (con/conName en e[...]).
+    let INTERC_PEND = null;   // mientras intercambiar() guarda: "pi:di" → { con, conName }
+    function intercKey(mes) { return PROP_PREF + "Interc:" + mes; }
+    function intercLoad(mes) { try { return JSON.parse(localStorage.getItem(intercKey(mes)) || "{}") || {}; } catch (e) { return {}; } }
+    function intercGuardar(pi, di, rec) {
+      const p = people[pi];
+      if (!p || p.id == null) return;
+      const m = intercLoad(currentMes), k = p.id + ":" + di;
+      if (rec) m[k] = rec; else if (k in m) delete m[k]; else return;
+      try { localStorage.setItem(intercKey(currentMes), JSON.stringify(m)); } catch (e) {}
+    }
+    // Con quién se intercambió ese casillero ({ id, name }), solo si los dos siguen como quedaron con el intercambio.
+    // "codes" (opcional): los turnos que se van a publicar, por fila.
+    function intercDe(pi, di, codes) {
+      const p = people[pi];
+      if (!p || p.id == null) return null;
+      const loc = intercLoad(currentMes);
+      const recDe = id => {
+        if (loc[id + ":" + di]) return loc[id + ":" + di];
+        const b = typeof usaBorrador === "function" && usaBorrador() && borrDoc && (borrDoc.e || {})[borrKey(id, di)];
+        return b && b.con ? { con: b.con, conName: b.conName, c: b.c } : null;
+      };
+      const r = recDe(String(p.id));
+      if (!r || !r.con) return null;
+      const qi = people.findIndex(x => String(x.id) === String(r.con));
+      const o = qi >= 0 ? recDe(String(r.con)) : null;
+      if (!o || String(o.con) !== String(p.id)) return null;
+      const val = i => String((codes ? (codes[i] || [])[di] : (codesFor(i) || [])[di]) || "");
+      if (normCode(val(pi)) !== normCode(r.c || "") || normCode(val(qi)) !== normCode(o.c || "")) return null;
+      return { id: String(r.con), name: people[qi].name };
+    }
+    // Renglones de turnos para el historial y la confirmación: los intercambios van juntos en uno
+    // (cambios: { pi, di, antes, code, con? })
+    function lineasTurnos(cambios) {
+      const hechos = {}, out = [];
+      cambios.forEach(c => {
+        const k = c.pi + ":" + c.di;
+        if (hechos[k]) return;
+        hechos[k] = 1;
+        const n = people[c.pi].name;
+        const o = c.con && cambios.find(x => x.di === c.di && !hechos[x.pi + ":" + x.di] && String(people[x.pi].id) === String(c.con.id));
+        if (o) {
+          hechos[o.pi + ":" + o.di] = 1;
+          out.push("• Cambio entre " + n + " y " + people[o.pi].name + " el " + (c.di + 1) + ": " + n + " " + (c.antes || "vacío") + " → " + (c.code || "vacío") +
+            ", " + people[o.pi].name + " " + (o.antes || "vacío") + " → " + (o.code || "vacío"));
+        } else out.push("• " + n + " el " + (c.di + 1) + ": " + (c.antes || "vacío") + " → " + (c.code || "vacío") + (c.con ? " (cambió con " + c.con.name + ")" : ""));
+      });
+      return out;
+    }
     function saveEdit(pi, di, code) {
+      if (!INTERC_PEND) intercGuardar(pi, di, null);   // cambiado a mano: ya no es el intercambio
       borrTurno(pi, di, code);
       editsMap[pi + ":" + di] = code;
       try { localStorage.setItem(editsKey(currentMes), JSON.stringify(editsMap)); } catch (e) {}
@@ -9780,6 +9842,7 @@
       schedulePropSync(currentMes);
     }
     function removeEdit(pi, di) {
+      if (!INTERC_PEND) intercGuardar(pi, di, null);
       borrTurno(pi, di, null);
       delete editsMap[pi + ":" + di];
       try { localStorage.setItem(editsKey(currentMes), JSON.stringify(editsMap)); } catch (e) {}
@@ -9923,11 +9986,13 @@
       if (choques.length && !confirm("¿Publicar?" + textoChoques(choques))) return;
       btn.disabled = true; btn.textContent = "Publicando…";
       try {
-        const cambios = [{ id: p.id, di, code }];
+        const con = intercDe(pi, di);
+        const cambios = [{ id: p.id, di, code, con }];
         await publicarCeldas(cambios, false);
         if (soyDivision()) borrSacar(currentMes, cambios, false);
+        intercGuardar(pi, di, null);
         {
-          regDiv("publica", p.name + " el " + (di + 1) + ": " + (antes || "vacío") + " → " + (code || "vacío"));
+          regDiv("publica", p.name + " el " + (di + 1) + ": " + (antes || "vacío") + " → " + (code || "vacío") + (con ? " (cambió con " + con.name + ")" : ""));
         }
         choques.forEach(x => descartarPropio(currentMes, x.id, x.di));
         btn.textContent = "✓ Publicado";
@@ -11936,8 +12001,12 @@
         }
         const ca = String((codesFor(a) || [])[di] || ""), cb = String((codesFor(b) || [])[di] || "");
         if (ca === cb) { showShareToast("Los dos tienen " + (ca || "nada") + " ese día: no hay nada que cambiar."); return; }
-        poner(a, di, ca, cb);
-        poner(b, di, cb, ca);
+        const A = people[a], Bp = people[b];
+        INTERC_PEND = { [a + ":" + di]: { con: String(Bp.id), conName: Bp.name }, [b + ":" + di]: { con: String(A.id), conName: A.name } };
+        try { poner(a, di, ca, cb); poner(b, di, cb, ca); } finally { INTERC_PEND = null; }
+        // Con quién cambió cada uno (para la historia del casillero y el historial al publicar)
+        intercGuardar(a, di, { con: String(Bp.id), conName: Bp.name, c: cb });
+        intercGuardar(b, di, { con: String(A.id), conName: A.name, c: ca });
         refreshAfterEdit();
         showShareToast("Día " + (di + 1) + ": " + people[a].name + " ahora " + (cb || "nada") + " · " + people[b].name + " ahora " + (ca || "nada"));
       }

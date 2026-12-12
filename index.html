@@ -5489,8 +5489,15 @@
           (extra ? extra + " · " : "") + q;
       });
       // Renglones alternados gris claro / gris oscuro para separar los cambios (a pedido de Guillermo, 12/12)
-      return [gris("Inicial") + " " + B(ini)].concat(filas).map((f, i) =>
-        '<div class="hist-fila" style="padding:3px 6px;border-radius:4px;background:' + (i % 2 ? "#dbe3ec" : "#f8fafc") + '">' + f + "</div>").join("");
+      // El primero y el último van con el color de su turno (a pedido de Guillermo, 12/12)
+      const todas = [gris("Inicial") + " " + B(ini)].concat(filas), ult = todas.length - 1;
+      const finCod = ev.length ? (ev[ev.length - 1].rech ? "" : ev[ev.length - 1].c) : "";
+      return todas.map((f, i) => {
+        const cod = i === 0 ? ini : (i === ult ? finCod : ""), bg = cod && colorMap[cod];
+        const st = bg ? "background:" + bg + ";color:" + fgFor(cod, bg) : "background:" + (i % 2 ? "#dbe3ec" : "#f8fafc");
+        if (bg) f = f.replace(/<span style="color:#64748b">/g, '<span style="opacity:.8">');
+        return '<div class="hist-fila" style="padding:3px 6px;border-radius:4px;' + st + '">' + f + "</div>";
+      }).join("");
     }
     // Lo oficial es igual a la inicial pero publicadoPor la sigue marcando en verde (ej. el admin lo cambió sin querer y lo volvió)
     function marcaVerdeSobrante(pi, di) {

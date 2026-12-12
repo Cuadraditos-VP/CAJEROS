@@ -1999,6 +1999,17 @@
     .busca-lista button small { color: #64748b; flex: 0 0 auto; }
     .busca-lista button.sel, .busca-lista button:hover { background: #ccfbf1; }
     .busca-lista .busca-nada { padding: 8px 10px; font-size: 0.8rem; color: #64748b; }
+    /* Filtrar nombres: arriba a la derecha, deja en la grilla solo las filas de una o dos personas (solo PC) */
+    .filtrador { display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 40; gap: 6px; align-items: center; text-align: left; }
+    @media (min-width: 760px) { body.con-datos.month-view .filtrador { display: flex; } }
+    .filtrador .fn-caja { position: relative; width: 150px; }
+    .filtrador input { width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font: inherit; font-size: 0.82rem; background: #fff; color: #0f172a; outline: none; }
+    .filtrador input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.18); }
+    .filtrador input.fn-elegido { background: #ede9fe; border-color: #7c3aed; color: #4c1d95; font-weight: 700; }
+    .filtrador .busca-lista { width: 220px; left: auto; right: 0; }
+    .filtrador .fn-x { display: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: #7c3aed; color: #fff; font-size: .85rem; cursor: pointer; padding: 0; }
+    body.filtro-nom .filtrador .fn-x { display: block; }
     tr.busca-hit td { animation: buscaHit 2.6s ease-out; }
     @keyframes buscaHit { 0%, 60% { box-shadow: inset 0 3px 0 #f59e0b, inset 0 -3px 0 #f59e0b; } 100% { box-shadow: none; } }
     tbody tr.busca-hit.busca-hit td.sticky-col, tbody tr.busca-hit.busca-hit td.sticky-col-2 { background: #fde047 !important; transition: background .6s; }
@@ -2050,6 +2061,11 @@
       <div id="buscador" class="buscador" role="search">
         <input type="search" id="buscaNombre" placeholder="🔍 Buscar nombre" autocomplete="off" aria-label="Buscar un nombre en la programación">
         <div id="buscaLista" class="busca-lista"></div>
+      </div>
+      <div id="filtrador" class="filtrador" role="search">
+        <div class="fn-caja"><input type="search" id="filtroNom1" placeholder="⚲ Filtrar nombre" autocomplete="off" aria-label="Filtrar: primer nombre"><div class="busca-lista"></div></div>
+        <div class="fn-caja"><input type="search" id="filtroNom2" placeholder="＋ otro nombre" autocomplete="off" aria-label="Filtrar: segundo nombre"><div class="busca-lista"></div></div>
+        <button type="button" id="filtroNomX" class="fn-x" title="Ver a todos" aria-label="Ver a todos">✕</button>
       </div>
       <div class="topbar">
         <button type="button" id="btnUser" class="user-btn" title="Usuario" aria-label="Usuario">
@@ -11729,6 +11745,78 @@
         if (k === "Home") irA(0);  // Inicio: arriba de todo
         else if (k === "End") irA(wrap.scrollHeight);  // Fin: abajo de todo
         else saltar(gs, k === "ArrowDown" || k === "PageDown");
+      });
+    })();
+
+    // Filtrar nombres (arriba a la derecha, solo en PC; a pedido de Guillermo, 12/12): se eligen una o dos personas y la grilla
+    // del mes muestra solo sus filas (para ver de un vistazo un cambio entre las dos). ✕ o Escape vuelve a mostrar a todos.
+    (function () {
+      const caja = document.getElementById("filtrador");
+      if (!caja) return;
+      const ins = [document.getElementById("filtroNom1"), document.getElementById("filtroNom2")];
+      const norm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const elegidos = [null, null];        // legajos elegidos (no el número de fila: cambia con el mes)
+      const estilo = document.createElement("style");
+      document.head.appendChild(estilo);
+      function aplicar() {
+        const pis = [];
+        elegidos.forEach(id => { if (!id) return; const pi = people.findIndex(p => String(p.id) === id); if (pi >= 0) pis.push(pi); });
+        const hay = elegidos.some(Boolean);
+        document.body.classList.toggle("filtro-nom", hay);
+        if (!hay) { estilo.textContent = ""; return; }
+        const no = pis.map(pi => ':not([data-pi="' + pi + '"])').join("");
+        const si = pis.map(pi => 'tr[data-pi="' + pi + '"]').join(", ");
+        estilo.textContent = "#groupCards tbody tr" + no + " { display: none !important; }" +
+          (si ? " #groupCards .grp-card:not(:has(" + si + ")) { display: none !important; }" : " #groupCards .grp-card { display: none !important; }");
+      }
+      new MutationObserver(aplicar).observe(document.getElementById("groupCards"), { childList: true });
+      ins.forEach((inp, n) => {
+        const lista = inp.nextElementSibling;
+        let hallados = [], sel = 0;
+        function pintar() {
+          const q = norm(inp.value).trim();
+          if (!q) { lista.classList.remove("open"); lista.innerHTML = ""; hallados = []; return; }
+          const partes = q.split(/\s+/);
+          hallados = people.map((p, pi) => ({ p, pi }))
+            .filter(({ p }) => { const t = norm(p.name) + " " + norm(p.id); return partes.every(x => t.includes(x)); })
+            .slice(0, 30);
+          sel = 0;
+          lista.innerHTML = hallados.length ? hallados.map((h, k) =>
+            '<button type="button" data-k="' + k + '"' + (k === sel ? ' class="sel"' : "") + '><span>' + esc(h.p.name) +
+            '</span><small>' + esc(h.p.id) + '</small></button>').join("") : '<div class="busca-nada">No hay nadie con ese nombre</div>';
+          lista.classList.add("open");
+        }
+        function marcarSel() {
+          lista.querySelectorAll("button").forEach((b, k) => b.classList.toggle("sel", k === sel));
+          const b = lista.querySelector("button.sel"); if (b) b.scrollIntoView({ block: "nearest" });
+        }
+        function elegir(pi) {
+          lista.classList.remove("open");
+          const p = people[pi]; if (!p) return;
+          elegidos[n] = String(p.id); inp.value = p.name; inp.classList.add("fn-elegido"); inp.blur();
+          aplicar();
+          if (n === 0 && !elegidos[1]) ins[1].focus();   // así se elige enseguida el segundo
+        }
+        function soltar() { elegidos[n] = null; inp.classList.remove("fn-elegido"); aplicar(); }
+        inp.addEventListener("input", () => { if (elegidos[n]) soltar(); pintar(); });
+        inp.addEventListener("focus", () => { if (inp.value) inp.select(); });
+        inp.addEventListener("keydown", e => {
+          if (e.key === "ArrowDown" && hallados.length) { sel = Math.min(sel + 1, hallados.length - 1); marcarSel(); e.preventDefault(); }
+          else if (e.key === "ArrowUp" && hallados.length) { sel = Math.max(sel - 1, 0); marcarSel(); e.preventDefault(); }
+          else if (e.key === "Enter") { if (hallados[sel]) elegir(hallados[sel].pi); e.preventDefault(); }
+          else if (e.key === "Escape") { inp.value = ""; soltar(); pintar(); inp.blur(); e.stopPropagation(); }
+        });
+        lista.addEventListener("mousedown", e => e.preventDefault());
+        lista.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b && hallados[+b.dataset.k]) elegir(hallados[+b.dataset.k].pi); });
+        inp.addEventListener("blur", () => setTimeout(() => {
+          lista.classList.remove("open");
+          if (!elegidos[n] && inp.value) inp.value = "";   // lo escrito sin elegir a nadie no filtra: se borra
+        }, 150));
+      });
+      document.getElementById("filtroNomX").addEventListener("click", () => {
+        ins.forEach((inp, n) => { inp.value = ""; inp.classList.remove("fn-elegido"); elegidos[n] = null; });
+        aplicar();
       });
     })();
 

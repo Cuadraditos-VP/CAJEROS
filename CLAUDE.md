@@ -216,6 +216,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
 - **Vista de un día en la PC** (a pedido de Guillermo, 6/12): al tocar un día (la vista con "Ver mes"), en pantallas anchas (≥760px) la lista
   se reparte en las columnas que hagan falta para verla entera sin bajar, hasta las que entren a lo ancho (`repartirDia`, clase `dia-cols`,
   columnas extra `.dia-extra`; se rehace al cambiar el tamaño de la ventana). En el celular sigue en una sola columna.
+  **Programados por turno** (a pedido de Guillermo, 12/12): a la derecha de las columnas, un cuadrito "Programados" con cuántos hay
+  en cada turno ese día (con su color), "Trabajan" = el total, y en gris los que no trabajan (`ponerResumenDia`, `#diaResumen`, clase
+  `con-resumen`; lo pone `repartirDia`). Solo en la PC (≥760px). Con el filtro Tarde / Noche cuenta solo lo filtrado.
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Todos · Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`): Tarde = MD, MS, T3, T, TE; Noche = N, E, E1, X. Se mantiene al pasar de
   día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.

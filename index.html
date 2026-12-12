@@ -2010,6 +2010,7 @@
     .filtrador .busca-lista { width: 220px; left: auto; right: 0; }
     .filtrador .fn-x { display: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: #7c3aed; color: #fff; font-size: .85rem; cursor: pointer; padding: 0; }
     body.filtro-nom .filtrador .fn-x { display: block; }
+    body.filtro-nom #groupCards th.grp-label { color: transparent !important; }
     tr.busca-hit td { animation: buscaHit 2.6s ease-out; }
     @keyframes buscaHit { 0%, 60% { box-shadow: inset 0 3px 0 #f59e0b, inset 0 -3px 0 #f59e0b; } 100% { box-shadow: none; } }
     tbody tr.busca-hit.busca-hit td.sticky-col, tbody tr.busca-hit.busca-hit td.sticky-col-2 { background: #fde047 !important; transition: background .6s; }
@@ -11769,6 +11770,24 @@
         const si = pis.map(pi => 'tr[data-pi="' + pi + '"]').join(", ");
         estilo.textContent = "#groupCards tbody tr" + no + " { display: none !important; }" +
           (si ? " #groupCards .grp-card:not(:has(" + si + ")) { display: none !important; }" : " #groupCards .grp-card { display: none !important; }");
+        juntar(pis);
+      }
+      // Los elegidos van juntos en un solo recuadro, en el orden de la grilla y sin el nombre del grupo (a pedido de Guillermo):
+      // las filas se pasan al recuadro del primero; al sacar el filtro se vuelve a dibujar la grilla como siempre.
+      let juntados = false;
+      function juntar(pis) {
+        const filas = pis.slice().sort((x, y) => x - y)
+          .map(pi => document.querySelector('#groupCards .grp-card tbody tr[data-pi="' + pi + '"]')).filter(Boolean);
+        if (filas.length < 2) return;
+        const tb = filas[0].parentElement;
+        if (filas.every(tr => tr.parentElement === tb)) return;
+        filas.slice(1).forEach(tr => tb.appendChild(tr));
+        juntados = true;
+      }
+      function rearmar() {
+        if (!juntados) return;
+        juntados = false;
+        if (typeof refreshAfterEdit === "function") refreshAfterEdit();
       }
       // Su borde derecho coincide con el final de la grilla (a pedido de Guillermo), como el buscador con la columna de nombres
       function ubicarFiltro() {
@@ -11815,10 +11834,10 @@
           lista.classList.remove("open");
           const p = people[pi]; if (!p) return;
           elegidos[n] = String(p.id); inp.value = p.name; inp.classList.add("fn-elegido"); inp.blur();
-          aplicar();
+          if (juntados) rearmar(); else aplicar();
           if (n === 0 && !elegidos[1]) ins[1].focus();   // así se elige enseguida el segundo
         }
-        function soltar() { elegidos[n] = null; inp.classList.remove("fn-elegido"); aplicar(); }
+        function soltar() { elegidos[n] = null; inp.classList.remove("fn-elegido"); if (juntados) rearmar(); else aplicar(); }
         inp.addEventListener("input", () => { if (elegidos[n]) soltar(); pintar(); });
         inp.addEventListener("focus", () => { if (inp.value) inp.select(); });
         inp.addEventListener("keydown", e => {
@@ -11836,7 +11855,7 @@
       });
       document.getElementById("filtroNomX").addEventListener("click", () => {
         ins.forEach((inp, n) => { inp.value = ""; inp.classList.remove("fn-elegido"); elegidos[n] = null; });
-        aplicar();
+        if (juntados) rearmar(); else aplicar();
       });
     })();
 

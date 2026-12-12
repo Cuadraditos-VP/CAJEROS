@@ -5500,12 +5500,12 @@
       });
       // Los del medio quedan ocultos y se despliegan con la flechita (a pedido de Guillermo, 12/12)
       if (html.length < 3) return html.join("");
-      const n = html.length - 2;
-      return html[0] +
-        '<div class="hist-mas" role="button" style="cursor:pointer;text-align:center;color:#475569;font-size:12px;font-weight:700;padding:2px 0;user-select:none" ' +
-        'onclick="const m=this.nextElementSibling,ab=m.style.display===\'none\';m.style.display=ab?\'\':\'none\';this.textContent=ab?\'▴ ocultar\':\'▾ ' + n + (n === 1 ? " cambio más" : " cambios más") + '\'">▾ ' +
-        n + (n === 1 ? " cambio más" : " cambios más") + "</div>" +
-        '<div class="hist-medio" style="display:none">' + html.slice(1, -1).join("") + "</div>" + html[html.length - 1];
+      // La flechita va en el renglón inicial: tocarlo muestra u oculta los del medio
+      const primero = html[0].replace('<div class="hist-fila" style="', '<div class="hist-fila hist-mas" role="button" title="Ver los cambios" ' +
+        'onclick="const m=this.nextElementSibling,ab=m.style.display===\'none\';m.style.display=ab?\'\':\'none\';this.querySelector(\'.hist-flecha\').textContent=ab?\'▴\':\'▾\'" ' +
+        'style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;').replace(/<\/div>$/, '<span class="hist-flecha" style="margin-left:auto;font-size:15px;line-height:1">▾</span></div>');
+      return '<div style="display:flex;flex-direction:column">' + primero.replace('>', '><span>').replace('<span class="hist-flecha"', '</span><span class="hist-flecha"') +
+        '<div class="hist-medio" style="display:none">' + html.slice(1, -1).join("") + "</div>" + html[html.length - 1] + "</div>";
     }
     // Lo oficial es igual a la inicial pero publicadoPor la sigue marcando en verde (ej. el admin lo cambió sin querer y lo volvió)
     function marcaVerdeSobrante(pi, di) {

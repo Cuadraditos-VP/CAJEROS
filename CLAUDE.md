@@ -242,6 +242,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   ventanas abiertas, en cualquier lado) vuelve a todos. Su borde derecho coincide con el final de la grilla (`ubicarFiltro`).
   Si son de grupos distintos, van **juntos en un solo recuadro**, sin el nombre del grupo (a pedido de Guillermo, 12/12): `juntar` pasa las filas
   al recuadro del primero; al cambiar o sacar el filtro se redibuja la grilla (`rearmar` → `refreshAfterEdit`).
+  **Doble clic = intercambiar** (a pedido de Guillermo, 12/12): con dos filtrados, doble clic en un turno de cualquiera de los dos cambia
+  los turnos de ese día entre ellos (`intercambiar`, con `saveEdit` como un cambio a mano: ámbar; la propia fila se publica sola). El clic
+  simple espera 260 ms por si llega el segundo y después abre el cuadro del turno como siempre (clic que se vuelve a mandar con `__pasar`).
+  Respeta `puedeEditar` (licencias) y, para admin/División, los acuerdos sin avalar (`acuerdosPendientesEn`).
   Guarda los legajos, no el número de fila (una regla de estilo que se rehace con cada dibujo de `#groupCards`). Solo PC (≥760px) y vista del mes.
 - Copia de los meses en el celular (cajeros `cajTurnos:<mes>`, jefes `ctFb:<mes>`) para abrir al
   instante y sin internet; solo en registrados/admin y se borra si el admin libera el celular.

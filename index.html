@@ -5492,12 +5492,20 @@
       // El primero y el último van con el color de su turno (a pedido de Guillermo, 12/12)
       const todas = [gris("Inicial") + " " + B(ini)].concat(filas), ult = todas.length - 1;
       const finCod = ev.length ? (ev[ev.length - 1].rech ? "" : ev[ev.length - 1].c) : "";
-      return todas.map((f, i) => {
+      const html = todas.map((f, i) => {
         const cod = i === 0 ? ini : (i === ult ? finCod : ""), bg = cod && colorMap[cod];
         const st = bg ? "background:" + bg + ";color:" + fgFor(cod, bg) : "background:" + (i % 2 ? "#dbe3ec" : "#f8fafc");
         if (bg) f = f.replace(/<span style="color:#64748b">/g, '<span style="opacity:.8">');
         return '<div class="hist-fila" style="padding:3px 6px;border-radius:4px;' + st + '">' + f + "</div>";
-      }).join("");
+      });
+      // Los del medio quedan ocultos y se despliegan con la flechita (a pedido de Guillermo, 12/12)
+      if (html.length < 3) return html.join("");
+      const n = html.length - 2;
+      return html[0] +
+        '<div class="hist-mas" role="button" style="cursor:pointer;text-align:center;color:#475569;font-size:12px;font-weight:700;padding:2px 0;user-select:none" ' +
+        'onclick="const m=this.nextElementSibling,ab=m.style.display===\'none\';m.style.display=ab?\'\':\'none\';this.textContent=ab?\'▴ ocultar\':\'▾ ' + n + (n === 1 ? " cambio más" : " cambios más") + '\'">▾ ' +
+        n + (n === 1 ? " cambio más" : " cambios más") + "</div>" +
+        '<div class="hist-medio" style="display:none">' + html.slice(1, -1).join("") + "</div>" + html[html.length - 1];
     }
     // Lo oficial es igual a la inicial pero publicadoPor la sigue marcando en verde (ej. el admin lo cambió sin querer y lo volvió)
     function marcaVerdeSobrante(pi, di) {

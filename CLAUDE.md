@@ -240,6 +240,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   `#filtrador`, `filtroNom1`/`filtroNom2`): se elige una o dos personas (como en el buscador) y la grilla del mes muestra solo sus filas
   (y esconde los recuadros sin ninguna), para comparar un cambio entre los dos. ✕ violeta (`filtroNomX`) o Escape (en el casillero o, sin
   ventanas abiertas, en cualquier lado) vuelve a todos. Su borde derecho coincide con el final de la grilla (`ubicarFiltro`).
+  Si son de grupos distintos, van **juntos en un solo recuadro**, sin el nombre del grupo (a pedido de Guillermo, 12/12): `juntar` pasa las filas
+  al recuadro del primero; al cambiar o sacar el filtro se redibuja la grilla (`rearmar` → `refreshAfterEdit`).
   Guarda los legajos, no el número de fila (una regla de estilo que se rehace con cada dibujo de `#groupCards`). Solo PC (≥760px) y vista del mes.
 - Copia de los meses en el celular (cajeros `cajTurnos:<mes>`, jefes `ctFb:<mes>`) para abrir al
   instante y sin internet; solo en registrados/admin y se borra si el admin libera el celular.

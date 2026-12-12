@@ -11770,7 +11770,27 @@
         estilo.textContent = "#groupCards tbody tr" + no + " { display: none !important; }" +
           (si ? " #groupCards .grp-card:not(:has(" + si + ")) { display: none !important; }" : " #groupCards .grp-card { display: none !important; }");
       }
-      new MutationObserver(aplicar).observe(document.getElementById("groupCards"), { childList: true });
+      // Su borde derecho coincide con el final de la grilla (a pedido de Guillermo), como el buscador con la columna de nombres
+      function ubicarFiltro() {
+        const card = document.querySelector("#groupCards .grp-card");
+        if (!card || !card.offsetParent) return;
+        const h = caja.parentElement.getBoundingClientRect();
+        let der = card.getBoundingClientRect().right;
+        const wrap = document.getElementById("scheduleWrap");
+        if (wrap) der = Math.min(der, wrap.getBoundingClientRect().left + wrap.clientLeft + wrap.clientWidth);
+        der = Math.min(der, document.documentElement.clientWidth);
+        caja.style.right = Math.max(0, Math.round(h.right - der)) + "px";
+      }
+      new MutationObserver(() => { aplicar(); requestAnimationFrame(ubicarFiltro); }).observe(document.getElementById("groupCards"), { childList: true });
+      window.addEventListener("resize", () => requestAnimationFrame(ubicarFiltro));
+      window.addEventListener("load", ubicarFiltro);
+      // Escape (con el filtro puesto, en la vista del mes y sin ventanas abiertas) vuelve a mostrar a todos
+      document.addEventListener("keydown", e => {
+        if (e.key !== "Escape" || e.defaultPrevented || !document.body.classList.contains("filtro-nom") || selectedDay !== null) return;
+        if (document.querySelector('.palette-overlay.open, [id$="Overlay"].open, [id$="overlay"].open, .overlay.open')) return;
+        e.preventDefault();
+        document.getElementById("filtroNomX").click();
+      });
       ins.forEach((inp, n) => {
         const lista = inp.nextElementSibling;
         let hallados = [], sel = 0;
@@ -11805,7 +11825,7 @@
           if (e.key === "ArrowDown" && hallados.length) { sel = Math.min(sel + 1, hallados.length - 1); marcarSel(); e.preventDefault(); }
           else if (e.key === "ArrowUp" && hallados.length) { sel = Math.max(sel - 1, 0); marcarSel(); e.preventDefault(); }
           else if (e.key === "Enter") { if (hallados[sel]) elegir(hallados[sel].pi); e.preventDefault(); }
-          else if (e.key === "Escape") { inp.value = ""; soltar(); pintar(); inp.blur(); e.stopPropagation(); }
+          else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); inp.blur(); document.getElementById("filtroNomX").click(); }
         });
         lista.addEventListener("mousedown", e => e.preventDefault());
         lista.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b && hallados[+b.dataset.k]) elegir(hallados[+b.dataset.k].pi); });

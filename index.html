@@ -11803,6 +11803,45 @@
       new MutationObserver(() => { aplicar(); requestAnimationFrame(ubicarFiltro); }).observe(document.getElementById("groupCards"), { childList: true });
       window.addEventListener("resize", () => requestAnimationFrame(ubicarFiltro));
       window.addEventListener("load", ubicarFiltro);
+      // Con dos personas filtradas, doble clic en un turno de cualquiera de los dos intercambia los turnos de ese día
+      // (a pedido de Guillermo, 12/12). El clic simple espera un momento por si llega el segundo; si no, abre el cuadro
+      // del turno como siempre. El cambio queda como cualquier cambio a mano (ámbar; lo de la propia fila se publica solo).
+      function intercambiar(di) {
+        const pis = elegidos.map(id => people.findIndex(p => String(p.id) === id)).filter(pi => pi >= 0);
+        if (pis.length !== 2) return;
+        const [a, b] = pis;
+        if (!puedeEditar(a, di) || !puedeEditar(b, di)) return;
+        if (typeof puedeAutorizar === "function" && puedeAutorizar() && !divSinCambios() &&
+            (acuerdosPendientesEn(a, di).length || acuerdosPendientesEn(b, di).length)) {
+          showShareToast("Ese día hay un cambio acordado sin avalar: primero hay que avalarlo o rechazarlo.");
+          return;
+        }
+        const ca = String((codesFor(a) || [])[di] || ""), cb = String((codesFor(b) || [])[di] || "");
+        if (ca === cb) { showShareToast("Los dos tienen " + (ca || "nada") + " ese día: no hay nada que cambiar."); return; }
+        people[a].codes[di] = cb; quitarPedidoAlCambiar(a, di, ca); saveEdit(a, di, cb);
+        people[b].codes[di] = ca; quitarPedidoAlCambiar(b, di, cb); saveEdit(b, di, ca);
+        refreshAfterEdit();
+        showShareToast("Día " + (di + 1) + ": " + people[a].name + " ahora " + (cb || "nada") + " · " + people[b].name + " ahora " + (ca || "nada"));
+      }
+      let pendiente = null, pendDi = null;
+      document.getElementById("groupCards").addEventListener("click", e => {
+        if (e.__pasar || selectedDay !== null || elegidos.filter(Boolean).length !== 2) return;
+        if (pedidosMode || (viewMode !== "actual" && viewMode !== "division")) return;
+        if (e.target.closest("thead")) return;
+        const td = e.target.closest("td[data-pi][data-di]");
+        if (!td) return;
+        e.stopImmediatePropagation(); e.preventDefault();
+        const di = Number(td.dataset.di);
+        if (pendiente && pendDi === di) { clearTimeout(pendiente); pendiente = null; intercambiar(di); return; }
+        if (pendiente) clearTimeout(pendiente);
+        pendDi = di;
+        pendiente = setTimeout(() => {
+          pendiente = null;
+          const ev = new MouseEvent("click", { bubbles: true, cancelable: true });
+          ev.__pasar = true;
+          td.dispatchEvent(ev);
+        }, 260);
+      }, true);
       // Escape (con el filtro puesto, en la vista del mes y sin ventanas abiertas) vuelve a mostrar a todos
       document.addEventListener("keydown", e => {
         if (e.key !== "Escape" || e.defaultPrevented || !document.body.classList.contains("filtro-nom") || selectedDay !== null) return;

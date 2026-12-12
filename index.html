@@ -11818,10 +11818,31 @@
         }
         const ca = String((codesFor(a) || [])[di] || ""), cb = String((codesFor(b) || [])[di] || "");
         if (ca === cb) { showShareToast("Los dos tienen " + (ca || "nada") + " ese día: no hay nada que cambiar."); return; }
-        people[a].codes[di] = cb; quitarPedidoAlCambiar(a, di, ca); saveEdit(a, di, cb);
-        people[b].codes[di] = ca; quitarPedidoAlCambiar(b, di, cb); saveEdit(b, di, ca);
+        poner(a, di, ca, cb);
+        poner(b, di, cb, ca);
         refreshAfterEdit();
         showShareToast("Día " + (di + 1) + ": " + people[a].name + " ahora " + (cb || "nada") + " · " + people[b].name + " ahora " + (ca || "nada"));
+      }
+      // Lo que mostraba la celda antes de cambiarla en este aparato: si el intercambio la deja igual a eso, no queda como cambio
+      // (caso Itatí, 12/12: había publicado E en su fila; al intercambiar ida y vuelta quedaba "E" por publicar y pisaba lo oficial)
+      const sinCambio = {};
+      function base(pi, di) {
+        const k = pi + ":" + di;
+        if (k in sinCambio) return sinCambio[k];
+        const id = (people[pi] || {}).id;
+        const pub = propCode(currentMes, id, di);
+        if (pub != null) return pub;
+        const acu = ACU_CELDAS[id + ":" + di];
+        if (acu !== undefined) return acu;
+        return String((ORIGINAL_CODES[pi] || [])[di] || "");
+      }
+      function poner(pi, di, antes, nuevo) {
+        const k = pi + ":" + di;
+        if (!(k in editsMap) && !(k in sinCambio)) sinCambio[k] = antes;
+        people[pi].codes[di] = nuevo;
+        quitarPedidoAlCambiar(pi, di, antes);
+        if (normCode(nuevo) === normCode(base(pi, di))) { removeEdit(pi, di); delete sinCambio[k]; }
+        else saveEdit(pi, di, nuevo);
       }
       let pendiente = null, pendDi = null;
       document.getElementById("groupCards").addEventListener("click", e => {

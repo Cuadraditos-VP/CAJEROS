@@ -2585,6 +2585,20 @@ function chequear(nombre, cond, detalle) {
           openShiftPicker(1, di); const t = document.getElementById("shiftIni").innerText; closeShiftPicker(); viewMode = antes; return t;
         }, sw.di);
         chequear("en la D dice \"con … · quién lo avaló\"", /con PRUEBA.+ · Administrador/.test(hv2), hv2);
+        if (html.includes('id="btnCambiosDia"')) {
+          // 📜 Cambios del día: el intercambio va en un solo renglón con las dos personas
+          const cd = await AV.evaluate(di => {
+            selectedDay = di; refreshAfterEdit();
+            const b = document.getElementById("btnCambiosDia"), vis = getComputedStyle(b).display !== "none";
+            b.click();
+            const filas = [...document.querySelectorAll("#cambiosDiaLista .cd-fila")].map(f => f.innerText);
+            document.getElementById("closeCambiosDia").click(); selectedDay = null; refreshAfterEdit();
+            return { vis, filas };
+          }, sw.di);
+          const fCambio = cd.filas.find(f => /Cambio · Administrador/.test(f)) || "";
+          chequear("\"Cambios del día\" junta el intercambio en un solo renglón con los dos",
+            cd.vis && (fCambio.match(/PRUEBA/g) || []).length === 2 && cd.filas.filter(f => /Cambio · /.test(f)).length === 1, cd);
+        }
       }
       await AV.close();
     }

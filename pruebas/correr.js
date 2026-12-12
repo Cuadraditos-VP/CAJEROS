@@ -2561,7 +2561,9 @@ function chequear(nombre, cond, detalle) {
       if (await AV.evaluate(() => !!document.getElementById("filtroNom1"))) {
         await AV.setViewportSize({ width: 1300, height: 800 }); await wait(500);
         const sw = await AV.evaluate(() => {
-          const d = [...Array(DAYS).keys()].reverse().find(d => (codesFor(1)[d] || "") !== (codesFor(2)[d] || "") && puedeEditar(1, d) && puedeEditar(2, d));
+          const celda = (pi, d) => document.querySelector('#groupCards td[data-pi="' + pi + '"][data-di="' + d + '"]');
+          const d = [...Array(DAYS).keys()].reverse().find(d => (codesFor(1)[d] || "") !== (codesFor(2)[d] || "") && puedeEditar(1, d) && puedeEditar(2, d) &&
+            celda(1, d) && celda(2, d) && (codesFor(1)[d] || "") && (codesFor(2)[d] || ""));
           return { di: d, a: people[1].id, b: people[2].id, ca: codesFor(1)[d], cb: codesFor(2)[d] };
         });
         for (const [n, id] of [[1, sw.a], [2, sw.b]]) { await AV.fill("#filtroNom" + n, String(id)); await wait(200); await AV.press("#filtroNom" + n, "Enter"); await wait(400); }

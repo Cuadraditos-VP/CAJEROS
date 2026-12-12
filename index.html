@@ -8616,6 +8616,7 @@
       const data = { mes: currentMes, version: Date.now(), colores: Object.assign({}, colorMap), letras: Object.assign({}, textMap), feriados: feriados.map(d => d + 1) };
       try {
         if (nt) {
+          const txtTurnos = textoTurnosAdmin(tp);   // antes de publicar: después lo "de antes" ya es lo nuevo
           const base = MES_DATA[currentMes] || {};
           const crudos = Array.isArray(base.people) ? base.people : [];
           const changedAt = Object.assign({}, base.changedAt || {});
@@ -8626,7 +8627,7 @@
               { id: p.id, name: p.name, codes: tp.codes[i] }))
           }));
           choques.forEach(x => descartarPropio(currentMes, x.id, x.di));
-          regDiv("publica", "Publicó: " + textoTurnosAdmin(tp));
+          regDiv("publica", "Publicó: " + txtTurnos);
           tp.cambiados.forEach(k => { const cut = k.lastIndexOf(":"), pi = people.findIndex(x => String(x.id) === k.slice(0, cut));
             if (pi >= 0) intercGuardar(pi, Number(k.slice(cut + 1)), null); });
         }

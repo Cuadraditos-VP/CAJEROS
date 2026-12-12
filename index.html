@@ -5485,10 +5485,12 @@
           if (x.con) extra = "con " + escHtmlIni(x.conName || "un compañero");
         }
         const q = quienTxt && !/^</.test(quienTxt) ? escHtmlIni(quienTxt) : quienTxt;
-        return '<div style="margin-top:2px">' + gris(fecha(e.t)) + " " + (nuevo || e.rech ? (nuevo ? B(nuevo) + " " : "") : B(nuevo) + " ") +
-          (extra ? extra + " · " : "") + q + "</div>";
+        return gris(fecha(e.t)) + " " + (nuevo || e.rech ? (nuevo ? B(nuevo) + " " : "") : B(nuevo) + " ") +
+          (extra ? extra + " · " : "") + q;
       });
-      return gris("Inicial") + " " + B(ini) + filas.join("");
+      // Renglones alternados gris claro / gris oscuro para separar los cambios (a pedido de Guillermo, 12/12)
+      return [gris("Inicial") + " " + B(ini)].concat(filas).map((f, i) =>
+        '<div class="hist-fila" style="padding:3px 6px;border-radius:4px;background:' + (i % 2 ? "#dbe3ec" : "#f8fafc") + '">' + f + "</div>").join("");
     }
     // Lo oficial es igual a la inicial pero publicadoPor la sigue marcando en verde (ej. el admin lo cambió sin querer y lo volvió)
     function marcaVerdeSobrante(pi, di) {

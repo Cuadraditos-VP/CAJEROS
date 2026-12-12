@@ -205,7 +205,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   casillero, así que el cuadro del turno en D mostraba solo el último aval. Ahora cada publicación suma un renglón en `histCeldas`
   del doc del mes (`histCeldas["legajo:día"] = [{c, d (el de antes), n, t, a?, adm?}]`, hasta 30; `sumarHistCelda`, en `publicarCeldas`
   y en lo que publica el admin con `histCeldasAdmin`; al volver a subir el mes se conserva). En D, el cuadro del turno muestra
-  "Historia de este turno" (`historiaCelda`): turno inicial, cada cambio del banco (Nº, con quién, quién lo pasó a lo oficial o "falta
+  corta, una línea por cambio ("7/12, 17:41 MD VALE P"; a pedido de Guillermo, sin título, sin "Ahora" ni aclaraciones; `historiaCelda`): "Inicial X", cada cambio del banco (Nº, con quién, quién lo pasó a lo oficial o "falta
   avalar", rechazos con motivo, autorizados, de palabra) y cada publicación a mano, con fecha y "X → Y", y al final "Ahora". De lo
   publicado antes del 12/12 solo se sabe el último (lo aclara abajo). Si las reglas todavía no dejan escribir `histCeldas`, la División
   publica igual sin la historia (`publicarCeldas` reintenta sin ella).

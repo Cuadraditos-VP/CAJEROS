@@ -1419,10 +1419,10 @@ function chequear(nombre, cond, detalle) {
         if (html.includes("function avaladoPor")) {
           const avD = await D.evaluate(([s, d]) => { ponerVista("division"); refreshAfterEdit(); openShiftPicker(s.a, d);
             const t = document.getElementById("shiftIni").innerText; document.getElementById("closeShift").click(); return t; }, [s, dMa]);
-          chequear("en D, al tocar la celda verde dice quién lo avaló (con su nombre)", /Historia de este turno/.test(avD) && /Turno inicial: /.test(avD) && /Ahora: /.test(avD) && /Cambiado a mano por /.test(avD) && !/por la División/.test(avD), avD);
+          chequear("en D, al tocar la celda verde dice quién lo avaló (con su nombre)", /Inicial/.test(avD) && /\d+:\d\d \S+ PRUEBA/.test(avD) && !/División/.test(avD), avD);
           const avAdm = await AD.evaluate(([s, d]) => { const v = viewMode; ponerVista("division"); refreshAfterEdit(); openShiftPicker(s.a, d);
             const t = document.getElementById("shiftIni").innerText; document.getElementById("closeShift").click(); ponerVista(v); refreshAfterEdit(); return t; }, [s, dMa]);
-          chequear("y el admin ve el nombre de quién de la División fue", /Cambiado a mano por /.test(avAdm) && !/por la División/.test(avAdm), avAdm);
+          chequear("y el admin ve el nombre de quién de la División fue", /\d+:\d\d \S+ PRUEBA/.test(avAdm) && !/División/.test(avAdm), avAdm);
           const avA3 = await A.evaluate(([s, d]) => { openShiftPicker(s.a, d); const t = document.getElementById("shiftIni").innerText;
             document.getElementById("closeShift").click(); return t; }, [s, dMa]);
           chequear("un común no ve el \"Avalado por\"", !/Avalado/.test(avA3), avA3);
@@ -2556,7 +2556,7 @@ function chequear(nombre, cond, detalle) {
         return t;
       }, di);
       chequear("en la vista D, el cuadro del turno muestra toda la historia del casillero",
-        /Historia de este turno/.test(hv) && (hv.match(/Cambiado a mano por el administrador/g) || []).length === 2, hv);
+        /Inicial/.test(hv) && (hv.match(/\d+:\d\d \S+ Administrador/g) || []).length === 2, hv);
       // Intercambio con doble clic en dos filas filtradas (12/12): al publicar queda "Cambió con X · lo avaló Y" (solo cajeros: el filtro es de acá)
       if (await AV.evaluate(() => !!document.getElementById("filtroNom1"))) {
         await AV.setViewportSize({ width: 1300, height: 800 }); await wait(500);
@@ -2582,7 +2582,7 @@ function chequear(nombre, cond, detalle) {
           const antes = viewMode; viewMode = "division"; rebuildDMarks();
           openShiftPicker(1, di); const t = document.getElementById("shiftIni").innerText; closeShiftPicker(); viewMode = antes; return t;
         }, sw.di);
-        chequear("en la D dice \"Cambió con … · lo avaló …\"", /Cambió con .+ · lo avaló el administrador/.test(hv2), hv2);
+        chequear("en la D dice \"con … · quién lo avaló\"", /con PRUEBA.+ · Administrador/.test(hv2), hv2);
       }
       await AV.close();
     }

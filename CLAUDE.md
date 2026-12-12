@@ -209,6 +209,11 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   avalar", rechazos con motivo, autorizados, de palabra) y cada publicación a mano, con fecha y "X → Y", y al final "Ahora". De lo
   publicado antes del 12/12 solo se sabe el último (lo aclara abajo). Si las reglas todavía no dejan escribir `histCeldas`, la División
   publica igual sin la historia (`publicarCeldas` reintenta sin ella).
+  **Intercambio con doble clic = "Cambió con X · lo avaló Y"** (a pedido de Guillermo, 12/12): el intercambio de dos filas filtradas
+  recuerda con quién cambió cada casillero (`intercGuardar`, `localStorage` `<PROP_PREF>Interc:<mes>`; en la División también en el
+  borrador, `con`/`conName` en `e[...]` vía `INTERC_PEND` en `borrTurno`). Vale mientras los dos casilleros sigan como quedaron
+  (`intercDe`); cambiarlos a mano lo borra. Al publicar (⬆ Publicar de la División o del admin, o el del cuadro del turno) la entrada de
+  `histCeldas` lleva `con`/`conName` y el 📜 Historial dice "Cambio entre A y B el N: …" (`lineasTurnos`, también en `textoTurnosAdmin`).
 - **Menos carteles al avalar** (a pedido de Guillermo, 6/12): "Pasar a lo oficial" y "Autorizar" preguntan corto ("¿Pasar a lo oficial?" / "¿Autorizar a X?"
   con los turnos) y no muestran cartelito al terminar (el botón pasa a "En lo oficial ✓"). En Acordados, a la División no se le repite
   "Lo pasó a lo oficial la División" (al admin sí, con el nombre). El cartel amarillo "para todos, tocá ⬆ Publicar" del cuadro del turno

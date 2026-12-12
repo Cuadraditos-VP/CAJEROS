@@ -2557,6 +2557,31 @@ function chequear(nombre, cond, detalle) {
       }, di);
       chequear("en la vista D, el cuadro del turno muestra toda la historia del casillero",
         /Historia de este turno/.test(hv) && (hv.match(/Cambiado a mano por el administrador/g) || []).length === 2, hv);
+      // Intercambio con doble clic en dos filas filtradas (12/12): al publicar queda "Cambió con X · lo avaló Y" (solo cajeros: el filtro es de acá)
+      if (await AV.evaluate(() => !!document.getElementById("filtroNom1"))) {
+        await AV.setViewportSize({ width: 1300, height: 800 }); await wait(500);
+        const sw = await AV.evaluate(() => {
+          const d = [...Array(DAYS).keys()].reverse().find(d => (codesFor(1)[d] || "") !== (codesFor(2)[d] || "") && puedeEditar(1, d) && puedeEditar(2, d));
+          return { di: d, a: people[1].id, b: people[2].id, ca: codesFor(1)[d], cb: codesFor(2)[d] };
+        });
+        for (const [n, id] of [[1, sw.a], [2, sw.b]]) { await AV.fill("#filtroNom" + n, String(id)); await wait(200); await AV.press("#filtroNom" + n, "Enter"); await wait(400); }
+        await AV.evaluate(di => { const td = document.querySelector('#groupCards td[data-pi="1"][data-di="' + di + '"]');
+          td.dispatchEvent(new MouseEvent("click", { bubbles: true })); td.dispatchEvent(new MouseEvent("click", { bubbles: true })); }, sw.di);
+        await wait(600);
+        const trasSw = await AV.evaluate(di => [codesFor(1)[di], codesFor(2)[di]], sw.di);
+        chequear("doble clic con dos filtrados intercambia el turno de ese día", trasSw[0] === sw.cb && trasSw[1] === sw.ca, { sw, trasSw });
+        await AV.evaluate(() => { window.confirm = () => true; document.getElementById("btnPublish").click(); }); await wait(2500);
+        const hs = await AV.evaluate(([a, di]) => ((docMesOficial(currentMes).histCeldas || {})[a + ":" + di] || []).slice(-1)[0] || null, [sw.a, sw.di]);
+        chequear("al publicarlo, la historia del casillero guarda con quién cambió", !!hs && String(hs.con) === String(sw.b), hs);
+        const txtH = Object.values(be.st["historial_" + APP] || {}).map(h => h.txt).join(" | ");
+        chequear("y el historial lo anota como un cambio entre los dos", /Cambio entre .+ y .+ el \d+/.test(txtH), txtH.slice(-300));
+        const hv2 = await AV.evaluate(di => {
+          document.getElementById("filtroNomX").click();
+          const antes = viewMode; viewMode = "division"; rebuildDMarks();
+          openShiftPicker(1, di); const t = document.getElementById("shiftIni").innerText; closeShiftPicker(); viewMode = antes; return t;
+        }, sw.di);
+        chequear("en la D dice \"Cambió con … · lo avaló …\"", /Cambió con .+ · lo avaló el administrador/.test(hv2), hv2);
+      }
       await AV.close();
     }
 

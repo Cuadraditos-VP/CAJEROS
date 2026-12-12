@@ -201,6 +201,14 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   inicial, arriba dice "Turno inicial: X · ahora: Y" (`shiftIni`, compara `INITIAL_CODES` con `codesFor`).
   En la vista D, si la celda está en verde (publicada), abajo agrega "Avalado por …" (`avaladoPor`, de `publicadoPor`; a pedido de
   Guillermo, 4/12): "el administrador", o el nombre de quién de la División (lo ven la División y el admin: ya no hay PC compartida, cada uno es División con su legajo).
+- **Historia del casillero en la vista D** (a pedido de Guillermo, 12/12): `publicadoPor` guarda solo la última publicación de cada
+  casillero, así que el cuadro del turno en D mostraba solo el último aval. Ahora cada publicación suma un renglón en `histCeldas`
+  del doc del mes (`histCeldas["legajo:día"] = [{c, d (el de antes), n, t, a?, adm?}]`, hasta 30; `sumarHistCelda`, en `publicarCeldas`
+  y en lo que publica el admin con `histCeldasAdmin`; al volver a subir el mes se conserva). En D, el cuadro del turno muestra
+  "Historia de este turno" (`historiaCelda`): turno inicial, cada cambio del banco (Nº, con quién, quién lo pasó a lo oficial o "falta
+  avalar", rechazos con motivo, autorizados, de palabra) y cada publicación a mano, con fecha y "X → Y", y al final "Ahora". De lo
+  publicado antes del 12/12 solo se sabe el último (lo aclara abajo). Si las reglas todavía no dejan escribir `histCeldas`, la División
+  publica igual sin la historia (`publicarCeldas` reintenta sin ella).
 - **Menos carteles al avalar** (a pedido de Guillermo, 6/12): "Pasar a lo oficial" y "Autorizar" preguntan corto ("¿Pasar a lo oficial?" / "¿Autorizar a X?"
   con los turnos) y no muestran cartelito al terminar (el botón pasa a "En lo oficial ✓"). En Acordados, a la División no se le repite
   "Lo pasó a lo oficial la División" (al admin sí, con el nombre). El cartel amarillo "para todos, tocá ⬆ Publicar" del cuadro del turno

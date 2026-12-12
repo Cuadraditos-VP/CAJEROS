@@ -30,7 +30,7 @@ Y cambiar estos dos bloques que ya existen:
       allow write: if esAdmin();
       // La División solo cambia turnos (la misma gente)
       allow update: if esDivision()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['people', 'changedAt', 'publicadoPor', 'version'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['people', 'changedAt', 'publicadoPor', 'histCeldas', 'version'])
         && request.resource.data.people.size() == resource.data.people.size();
     }
 
@@ -63,3 +63,7 @@ Y en el bloque de colores y feriados (que ya existe), dejar que también escriba
 ## Cómo verificar desde afuera
 Un anónimo sin registrar no puede leer `division_cajeros`. Un registrado que no es División no
 puede escribir en `turnos_cajeros` (PERMISSION_DENIED).
+
+**Historia de cada casillero (12/12):** `histCeldas` en el doc del mes guarda cada publicación de cada casillero
+(la vista D la muestra en el cuadro del turno). Por eso la División también puede tocar `histCeldas` (está en la lista de arriba).
+Si las reglas todavía no lo dejan, la app publica igual, sin guardar la historia.

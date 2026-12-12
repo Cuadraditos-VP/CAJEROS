@@ -5485,10 +5485,27 @@
           if (x.con) extra = "con " + escHtmlIni(x.conName || "un compañero");
         }
         const q = quienTxt && !/^</.test(quienTxt) ? escHtmlIni(quienTxt) : quienTxt;
-        return '<div style="margin-top:2px">' + gris(fecha(e.t)) + " " + (nuevo || e.rech ? (nuevo ? B(nuevo) + " " : "") : B(nuevo) + " ") +
-          (extra ? extra + " · " : "") + q + "</div>";
+        return gris(fecha(e.t)) + " " + (nuevo || e.rech ? (nuevo ? B(nuevo) + " " : "") : B(nuevo) + " ") +
+          (extra ? extra + " · " : "") + q;
       });
-      return gris("Inicial") + " " + B(ini) + filas.join("");
+      // Renglones alternados gris claro / gris oscuro para separar los cambios (a pedido de Guillermo, 12/12)
+      // El primero y el último van con el color de su turno (a pedido de Guillermo, 12/12)
+      const todas = [gris("Inicial") + " " + B(ini)].concat(filas), ult = todas.length - 1;
+      const finCod = ev.length ? (ev[ev.length - 1].rech ? "" : ev[ev.length - 1].c) : "";
+      const html = todas.map((f, i) => {
+        const cod = i === 0 ? ini : (i === ult ? finCod : ""), bg = cod && colorMap[cod];
+        const st = bg ? "background:" + bg + ";color:" + fgFor(cod, bg) : "background:" + (i % 2 ? "#dbe3ec" : "#f8fafc");
+        if (bg) f = f.replace(/<span style="color:#64748b">/g, '<span style="opacity:.8">');
+        return '<div class="hist-fila" style="padding:3px 6px;border-radius:4px;' + st + '">' + f + "</div>";
+      });
+      // Los del medio quedan ocultos y se despliegan con la flechita (a pedido de Guillermo, 12/12)
+      if (html.length < 3) return html.join("");
+      // La flechita va en el renglón inicial: tocarlo muestra u oculta los del medio
+      const primero = html[0].replace('<div class="hist-fila" style="', '<div class="hist-fila hist-mas" role="button" title="Ver los cambios" ' +
+        'onclick="const m=this.nextElementSibling,ab=m.style.display===\'none\';m.style.display=ab?\'\':\'none\';this.querySelector(\'.hist-flecha\').textContent=ab?\'▴\':\'▾\'" ' +
+        'style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;').replace(/<\/div>$/, '<span class="hist-flecha" style="margin-left:auto;font-size:15px;line-height:1">▾</span></div>');
+      return '<div style="display:flex;flex-direction:column">' + primero.replace('>', '><span>').replace('<span class="hist-flecha"', '</span><span class="hist-flecha"') +
+        '<div class="hist-medio" style="display:none">' + html.slice(1, -1).join("") + "</div>" + html[html.length - 1] + "</div>";
     }
     // Lo oficial es igual a la inicial pero publicadoPor la sigue marcando en verde (ej. el admin lo cambió sin querer y lo volvió)
     function marcaVerdeSobrante(pi, di) {

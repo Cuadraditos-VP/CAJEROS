@@ -2551,6 +2551,8 @@ function chequear(nombre, cond, detalle) {
         document.querySelectorAll('[id$="Overlay"].open, [id$="overlay"].open').forEach(o => o.classList.remove("open"));
         const antes = viewMode; viewMode = "division"; rebuildDMarks();
         openShiftPicker(1, di);
+        const mas = document.querySelector("#shiftIni .hist-mas"); // los del medio se despliegan con la flechita
+        if (mas) mas.click();
         const t = document.getElementById("shiftIni").innerText;
         closeShiftPicker(); viewMode = antes;
         return t;

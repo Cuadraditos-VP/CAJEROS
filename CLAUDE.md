@@ -246,6 +246,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   los turnos de ese día entre ellos (`intercambiar`, con `saveEdit` como un cambio a mano: ámbar; la propia fila se publica sola). El clic
   simple espera 260 ms por si llega el segundo y después abre el cuadro del turno como siempre (clic que se vuelve a mandar con `__pasar`).
   Respeta `puedeEditar` (licencias) y, para admin/División, los acuerdos sin avalar (`acuerdosPendientesEn`).
+  Si el intercambio deja una celda igual a lo que mostraba sin cambios en ese aparato (`base`: lo de antes del primer intercambio, o lo
+  publicado por el dueño, el acuerdo o lo oficial), se borra el cambio en vez de guardarlo (`poner` → `removeEdit`). Caso Itatí (12/12): había
+  publicado E en su fila; ida y vuelta dejaba "E" por publicar y el admin la habría pasado a lo oficial.
   Guarda los legajos, no el número de fila (una regla de estilo que se rehace con cada dibujo de `#groupCards`). Solo PC (≥760px) y vista del mes.
 - Copia de los meses en el celular (cajeros `cajTurnos:<mes>`, jefes `ctFb:<mes>`) para abrir al
   instante y sin internet; solo en registrados/admin y se borra si el admin libera el celular.

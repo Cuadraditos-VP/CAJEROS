@@ -1314,6 +1314,9 @@
     }
     /* Titila solo dos veces al abrir el almanaque; después queda el borde fijo */
     .cal-day.hoy-titila, .cal-day-h.hoy-titila { animation: hoyTitila 0.7s ease-in-out 2; }
+    /* 14F en el pedido de cambio: titila dos veces al abrir el cuadro */
+    @keyframes pedTitila { 0%, 100% { box-shadow: 0 0 0 0 rgba(234,88,12,0); transform: scale(1); } 50% { box-shadow: 0 0 0 4px #ea580c; transform: scale(1.08); } }
+    .shift-option.ped-titila { animation: pedTitila 0.7s ease-in-out 2; }
     /* Grilla: al abrir la app, la columna de hoy titila dos veces */
     @keyframes hoyColTitila {
       0%, 100% { box-shadow: none; }
@@ -4188,11 +4191,14 @@
     function esFranco(d) { return !!d && aceptaDe(d).indexOf("F") >= 0 && Array.isArray(d.francos) && d.francos.length > 0; }
     function turnosDe(d) { return aceptaDe(d).filter(c => c !== "F"); }
     // ¿Le sirve a alguien que ese día tiene "code"?
+    // 14F se ofrece en el pedido con el código de la grilla (C/A); "Cualquiera" no lo incluye
+    const PED_14F = "C/A";
     function aceptaTurno(d, code) {
       const c = String(code || "").toUpperCase();
-      if (!d || !trabaja(c) || c === String(d.ofrece || "").toUpperCase()) return false;
+      if (!d || !c || c === String(d.ofrece || "").toUpperCase()) return false;
       const t = turnosDe(d);
-      return t.indexOf("*") >= 0 || t.indexOf(c) >= 0;
+      if (t.indexOf(c) >= 0) return true;
+      return trabaja(c) && t.indexOf("*") >= 0;
     }
     function aceptaTxt(d) {
       const l = aceptaDe(d).filter(c => c !== "F" || esFranco(d)).map(c => c === "*" ? "cualquier turno" : pill(c));
@@ -4853,7 +4859,10 @@
           pedidoOverlay.classList.add("open");
           return;
         }
-        const opciones = ALL_SHIFT_CODES.filter(c => BLOCK_CODES.indexOf(c) < 0);
+        // Solo los turnos que hay programados ese día (a pedido de Guillermo, 13/12) y al final 14F (en la grilla, C/A)
+        const delDia = {};
+        people.forEach((x, i) => { const c = actualDe(i, di); if (c) delDia[c] = 1; });
+        const opciones = ordenarTurnos(Object.keys(delDia)).filter(c => BLOCK_CODES.indexOf(c) < 0).concat(PED_14F);
         const mkOpt = (code, sel, fn, label) => {
           const opt = document.createElement("div");
           opt.className = "shift-option" + (sel ? " selected" : "");
@@ -4896,7 +4905,11 @@
         opciones.forEach(code => {
           if (code === pedTengoSel) return;
           const sel = pedAceptaSel.indexOf(code) >= 0;
-          const opt = mkOpt(code, sel, () => toggle(code));
+          const opt = mkOpt(code, sel, () => toggle(code), code === PED_14F ? "14F" : undefined);
+          if (code === PED_14F && pedidoOverlay.dataset.titilo !== pi + ":" + di) {
+            pedidoOverlay.dataset.titilo = pi + ":" + di;
+            opt.classList.add("ped-titila");
+          }
           if (todo && code !== "F" && trabaja(code)) opt.style.opacity = ".45";
           grid.appendChild(opt);
         });
@@ -6835,7 +6848,7 @@
     function closePedido() {
       // Si se vino desde "Pedir cambio", el almanaque se redibuja (para marcar el día pedido)
       if (calModoPedir && personOverlay.classList.contains("open") && currentCalPi != null) setTimeout(() => openPersonCalendar(currentCalPi), 0);
-      pedidoOverlay.classList.remove("open"); pedPi = null; pedDi = null; pedTengoSel = ""; pedidoOverlay.dataset.k = ""; pedidoOverlay.dataset.fk = ""; pedFrancoMode = false; pedFrancosSel = []; pedAceptaSel = []; }
+      pedidoOverlay.classList.remove("open"); pedPi = null; pedDi = null; pedTengoSel = ""; pedidoOverlay.dataset.k = ""; pedidoOverlay.dataset.fk = ""; pedidoOverlay.dataset.titilo = ""; pedFrancoMode = false; pedFrancosSel = []; pedAceptaSel = []; }
     document.getElementById("closePedido").addEventListener("click", closePedido);
     document.getElementById("donePedido").addEventListener("click", closePedido);
     pedidoOverlay.addEventListener("click", (e) => { if (e.target === pedidoOverlay) closePedido(); });

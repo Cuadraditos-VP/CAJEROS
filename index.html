@@ -1290,6 +1290,9 @@
     }
     td.prop-sirve { outline: 3px solid #15803d; outline-offset: -3px; box-shadow: inset 0 0 0 4px #fff; }
     td.prop-sirve::after { background: #15803d; }
+    td.prop-14f::after { background: #ea580c; height: 6px; bottom: 3px; }
+    @keyframes propTitila { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    td.prop-titila::after { animation: propTitila 0.7s ease-in-out 2; }
     td.prop-mio::after {
       content: "★"; position: absolute; left: 2px; bottom: 0; font-size: 0.75rem; line-height: 1; color: #ea580c;
       text-shadow: 0 0 2px #fff, 0 0 2px #fff; pointer-events: none; z-index: 4;
@@ -1314,6 +1317,9 @@
     }
     /* Titila solo dos veces al abrir el almanaque; después queda el borde fijo */
     .cal-day.hoy-titila, .cal-day-h.hoy-titila { animation: hoyTitila 0.7s ease-in-out 2; }
+    /* 14F en el pedido de cambio: titila dos veces al abrir el cuadro */
+    @keyframes pedTitila { 0%, 100% { box-shadow: 0 0 0 0 rgba(234,88,12,0); transform: scale(1); } 50% { box-shadow: 0 0 0 4px #ea580c; transform: scale(1.08); } }
+    .shift-option.ped-titila { animation: pedTitila 0.7s ease-in-out 2; }
     /* Grilla: al abrir la app, la columna de hoy titila dos veces */
     @keyframes hoyColTitila {
       0%, 100% { box-shadow: none; }
@@ -3414,7 +3420,7 @@
             const mk = markClass(pi, d);
             if (mk) c.classList.add(mk);
             const pk = propClase(pi, d);
-            if (pk) c.classList.add(pk);
+            if (pk) c.classList.add(...pk.split(" "));
             markComment(c, pi, d);
             tr.appendChild(c);
           }
@@ -3436,7 +3442,7 @@
         const mk = markClass(pi, di);
         if (mk) td.classList.add(mk);
         const pk = propClase(pi, di);
-        if (pk) td.classList.add(pk);
+        if (pk) td.classList.add(...pk.split(" "));
         tr.appendChild(td);
         di++;
       }
@@ -3478,7 +3484,7 @@
       const mkD = markClass(pi, selectedDay);
       if (mkD) tdCode.classList.add(mkD);
       const pkD = propClase(pi, selectedDay);
-      if (pkD) tdCode.classList.add(pkD);
+      if (pkD) tdCode.classList.add(...pkD.split(" "));
 
       tr.appendChild(tdId);
       tr.appendChild(tdName);
@@ -4188,11 +4194,14 @@
     function esFranco(d) { return !!d && aceptaDe(d).indexOf("F") >= 0 && Array.isArray(d.francos) && d.francos.length > 0; }
     function turnosDe(d) { return aceptaDe(d).filter(c => c !== "F"); }
     // ¿Le sirve a alguien que ese día tiene "code"?
+    // 14F se ofrece en el pedido con el código de la grilla (C/A); "Cualquiera" no lo incluye
+    const PED_14F = "C/A";
     function aceptaTurno(d, code) {
       const c = String(code || "").toUpperCase();
-      if (!d || !trabaja(c) || c === String(d.ofrece || "").toUpperCase()) return false;
+      if (!d || !c || c === String(d.ofrece || "").toUpperCase()) return false;
       const t = turnosDe(d);
-      return t.indexOf("*") >= 0 || t.indexOf(c) >= 0;
+      if (t.indexOf(c) >= 0) return true;
+      return trabaja(c) && t.indexOf("*") >= 0;
     }
     function aceptaTxt(d) {
       const l = aceptaDe(d).filter(c => c !== "F" || esFranco(d)).map(c => c === "*" ? "cualquier turno" : pill(c));
@@ -4342,6 +4351,8 @@
       const mio = !!me && me.pi === pi;
       let d = pedidoDe(p.id, di);
       if (d) {
+        // Un pedido de solo 14F no les aparece a los usuarios comunes (a pedido de Guillermo, 13/12): solo al dueño, la División y el admin
+        if (!mio && solo14F({ tipo: "pide", d }) && currentUser !== "ADMIN" && !soyDivision()) return null;
         let sirve = false;
         if (me && !mio) sirve = francosQueSirven(d, di, me).length > 0 || aceptaTurno(d, actualDe(me.pi, di));
         const resp = d.respuestas || {};
@@ -4357,7 +4368,18 @@
     function propClase(pi, di) {
       if ((viewMode !== "actual" && viewMode !== "division") || !veCambiosAjenos() || diaPasado(di)) return "";
       const x = propuestaEn(pi, di, viewMode === "actual" ? miPersona() : null);
-      return !x ? "" : x.mio ? "prop-mio" : x.sirve ? "prop-sirve" : "prop";
+      if (!x) return "";
+      if (x.mio) return "prop-mio";
+      const k = x.sirve ? "prop-sirve" : "prop";
+      return viewMode === "division" && solo14F(x) ? k + " prop-14f" + titila14F(x) : k;
+    }
+    // Pedido que busca solo 14F (C/A), en la vista D: rayita más fuerte que titila 2 veces cada vez que se abre la app (a pedido de Guillermo, 13/12)
+    function solo14F(x) { const a = x.tipo === "pide" ? aceptaDe(x.d) : []; return a.length === 1 && a[0] === PED_14F; }
+    const VISTO_14F = {};
+    function titila14F(x) {
+      const k = x.d.id + "_" + x.d.dia + "_" + (x.d.t || 0), now = Date.now();
+      if (!VISTO_14F[k]) VISTO_14F[k] = now;
+      return now - VISTO_14F[k] < 1500 ? " prop-titila" : "";
     }
     function propuestasDelDia(di) {
       const out = [];
@@ -4853,7 +4875,10 @@
           pedidoOverlay.classList.add("open");
           return;
         }
-        const opciones = ALL_SHIFT_CODES.filter(c => BLOCK_CODES.indexOf(c) < 0);
+        // Solo los turnos que hay programados ese día (a pedido de Guillermo, 13/12), F siempre y al final 14F (en la grilla, C/A)
+        const delDia = {};
+        people.forEach((x, i) => { const c = actualDe(i, di); if (c) delDia[c] = 1; });
+        const opciones = ordenarTurnos(Object.keys(delDia)).filter(c => BLOCK_CODES.indexOf(c) < 0 && c !== "F").concat("F", PED_14F);
         const mkOpt = (code, sel, fn, label) => {
           const opt = document.createElement("div");
           opt.className = "shift-option" + (sel ? " selected" : "");
@@ -4896,7 +4921,11 @@
         opciones.forEach(code => {
           if (code === pedTengoSel) return;
           const sel = pedAceptaSel.indexOf(code) >= 0;
-          const opt = mkOpt(code, sel, () => toggle(code));
+          const opt = mkOpt(code, sel, () => toggle(code), code === PED_14F ? "14F" : undefined);
+          if (code === PED_14F && pedidoOverlay.dataset.titilo !== pi + ":" + di) {
+            pedidoOverlay.dataset.titilo = pi + ":" + di;
+            opt.classList.add("ped-titila");
+          }
           if (todo && code !== "F" && trabaja(code)) opt.style.opacity = ".45";
           grid.appendChild(opt);
         });
@@ -6835,7 +6864,7 @@
     function closePedido() {
       // Si se vino desde "Pedir cambio", el almanaque se redibuja (para marcar el día pedido)
       if (calModoPedir && personOverlay.classList.contains("open") && currentCalPi != null) setTimeout(() => openPersonCalendar(currentCalPi), 0);
-      pedidoOverlay.classList.remove("open"); pedPi = null; pedDi = null; pedTengoSel = ""; pedidoOverlay.dataset.k = ""; pedidoOverlay.dataset.fk = ""; pedFrancoMode = false; pedFrancosSel = []; pedAceptaSel = []; }
+      pedidoOverlay.classList.remove("open"); pedPi = null; pedDi = null; pedTengoSel = ""; pedidoOverlay.dataset.k = ""; pedidoOverlay.dataset.fk = ""; pedidoOverlay.dataset.titilo = ""; pedFrancoMode = false; pedFrancosSel = []; pedAceptaSel = []; }
     document.getElementById("closePedido").addEventListener("click", closePedido);
     document.getElementById("donePedido").addEventListener("click", closePedido);
     pedidoOverlay.addEventListener("click", (e) => { if (e.target === pedidoOverlay) closePedido(); });

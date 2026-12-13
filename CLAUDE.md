@@ -118,6 +118,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   el cuadro del pedido lo dice: "Ese día acepta trabajar cualquier turno" (y "esos días acepta/aceptás cualquier turno"). Vale también para los pedidos viejos.
   **Franco ofrecido que ya pasó** (a pedido de Guillermo, 11/12): ese día ya no se ofrece (ni en el banco ni en la grilla; `francosVigentes`, `pedidoDe`
   devuelve una copia sin los pasados). Si el pedido solo buscaba franco y ya pasaron todos los que ofrecía, desaparece entero (`pedidoVencido`).
+  **Turnos que se ofrecen al pedir** (a pedido de Guillermo, 13/12): en "Acepto a cambio" van solo los turnos que alguien tiene programados ese día
+  (`delDia` en `openPedido`), F siempre, y al final **14F** (se guarda como C/A, `PED_14F`; titila 2 veces al abrir el cuadro, `ped-titila`; "Cualquiera" no lo
+  incluye, `aceptaTurno`). Un pedido que busca **solo 14F**: en la vista D lleva la rayita naranja más gruesa (`prop-14f`) que titila 2 veces cada vez que se abre la app (`titila14F`);
+  a los usuarios comunes no les aparece (ni en la grilla ni en el banco; `propuestaEn`), salvo al que lo pidió.
   **Propuestas en la grilla** (vista A y D, `propClase`/`propuestaEn`): en la celda del que ofrece (o del franco ofrecido)
   va una rayita abajo: **verde + borde verde** = te sirve (`prop-sirve`), **gris** = no te sirve (`prop`), **★** = tu propio pedido
   (`prop-mio`). Hoy y lo pasado, nada. Tocar la celda de otro abre el pedido (con "✎ Cambiar a mano"). El admin y la División

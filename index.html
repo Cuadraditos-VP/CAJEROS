@@ -1290,6 +1290,9 @@
     }
     td.prop-sirve { outline: 3px solid #15803d; outline-offset: -3px; box-shadow: inset 0 0 0 4px #fff; }
     td.prop-sirve::after { background: #15803d; }
+    td.prop-14f::after { background: #ea580c; height: 6px; bottom: 3px; }
+    @keyframes propTitila { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    td.prop-titila::after { animation: propTitila 0.7s ease-in-out 2; }
     td.prop-mio::after {
       content: "★"; position: absolute; left: 2px; bottom: 0; font-size: 0.75rem; line-height: 1; color: #ea580c;
       text-shadow: 0 0 2px #fff, 0 0 2px #fff; pointer-events: none; z-index: 4;
@@ -3417,7 +3420,7 @@
             const mk = markClass(pi, d);
             if (mk) c.classList.add(mk);
             const pk = propClase(pi, d);
-            if (pk) c.classList.add(pk);
+            if (pk) c.classList.add(...pk.split(" "));
             markComment(c, pi, d);
             tr.appendChild(c);
           }
@@ -3439,7 +3442,7 @@
         const mk = markClass(pi, di);
         if (mk) td.classList.add(mk);
         const pk = propClase(pi, di);
-        if (pk) td.classList.add(pk);
+        if (pk) td.classList.add(...pk.split(" "));
         tr.appendChild(td);
         di++;
       }
@@ -3481,7 +3484,7 @@
       const mkD = markClass(pi, selectedDay);
       if (mkD) tdCode.classList.add(mkD);
       const pkD = propClase(pi, selectedDay);
-      if (pkD) tdCode.classList.add(pkD);
+      if (pkD) tdCode.classList.add(...pkD.split(" "));
 
       tr.appendChild(tdId);
       tr.appendChild(tdName);
@@ -4363,7 +4366,18 @@
     function propClase(pi, di) {
       if ((viewMode !== "actual" && viewMode !== "division") || !veCambiosAjenos() || diaPasado(di)) return "";
       const x = propuestaEn(pi, di, viewMode === "actual" ? miPersona() : null);
-      return !x ? "" : x.mio ? "prop-mio" : x.sirve ? "prop-sirve" : "prop";
+      if (!x) return "";
+      if (x.mio) return "prop-mio";
+      const k = x.sirve ? "prop-sirve" : "prop";
+      return solo14F(x) ? k + " prop-14f" + titila14F(x) : k;
+    }
+    // Pedido que busca solo 14F (C/A): rayita más fuerte que titila 2 veces la primera vez que aparece (a pedido de Guillermo, 13/12)
+    function solo14F(x) { const a = x.tipo === "pide" ? aceptaDe(x.d) : []; return a.length === 1 && a[0] === PED_14F; }
+    const VISTO_14F = {};
+    function titila14F(x) {
+      const k = x.d.id + "_" + x.d.dia + "_" + (x.d.t || 0), now = Date.now();
+      if (!VISTO_14F[k]) VISTO_14F[k] = now;
+      return now - VISTO_14F[k] < 1500 ? " prop-titila" : "";
     }
     function propuestasDelDia(di) {
       const out = [];
@@ -4859,10 +4873,10 @@
           pedidoOverlay.classList.add("open");
           return;
         }
-        // Solo los turnos que hay programados ese día (a pedido de Guillermo, 13/12) y al final 14F (en la grilla, C/A)
+        // Solo los turnos que hay programados ese día (a pedido de Guillermo, 13/12), F siempre y al final 14F (en la grilla, C/A)
         const delDia = {};
         people.forEach((x, i) => { const c = actualDe(i, di); if (c) delDia[c] = 1; });
-        const opciones = ordenarTurnos(Object.keys(delDia)).filter(c => BLOCK_CODES.indexOf(c) < 0).concat(PED_14F);
+        const opciones = ordenarTurnos(Object.keys(delDia)).filter(c => BLOCK_CODES.indexOf(c) < 0 && c !== "F").concat("F", PED_14F);
         const mkOpt = (code, sel, fn, label) => {
           const opt = document.createElement("div");
           opt.className = "shift-option" + (sel ? " selected" : "");

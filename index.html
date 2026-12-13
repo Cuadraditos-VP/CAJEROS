@@ -10197,7 +10197,8 @@
       const nom = id => { const pi = piDe(id); return pi >= 0 ? people[pi].name || String(id) : String(id); };
       const iniDe = id => { const pi = piDe(id); return pi >= 0 ? String((INITIAL_CODES[pi] || [])[di] || "").trim() : ""; };
       const chip = c => { const bg = c && colorMap[c]; return bg ? '<b style="display:inline-block;min-width:26px;text-align:center;padding:0 4px;border-radius:4px;background:' + bg + ';color:' + fgFor(c, bg) + '">' + escHtmlIni(c) + "</b>" : "<b>" + (c ? escHtmlIni(c) : "—") + "</b>"; };
-      const parte = (id, d, c) => escHtmlIni(nom(id)) + " " + chip(d) + " → " + chip(c);
+      // Nombre y cambio en dos columnas: los cambios quedan uno encima del otro (a pedido de Guillermo, 13/12)
+      const parte = (id, d, c) => "<span>" + escHtmlIni(nom(id)) + "</span><span>" + chip(d) + " → " + chip(c) + "</span>";
       const quien = x => x.adm ? "Administrador" : (String(x.n || "") || "División");
       const filas = [];
       Object.keys(pedidosDocs).forEach(pk => {
@@ -10245,7 +10246,8 @@
       document.getElementById("cambiosDiaLista").innerHTML = filas.length ? filas.map((f, i) =>
         '<div class="cd-fila" style="padding:5px 8px;border-radius:5px;background:' + (i % 2 ? "#dbe3ec" : "#f8fafc") + '">' +
         '<div style="font-size:12px;color:#64748b">' + fecha(f.t) + " · " + f.tipo + " · " + f.por + "</div>" +
-        f.partes.map(x => '<div style="margin-top:2px">' + x + "</div>").join("") + "</div>").join("")
+        '<div style="display:grid;grid-template-columns:max-content max-content;column-gap:8px;row-gap:2px;align-items:center;margin-top:2px">' +
+        f.partes.join("") + "</div></div>").join("")
         : '<p style="color:#64748b;margin:6px 0">Ese día no hubo cambios de turno.</p>';
       document.getElementById("cambiosDiaOverlay").classList.add("open");
     }

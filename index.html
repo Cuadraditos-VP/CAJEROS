@@ -4351,6 +4351,8 @@
       const mio = !!me && me.pi === pi;
       let d = pedidoDe(p.id, di);
       if (d) {
+        // Un pedido de solo 14F no les aparece a los usuarios comunes (a pedido de Guillermo, 13/12): solo al dueño, la División y el admin
+        if (!mio && solo14F({ tipo: "pide", d }) && currentUser !== "ADMIN" && !soyDivision()) return null;
         let sirve = false;
         if (me && !mio) sirve = francosQueSirven(d, di, me).length > 0 || aceptaTurno(d, actualDe(me.pi, di));
         const resp = d.respuestas || {};
@@ -4369,9 +4371,9 @@
       if (!x) return "";
       if (x.mio) return "prop-mio";
       const k = x.sirve ? "prop-sirve" : "prop";
-      return solo14F(x) ? k + " prop-14f" + titila14F(x) : k;
+      return viewMode === "division" && solo14F(x) ? k + " prop-14f" + titila14F(x) : k;
     }
-    // Pedido que busca solo 14F (C/A): rayita más fuerte que titila 2 veces la primera vez que aparece (a pedido de Guillermo, 13/12)
+    // Pedido que busca solo 14F (C/A), en la vista D: rayita más fuerte que titila 2 veces cada vez que se abre la app (a pedido de Guillermo, 13/12)
     function solo14F(x) { const a = x.tipo === "pide" ? aceptaDe(x.d) : []; return a.length === 1 && a[0] === PED_14F; }
     const VISTO_14F = {};
     function titila14F(x) {

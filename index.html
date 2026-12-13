@@ -938,6 +938,8 @@
       cursor: default !important;
       padding-left: 10px !important;
     }
+    /* "Ver mes" solo en el celular: en la PC se sale del día con Escape (a pedido de Guillermo, 13/12) */
+    @media (min-width: 760px) and (hover: hover) and (pointer: fine) { #btnClearDay { display: none !important; } }
     #dayFilterBar {
       display: none;
       width: 100%;
@@ -2133,7 +2135,7 @@
     <div id="sinDatos"><div id="sinDatosTxt"></div><button type="button" id="sinDatosYo">¿Quién sos?</button></div>
     <div id="dayFilterBar">
       <span id="dayFilterLabel">Sólo un día</span>
-      <span id="diaFiltro" role="group" aria-label="Filtrar por turno"><button type="button" data-f="" class="on">Todos</button><button type="button" data-f="tarde">Tarde</button><button type="button" data-f="noche">Noche</button></span>
+      <span id="diaFiltro" role="group" aria-label="Filtrar por turno"><button type="button" data-f="tarde">Tarde</button><button type="button" data-f="noche">Noche</button></span>
       <button type="button" id="btnCambiosDia" title="Todos los cambios de turno de este día">📜 Cambios del día</button>
       <button type="button" id="btnClearDay">Ver mes</button>
     </div>
@@ -10174,8 +10176,13 @@
     document.getElementById("diaFiltro").addEventListener("click", e => {
       const b = e.target.closest("button[data-f]");
       if (!b) return;
-      filtroDia = b.dataset.f;
-      document.querySelectorAll("#diaFiltro button").forEach(x => x.classList.toggle("on", x === b));
+      // Dos botones (a pedido de Guillermo, 13/12): el que está activo pasa a decir "Todos" y al tocarlo vuelve a todos
+      filtroDia = filtroDia === b.dataset.f ? "" : b.dataset.f;
+      document.querySelectorAll("#diaFiltro button").forEach(x => {
+        const on = x.dataset.f === filtroDia;
+        x.classList.toggle("on", on);
+        x.textContent = on ? "Todos" : (x.dataset.f === "tarde" ? "Tarde" : "Noche");
+      });
       if (selectedDay !== null) refreshAfterEdit();
     });
     // Cambios del día (a pedido de Guillermo, 12/12): en la vista de un día, en la PC, el admin y la División ven
@@ -10323,7 +10330,8 @@
       const codesArr = calModoPedir ? (person.codes || []) : codesFor(pi);
       personCalTitle.textContent = calModoPedir ? "Tocá el día que querés cambiar" : person.name + " · " + person.id;
       // Solo se comparte el almanaque propio (el admin, cualquiera)
-      btnShareCal.style.display = (!calModoPedir && (currentUser === "ADMIN" || esMiFila(person))) ? "" : "none";
+      // Compartir: solo el almanaque propio; el admin y la División, cualquiera (a pedido de Guillermo, 13/12)
+      btnShareCal.style.display = (!calModoPedir && (currentUser === "ADMIN" || soyDivision() || esMiFila(person))) ? "" : "none";
       // ✉: escribirle a esa persona (no en el propio; el admin, en el de cualquiera). Al admin se le escribe desde 💬
       const bMsg = document.getElementById("btnMsgCal");
       bMsg.style.display = (!calModoPedir && (currentUser === "ADMIN" || (puedoChatear() && !esMiFila(person)))) ? "" : "none";

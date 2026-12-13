@@ -86,8 +86,10 @@ function chequear(nombre, cond, detalle) {
           document.querySelector('#diaFiltro button[data-f="' + f + '"]').click(); await espera(200);
           r[f] = codigos();
         }
-        document.querySelector('#diaFiltro button[data-f=""]').click(); await espera(200);
-        r.vuelve = codigos().length === todos.length;
+        const bn = document.querySelector('#diaFiltro button[data-f="noche"]');
+        r.dice = bn.textContent;
+        bn.click(); await espera(200);
+        r.vuelve = codigos().length === todos.length && bn.textContent === "Noche";
         selectedDay = null; refreshAfterEdit();
         r.todos = todos;
         return r;
@@ -97,7 +99,7 @@ function chequear(nombre, cond, detalle) {
         fil.tarde.length === fil.todos.filter(c => ["MD", "MS", "T3", "T", "TE"].includes(c)).length, fil);
       chequear("Noche muestra solo N, E, E1 y X", fil.noche.length > 0 && fil.noche.every(c => ["N", "E", "E1", "X"].includes(c)) &&
         fil.noche.length === fil.todos.filter(c => ["N", "E", "E1", "X"].includes(c)).length, fil);
-      chequear("Todos vuelve a mostrar la lista entera", fil.vuelve, fil);
+      chequear("el botón activo dice Todos y al tocarlo vuelve a la lista entera", fil.dice === "Todos" && fil.vuelve, fil);
     }
     console.log("Compartir almanaque");
     const comp = await P.evaluate(async () => {

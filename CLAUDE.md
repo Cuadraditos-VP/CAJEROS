@@ -238,11 +238,13 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   `con-resumen`; lo pone `repartirDia`). Solo en la PC (≥760px). Con el filtro Tarde / Noche cuenta solo lo filtrado.
   **📜 Cambios del día** (solo cajeros por ahora, a pedido de Guillermo, 12/12): en esa vista, en la PC (≥760px) y solo para el admin y la
   División, un botón en la barra abre `cambiosDiaOverlay` con un renglón por cambio de ese día, el más reciente arriba: fecha · tipo (Nº del
-  acordado, autorizado, de palabra, cambio con doble clic, a mano) · quién lo avaló, y debajo cada persona con "X → Y". Un cambio entre dos va
+  acordado, autorizado, de palabra, cambio con doble clic, a mano) · quién lo avaló, y debajo cada persona con "X → Y" (en dos columnas: los cambios quedan alineados uno encima del otro, a pedido de Guillermo, 13/12). Un cambio entre dos va
   en un solo renglón (`abrirCambiosDia`: pedidos + `histCeldas`, los intercambios se juntan por `con`; clase `ve-cambios-dia` en el body).
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
-  Todos · Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`): Tarde = MD, MS, T3, T, TE; Noche = N, E, E1, X. Se mantiene al pasar de
+  Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE; Noche = N, E, E1, X. Se mantiene al pasar de
   día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.
+- **Compartir el almanaque** (a pedido de Guillermo, 13/12): solo el propio; el admin, el de cualquiera; la División, no (`btnShareCal`).
+  **"Ver mes"** solo en el celular: en la PC (≥760px con mouse) no se ve y del día se sale con Escape.
 - **Pedir cambio desde el cuadro del turno**: al tocar un turno propio (no pasado, no LIC) aparece arriba "⇄ Pedir cambio el N"
   (o "Ver mi pedido…"), que abre `openPedido` de ese día (`shiftPedir`).
   Ese cuadro, el almanaque individual y el banco de cambios se cierran arrastrándolos con el dedo hacia arriba (`deslizarParaCerrar(overlayId, cerrar)`,

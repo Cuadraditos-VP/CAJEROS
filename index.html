@@ -938,6 +938,8 @@
       cursor: default !important;
       padding-left: 10px !important;
     }
+    /* "Ver mes" solo en el celular: en la PC se sale del día con Escape (a pedido de Guillermo, 13/12) */
+    @media (min-width: 760px) and (hover: hover) and (pointer: fine) { #btnClearDay { display: none !important; } }
     #dayFilterBar {
       display: none;
       width: 100%;
@@ -2133,7 +2135,7 @@
     <div id="sinDatos"><div id="sinDatosTxt"></div><button type="button" id="sinDatosYo">¿Quién sos?</button></div>
     <div id="dayFilterBar">
       <span id="dayFilterLabel">Sólo un día</span>
-      <span id="diaFiltro" role="group" aria-label="Filtrar por turno"><button type="button" data-f="" class="on">Todos</button><button type="button" data-f="tarde">Tarde</button><button type="button" data-f="noche">Noche</button></span>
+      <span id="diaFiltro" role="group" aria-label="Filtrar por turno"><button type="button" data-f="tarde">Tarde</button><button type="button" data-f="noche">Noche</button></span>
       <button type="button" id="btnCambiosDia" title="Todos los cambios de turno de este día">📜 Cambios del día</button>
       <button type="button" id="btnClearDay">Ver mes</button>
     </div>
@@ -10174,8 +10176,13 @@
     document.getElementById("diaFiltro").addEventListener("click", e => {
       const b = e.target.closest("button[data-f]");
       if (!b) return;
-      filtroDia = b.dataset.f;
-      document.querySelectorAll("#diaFiltro button").forEach(x => x.classList.toggle("on", x === b));
+      // Dos botones (a pedido de Guillermo, 13/12): el que está activo pasa a decir "Todos" y al tocarlo vuelve a todos
+      filtroDia = filtroDia === b.dataset.f ? "" : b.dataset.f;
+      document.querySelectorAll("#diaFiltro button").forEach(x => {
+        const on = x.dataset.f === filtroDia;
+        x.classList.toggle("on", on);
+        x.textContent = on ? "Todos" : (x.dataset.f === "tarde" ? "Tarde" : "Noche");
+      });
       if (selectedDay !== null) refreshAfterEdit();
     });
     // Cambios del día (a pedido de Guillermo, 12/12): en la vista de un día, en la PC, el admin y la División ven
@@ -10190,7 +10197,8 @@
       const nom = id => { const pi = piDe(id); return pi >= 0 ? people[pi].name || String(id) : String(id); };
       const iniDe = id => { const pi = piDe(id); return pi >= 0 ? String((INITIAL_CODES[pi] || [])[di] || "").trim() : ""; };
       const chip = c => { const bg = c && colorMap[c]; return bg ? '<b style="display:inline-block;min-width:26px;text-align:center;padding:0 4px;border-radius:4px;background:' + bg + ';color:' + fgFor(c, bg) + '">' + escHtmlIni(c) + "</b>" : "<b>" + (c ? escHtmlIni(c) : "—") + "</b>"; };
-      const parte = (id, d, c) => escHtmlIni(nom(id)) + " " + chip(d) + " → " + chip(c);
+      // Nombre y cambio en dos columnas: los cambios quedan uno encima del otro (a pedido de Guillermo, 13/12)
+      const parte = (id, d, c) => "<span>" + escHtmlIni(nom(id)) + "</span><span>" + chip(d) + " → " + chip(c) + "</span>";
       const quien = x => x.adm ? "Administrador" : (String(x.n || "") || "División");
       const filas = [];
       Object.keys(pedidosDocs).forEach(pk => {
@@ -10238,7 +10246,8 @@
       document.getElementById("cambiosDiaLista").innerHTML = filas.length ? filas.map((f, i) =>
         '<div class="cd-fila" style="padding:5px 8px;border-radius:5px;background:' + (i % 2 ? "#dbe3ec" : "#f8fafc") + '">' +
         '<div style="font-size:12px;color:#64748b">' + fecha(f.t) + " · " + f.tipo + " · " + f.por + "</div>" +
-        f.partes.map(x => '<div style="margin-top:2px">' + x + "</div>").join("") + "</div>").join("")
+        '<div style="display:grid;grid-template-columns:max-content max-content;column-gap:8px;row-gap:2px;align-items:center;margin-top:2px">' +
+        f.partes.join("") + "</div></div>").join("")
         : '<p style="color:#64748b;margin:6px 0">Ese día no hubo cambios de turno.</p>';
       document.getElementById("cambiosDiaOverlay").classList.add("open");
     }

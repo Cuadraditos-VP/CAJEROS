@@ -243,7 +243,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE; Noche = N, E, E1, X. Se mantiene al pasar de
   día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.
-- **Compartir el almanaque** (a pedido de Guillermo, 13/12): solo el propio; el admin y la División, el de cualquiera (`btnShareCal`).
+- **Compartir el almanaque** (a pedido de Guillermo, 13/12): solo el propio; el admin, el de cualquiera; la División, no (`btnShareCal`).
   **"Ver mes"** solo en el celular: en la PC (≥760px con mouse) no se ve y del día se sale con Escape.
 - **Pedir cambio desde el cuadro del turno**: al tocar un turno propio (no pasado, no LIC) aparece arriba "⇄ Pedir cambio el N"
   (o "Ver mi pedido…"), que abre `openPedido` de ese día (`shiftPedir`).

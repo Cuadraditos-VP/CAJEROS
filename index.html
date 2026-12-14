@@ -2235,6 +2235,19 @@
       <div id="cambiosDiaLista"></div>
     </div>
   </div>
+  <div class="palette-overlay" id="intercOverlay">
+    <div class="palette-modal msg-modal" style="max-width:380px">
+      <div class="palette-header">
+        <h3 id="intercTitulo">⇄ Cambio</h3>
+        <button class="close-btn" id="closeInterc" title="Cerrar">×</button>
+      </div>
+      <div id="intercLista"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button type="button" class="ped-act" id="intercPublicar" style="flex:1;background:#16a34a;color:#fff">⬆ Publicar</button>
+        <button type="button" class="ped-act sec" id="intercLuego" style="flex:1">Más tarde</button>
+      </div>
+    </div>
+  </div>
   <div class="palette-overlay" id="mensajeOverlay">
     <div class="palette-modal msg-modal">
       <div class="palette-header">
@@ -10195,6 +10208,54 @@
         errDivision(err, "publicar");
       }
     }
+    // Intercambio con doble clic del admin o la División: un cartel con el cambio y ⬆ Publicar, para publicarlo
+    // en el momento sin ir al botón de arriba (a pedido de Guillermo, 14/12). Devuelve false si no hay nada que publicar.
+    let intercPend = null;
+    function ofrecerPublicarInterc(a, b, di, ca, cb) {
+      const pis = [a, b].filter(pi => celdaParaPublicar(pi, di));
+      if (!pis.length) return false;
+      intercPend = { pis, di };
+      const chip = c => { const bg = c && colorMap[c]; return bg ? '<b style="display:inline-block;min-width:26px;text-align:center;padding:0 4px;border-radius:4px;border:1.5px solid #1e293b;background:' + bg + ';color:' + fgFor(c, bg) + '">' + escHtmlIni(c) + "</b>" : "<b>" + (c ? escHtmlIni(c) : "—") + "</b>"; };
+      const chipViejo = c => '<b style="display:inline-block;min-width:26px;text-align:center;padding:0 4px;border-radius:4px;border:1.5px solid #94a3b8;background:#e5e7eb;color:#94a3b8">' + (c ? escHtmlIni(c) : "—") + "</b>";
+      const fila = (pi, d, c) => '<span style="font-size:15px">' + escHtmlIni(people[pi].name) + '</span><span style="justify-self:end;white-space:nowrap">' + chipViejo(d) + " → " + chip(c) + "</span>";
+      document.getElementById("intercTitulo").textContent = "⇄ Cambio del " + (DAY_LABELS[di] || "día " + (di + 1));
+      document.getElementById("intercLista").innerHTML = '<div style="padding:6px 8px;border-radius:5px;background:#f8fafc;display:grid;grid-template-columns:1fr max-content;column-gap:12px;row-gap:4px;align-items:center">' +
+        fila(a, ca, cb) + fila(b, cb, ca) + "</div>";
+      const btn = document.getElementById("intercPublicar");
+      btn.disabled = false; btn.textContent = "⬆ Publicar";
+      document.getElementById("intercOverlay").classList.add("open");
+      return true;
+    }
+    function cerrarInterc() { document.getElementById("intercOverlay").classList.remove("open"); intercPend = null; }
+    document.getElementById("closeInterc").addEventListener("click", cerrarInterc);
+    document.getElementById("intercLuego").addEventListener("click", cerrarInterc);
+    document.getElementById("intercOverlay").addEventListener("click", e => { if (e.target.id === "intercOverlay") cerrarInterc(); });
+    document.getElementById("intercPublicar").addEventListener("click", async () => {
+      const btn = document.getElementById("intercPublicar");
+      if (!intercPend || btn.disabled) return;
+      const { di } = intercPend;
+      const pis = intercPend.pis.filter(pi => celdaParaPublicar(pi, di));
+      if (!pis.length) { cerrarInterc(); return; }
+      const cambios = pis.map(pi => ({ id: people[pi].id, di, pi, code: editsMap[pi + ":" + di] || "", antes: (ORIGINAL_CODES[pi] || [])[di] || "", con: intercDe(pi, di) }));
+      const codes = people.map((x, i) => (ORIGINAL_CODES[i] || []).slice());
+      cambios.forEach(c => { codes[c.pi][di] = c.code; });
+      const choques = choquesConPropios({ codes, cambiados: cambios.map(c => c.id + ":" + di) });
+      if (choques.length && !confirm("¿Publicar?" + textoChoques(choques))) return;
+      btn.disabled = true; btn.textContent = "Publicando…";
+      try {
+        await publicarCeldas(cambios, false);
+        if (soyDivision()) borrSacar(currentMes, cambios, false);
+        cambios.forEach(c => intercGuardar(c.pi, di, null));
+        regDiv("publica", lineasTurnos(cambios).map(x => x.replace(/^• /, "")).join("; "));
+        choques.forEach(x => descartarPropio(currentMes, x.id, x.di));
+        btn.textContent = "✓ Publicado";
+        if (typeof updateDivPublishBtn === "function") updateDivPublishBtn();
+        setTimeout(() => { cerrarInterc(); refreshAfterEdit(); }, 700);
+      } catch (err) {
+        btn.disabled = false; btn.textContent = "⬆ Publicar";
+        errDivision(err, "publicar");
+      }
+    });
     // Ticket de un cambio hecho a mano (una sola persona, sin contraparte)
     function imprimirTicketCelda(pi, di) {
       const p = people[pi];
@@ -12295,7 +12356,8 @@
         intercGuardar(a, di, { con: String(Bp.id), conName: Bp.name, c: cb });
         intercGuardar(b, di, { con: String(A.id), conName: A.name, c: ca });
         refreshAfterEdit();
-        showShareToast("Día " + (di + 1) + ": " + people[a].name + " ahora " + (cb || "nada") + " · " + people[b].name + " ahora " + (ca || "nada"));
+        if (!ofrecerPublicarInterc(a, b, di, ca, cb))
+          showShareToast("Día " + (di + 1) + ": " + people[a].name + " ahora " + (cb || "nada") + " · " + people[b].name + " ahora " + (ca || "nada"));
       }
       // Lo que mostraba la celda antes de cambiarla en este aparato: si el intercambio la deja igual a eso, no queda como cambio
       // (caso Itatí, 12/12: había publicado E en su fila; al intercambiar ida y vuelta quedaba "E" por publicar y pisaba lo oficial)

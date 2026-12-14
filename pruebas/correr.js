@@ -2589,7 +2589,16 @@ function chequear(nombre, cond, detalle) {
         await wait(600);
         const trasSw = await AV.evaluate(di => [codesFor(1)[di], codesFor(2)[di]], sw.di);
         chequear("doble clic con dos filtrados intercambia el turno de ese día", trasSw[0] === sw.cb && trasSw[1] === sw.ca, { sw, trasSw });
-        await AV.evaluate(() => { window.confirm = () => true; document.getElementById("btnPublish").click(); }); await wait(2500);
+        // Al admin y a la División les sale un cartel con el cambio y ⬆ Publicar, para publicarlo en el momento (14/12)
+        const cartel = await AV.evaluate(() => { const ov = document.getElementById("intercOverlay"); return ov ? { abierto: ov.classList.contains("open"), txt: document.getElementById("intercLista").innerText } : null; });
+        if (cartel) {
+          chequear("tras el doble clic sale el cartel del cambio con ⬆ Publicar", cartel.abierto && (cartel.txt.match(/PRUEBA/g) || []).length === 2, cartel);
+          await AV.evaluate(() => { window.confirm = () => true; document.getElementById("intercPublicar").click(); }); await wait(2500);
+          chequear("y ⬆ Publicar del cartel lo pasa a lo oficial", await AV.evaluate(([di, ca, cb]) => (ORIGINAL_CODES[1] || [])[di] === cb && (ORIGINAL_CODES[2] || [])[di] === ca &&
+            !document.getElementById("intercOverlay").classList.contains("open"), [sw.di, sw.ca, sw.cb]));
+        } else {
+          await AV.evaluate(() => { window.confirm = () => true; document.getElementById("btnPublish").click(); }); await wait(2500);
+        }
         const hs = await AV.evaluate(([a, di]) => ((docMesOficial(currentMes).histCeldas || {})[a + ":" + di] || []).slice(-1)[0] || null, [sw.a, sw.di]);
         chequear("al publicarlo, la historia del casillero guarda con quién cambió", !!hs && String(hs.con) === String(sw.b), hs);
         const txtH = Object.values(be.st["historial_" + APP] || {}).map(h => h.txt).join(" | ");

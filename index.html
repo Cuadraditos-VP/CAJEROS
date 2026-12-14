@@ -10323,7 +10323,9 @@
       const iniDe = id => { const pi = piDe(id); return pi >= 0 ? String((INITIAL_CODES[pi] || [])[di] || "").trim() : ""; };
       const chip = c => { const bg = c && colorMap[c]; return bg ? '<b style="display:inline-block;min-width:26px;text-align:center;padding:0 4px;border-radius:4px;border:1.5px solid #1e293b;background:' + bg + ';color:' + fgFor(c, bg) + '">' + escHtmlIni(c) + "</b>" : "<b>" + (c ? escHtmlIni(c) : "—") + "</b>"; };
       // Nombre y cambio en dos columnas: los cambios quedan uno encima del otro (a pedido de Guillermo, 13/12)
-      const parte = (id, d, c) => '<span class="cd-nom">' + escHtmlIni(nom(id)) + "</span><span>" + chip(d) + " → " + chip(c) + "</span>";
+      // El turno de antes en gris, "muerto"; el de ahora con su color (a pedido de Guillermo, 14/12)
+      const chipViejo = c => '<b style="display:inline-block;min-width:26px;text-align:center;padding:0 4px;border-radius:4px;border:1.5px solid #94a3b8;background:#e5e7eb;color:#94a3b8">' + (c ? escHtmlIni(c) : "—") + "</b>";
+      const parte = (id, d, c) => '<span class="cd-nom">' + escHtmlIni(nom(id)) + "</span><span>" + chipViejo(d) + " → " + chip(c) + "</span>";
       const quien = x => x.adm ? "Administrador" : (String(x.n || "") || "División");
       const filas = [];
       Object.keys(pedidosDocs).forEach(pk => {

@@ -277,6 +277,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   Si el intercambio deja una celda igual a lo que mostraba sin cambios en ese aparato (`base`: lo de antes del primer intercambio, o lo
   publicado por el dueño, el acuerdo o lo oficial), se borra el cambio en vez de guardarlo (`poner` → `removeEdit`). Caso Itatí (12/12): había
   publicado E en su fila; ida y vuelta dejaba "E" por publicar y el admin la habría pasado a lo oficial.
+  **Cartel con ⬆ Publicar** (a pedido de Guillermo, 14/12): al admin y a la División (etapa 2+), tras el doble clic sale un cuadro con el cambio
+  ("X → Y" de los dos, como en 📜 Cambios del día) y ⬆ Publicar / Más tarde (`ofrecerPublicarInterc`, `intercOverlay`): publica solo esas dos celdas
+  (`publicarCeldas`, con `con` para la historia y el historial). Si el intercambio no deja nada por publicar (ida y vuelta), sale el cartelito de siempre.
   Guarda los legajos, no el número de fila (una regla de estilo que se rehace con cada dibujo de `#groupCards`). Solo PC (≥760px) y vista del mes.
 - Copia de los meses en el celular (cajeros `cajTurnos:<mes>`, jefes `ctFb:<mes>`) para abrir al
   instante y sin internet; solo en registrados/admin y se borra si el admin libera el celular.

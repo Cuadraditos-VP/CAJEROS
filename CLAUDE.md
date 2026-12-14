@@ -244,6 +244,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   División, un botón en la barra abre `cambiosDiaOverlay` con un renglón por cambio de ese día, el más reciente arriba: fecha · tipo (Nº del
   acordado, autorizado, de palabra, cambio con doble clic, a mano) · quién lo avaló, y debajo cada persona con "X → Y" (en dos columnas: los cambios quedan alineados uno encima del otro, a pedido de Guillermo, 13/12). Un cambio entre dos va
   en un solo renglón (`abrirCambiosDia`: pedidos + `histCeldas`, los intercambios se juntan por `con`; clase `ve-cambios-dia` en el body).
+  Con ese cuadro abierto, las flechitas ← → del teclado pasan al día anterior / siguiente y el cuadro se rehace (a pedido de Guillermo, 14/12).
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE; Noche = N, E, E1, X. Se mantiene al pasar de
   día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.

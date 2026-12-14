@@ -2609,6 +2609,15 @@ function chequear(nombre, cond, detalle) {
           const fCambio = cd.filas.find(f => /Cambio · Administrador/.test(f)) || "";
           chequear("\"Cambios del día\" junta el intercambio en un solo renglón con los dos",
             cd.vis && (fCambio.match(/PRUEBA/g) || []).length === 2 && cd.filas.filter(f => /Cambio · /.test(f)).length === 1, cd);
+          // ← → con el cuadro abierto pasan de día (y el cuadro sigue abierto)
+          await AV.evaluate(di => { document.querySelectorAll(".palette-overlay.open").forEach(o => o.classList.remove("open"));
+            selectedDay = di; refreshAfterEdit(); document.getElementById("btnCambiosDia").click(); }, sw.di);
+          await AV.keyboard.press("ArrowLeft");
+          const fl = await AV.evaluate(() => ({ d: selectedDay, abierto: document.getElementById("cambiosDiaOverlay").classList.contains("open"), tit: document.getElementById("cambiosDiaTitulo").textContent }));
+          await AV.keyboard.press("ArrowRight");
+          const fl2 = await AV.evaluate(() => { const r = { d: selectedDay, filas: document.querySelectorAll("#cambiosDiaLista .cd-fila").length }; document.getElementById("closeCambiosDia").click(); selectedDay = null; refreshAfterEdit(); return r; });
+          chequear("en \"Cambios del día\", las flechitas ← → pasan al día anterior y vuelven",
+            fl.d === sw.di - 1 && fl.abierto && fl2.d === sw.di && fl2.filas === cd.filas.length, { fl, fl2 });
         }
       }
       await AV.close();

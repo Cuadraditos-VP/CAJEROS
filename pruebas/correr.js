@@ -1330,14 +1330,16 @@ function chequear(nombre, cond, detalle) {
         document.querySelector('td[data-pi="' + s.a + '"][data-di="' + s.d + '"]').click();
         const ov = document.getElementById("shiftOverlay"), lst = document.getElementById("acuerdosOverlay");
         r.picker = ov.classList.contains("open"); r.lista = lst.classList.contains("open");
-        r.ticket = [...document.querySelectorAll("#acuerdosList button")].some(b => /Ticket/.test(b.textContent));
+        // El acuerdo se ve en Acordados o, en cajeros (14/12), en el cuadro del turno con sus botones
+        r.acu = r.lista || (r.picker && !!document.querySelector("#shiftIni .hist-acu"));
+        r.ticket = [...document.querySelectorAll(r.lista ? "#acuerdosList button" : "#shiftIni .hist-acu button")].some(b => /Ticket/.test(b.textContent));
         ov.classList.remove("open"); document.body.classList.remove("shift-open"); lst.classList.remove("open");
         return r; }, [s]);
       await ponerEtapa();
       chequear("el admin pasa a la División a la etapa 1", ((be.st[DIVC] || {})[idD] || {}).etapa === 1, (be.st[DIVC] || {})[idD]);
       const e1 = await verEtapa();
       chequear("etapa 1 (de práctica): sin Cambios ni ⬆ Publicar, con ☰ (feriados y colores)", !e1.cambios && !e1.pub && e1.menu, e1);
-      chequear("etapa 1: en D no se ve el acuerdo sin avalar y tocar la celda la cambia a mano", e1.marca !== "dacu" && e1.picker && !e1.lista, e1);
+      chequear("etapa 1: en D no se ve el acuerdo sin avalar y tocar la celda la cambia a mano", e1.marca !== "dacu" && e1.picker && !e1.acu, e1);
       // Etapa 1: igual ve las rayitas de los pedidos sin acordar y, al tocarlas, el pedido (solo mirar, sin Autorizar)
       const e1p = await D.evaluate(() => { const td = document.querySelector("td.prop, td.prop-sirve, td.prop-mio");
         if (!td) return { hay: false };
@@ -1349,10 +1351,10 @@ function chequear(nombre, cond, detalle) {
       chequear("etapa 1: ve la rayita del pedido y al tocarla lo muestra (sin Autorizar ni Me sirve)", e1p.hay && e1p.abre && !e1p.autorizar && !e1p.meSirve && e1p.mano, e1p);
       await ponerEtapa();
       const e2 = await verEtapa();
-      chequear("etapa 2: vuelven ⬆ Publicar, Cambios y el acuerdo, sin 🖨 Ticket", e2.cambios && e2.pub && e2.marca === "dacu" && e2.lista && !e2.ticket, e2);
+      chequear("etapa 2: vuelven ⬆ Publicar, Cambios y el acuerdo, sin 🖨 Ticket", e2.cambios && e2.pub && e2.marca === "dacu" && e2.acu && !e2.ticket, e2);
       await ponerEtapa();
       const e3 = await verEtapa();
-      chequear("etapa 3: todo, con 🖨 Ticket", e3.cambios && e3.lista && e3.ticket, e3);
+      chequear("etapa 3: todo, con 🖨 Ticket", e3.cambios && e3.acu && e3.ticket, e3);
       // Horas extra en D (solo cajeros): "con cambios" sale de lo que muestra la grilla D, no de lo que cada uno cambió en su fila
       const otD = await D.evaluate(() => { if (typeof renderOtSummary !== "function" || viewMode !== "division") return null;
         let dist = 0, conPropios = 0;
@@ -1509,20 +1511,26 @@ function chequear(nombre, cond, detalle) {
         const td = document.querySelector('td[data-pi="' + s.a + '"][data-di="' + s.d + '"]'); td.click();
         const r = { picker: ov.classList.contains("open"), lista: document.getElementById("acuerdosOverlay").classList.contains("open"),
           filas: document.querySelectorAll("#acuerdosList .acu-row").length,
-          botones: [...document.querySelectorAll("#acuerdosList button")].map(b => b.textContent) };
-        document.getElementById("closeAcuerdos").click(); return r; }, [s]);
+          botones: [...document.querySelectorAll("#acuerdosList button")].map(b => b.textContent),
+          enCuadro: [...document.querySelectorAll("#shiftIni .hist-acu button")].map(b => b.textContent) };
+        document.getElementById("closeAcuerdos").click(); if (r.picker) closeShiftPicker(); return r; }, [s]);
+      // Cajeros (14/12): abre el cuadro del turno con la historia y los botones del acuerdo; jefes y máquinas: Acordados filtrado
       chequear("en D, tocar la celda acordada abre solo ese cambio para avalarlo",
-        !toqueD.picker && toqueD.lista && toqueD.filas === 1 && toqueD.botones.includes("Pasar a lo oficial") && toqueD.botones.includes("Ver todos"), toqueD);
+        (!toqueD.picker && toqueD.lista && toqueD.filas === 1 && toqueD.botones.includes("Pasar a lo oficial") && toqueD.botones.includes("Ver todos")) ||
+        (toqueD.picker && !toqueD.lista && toqueD.enCuadro.includes("Pasar a lo oficial") && toqueD.enCuadro.includes("Rechazar")), toqueD);
       // Sin "Cambiar a mano" en un acuerdo sin avalar: primero hay que rechazarlo (a pedido de Guillermo, 4/12)
       const mano = await D.evaluate(([s]) => { const ov = document.getElementById("shiftOverlay");
         document.querySelector('td[data-pi="' + s.a + '"][data-di="' + s.d + '"]').click();
         const b = [...document.querySelectorAll("#acuerdosList button")].find(x => /Cambiar a mano/.test(x.textContent));
-        const nota = /primero rechazá/.test((document.querySelector("#acuerdosList .acu-filtro") || {}).textContent || "");
-        document.getElementById("closeAcuerdos").click();
+        const enCuadro = ov.classList.contains("open");
+        const nota = /primero rechazá/.test((document.querySelector(enCuadro ? "#shiftIni" : "#acuerdosList .acu-filtro") || {}).textContent || "");
+        document.getElementById("closeAcuerdos").click(); if (enCuadro) closeShiftPicker();
         openShiftPicker(s.a, s.d);
-        const r = { boton: !!b, nota, picker: ov.classList.contains("open"), lista: document.getElementById("acuerdosOverlay").classList.contains("open") };
+        const grilla = getComputedStyle(document.getElementById("shiftGrid")).display !== "none";
+        const r = { boton: !!b, nota, enCuadro, grilla, picker: ov.classList.contains("open"), lista: document.getElementById("acuerdosOverlay").classList.contains("open") };
         ov.classList.remove("open"); document.body.classList.remove("shift-open"); document.getElementById("closeAcuerdos").click(); return r; }, [s]);
-      chequear("y no se puede cambiar a mano sin rechazarlo antes (abre el acuerdo)", !mano.boton && mano.nota && !mano.picker && mano.lista, mano);
+      chequear("y no se puede cambiar a mano sin rechazarlo antes (abre el acuerdo)", !mano.boton && mano.nota &&
+        ((!mano.picker && mano.lista) || (mano.enCuadro && mano.picker && !mano.grilla)), mano);
       // Si alguno dio un turno que no es su oficial (lo cargó por su cuenta), Acordados y el ticket lo avisan
       const noOfiAc = await D.evaluate(([s]) => {
         const k = Object.keys(pedidosDocs).find(x => { const a = pedidosDocs[x]; return a && a.estado === "acordado" && !a.pasado && a.mes === currentMes; });
@@ -1615,9 +1623,10 @@ function chequear(nombre, cond, detalle) {
       chequear("en el banco, ese día A ve que se lo autorizaron", /Autorizado por la División/.test(enBanco), enBanco);
       // La División pasa a lo oficial el acuerdo de A y B, tocando la celda en la vista D
       await D.evaluate(([s]) => document.querySelector('td[data-pi="' + s.a + '"][data-di="' + s.d + '"]').click(), [s]);
-      const bo = await D.evaluate(() => [...document.querySelectorAll("#acuerdosList button")].map(b => b.textContent));
+      const selAcu = 'document.getElementById("shiftOverlay").classList.contains("open") ? "#shiftIni .hist-acu button" : "#acuerdosList button"';
+      const bo = await D.evaluate(sel => [...document.querySelectorAll(eval(sel))].map(b => b.textContent), selAcu);
       chequear("en Acordados la División tiene \"Pasar a lo oficial\"", bo.includes("Pasar a lo oficial"), bo);
-      await D.evaluate(() => { [...document.querySelectorAll("#acuerdosList button")].find(b => b.textContent === "Pasar a lo oficial").click(); });
+      await D.evaluate(sel => { [...document.querySelectorAll(eval(sel))].find(b => b.textContent === "Pasar a lo oficial").click(); }, selAcu);
       await wait(3000);
       chequear("el acuerdo queda en lo oficial (las dos filas)", codDe(s.ida, s.d) === s.y && codDe(s.idb, s.d) === s.x, [codDe(s.ida, s.d), codDe(s.idb, s.d)]);
       const acu = Object.values(be.st["pedidos_" + APP] || {}).find(x => x.estado === "acordado" && x.id === s.ida && x.dia === s.d + 1);
@@ -1631,7 +1640,7 @@ function chequear(nombre, cond, detalle) {
       chequear("a B le llega que la División lo pasó a lo oficial", /La División/.test(avP) && /pasó a la programación oficial/.test(avP), avP);
       await B.evaluate(() => cerrarAvisos());
       // Se cierra el cambio de esa celda y se abre la lista completa de Acordados
-      await D.evaluate(() => { document.getElementById("closeAcuerdos").click(); document.getElementById("btnAcuerdos").click(); });
+      await D.evaluate(() => { if (document.getElementById("shiftOverlay").classList.contains("open")) closeShiftPicker(); document.getElementById("closeAcuerdos").click(); document.getElementById("btnAcuerdos").click(); });
       // La División imprime el ticket del acuerdo: uno solo, que firman los dos y se lo presentan
       const tk = await D.evaluate(([s]) => {
         let impreso = 0; const orig = window.print; window.print = () => { impreso++; };

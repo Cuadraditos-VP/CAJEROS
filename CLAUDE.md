@@ -211,7 +211,11 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   y en lo que publica el admin con `histCeldasAdmin`; al volver a subir el mes se conserva). En D, el cuadro del turno muestra
   corta, una línea por cambio ("7/12, 17:41 MD VALE P"; a pedido de Guillermo, sin título, sin "Ahora" ni aclaraciones; `historiaCelda`; renglones alternados gris claro / gris oscuro, el inicial y el último con el color de su turno y los del medio ocultos: se despliegan con la flechita ▾ del renglón inicial, `hist-mas`): "Inicial X", cada cambio del banco (Nº, con quién, quién lo pasó a lo oficial o "falta
   avalar", rechazos con motivo, autorizados, de palabra) y cada publicación a mano, con fecha y "X → Y", y al final "Ahora". De lo
-  publicado antes del 12/12 solo se sabe el último (lo aclara abajo). Si las reglas todavía no dejan escribir `histCeldas`, la División
+  publicado antes del 12/12 solo se sabe el último (lo aclara abajo). Desde el 14/12 cada renglón va en tres partes: fecha, turno (todos alineados uno debajo del otro, arriba si el renglón
+  ocupa dos) y quién, a la derecha; en los cambios con un compañero (acordados, de palabra, doble clic) va entre paréntesis el turno en que
+  quedó él (`otroC`). **Un solo cuadro en D** (a pedido de Guillermo, 14/12): un casillero con un acuerdo ya no abre Acordados sino el cuadro
+  del turno (`abrirCeldaD` → `openShiftPicker`); debajo del renglón del acuerdo van sus botones (🖨 Ticket, Rechazar, Pasar a lo oficial;
+  `ponerBotonesAcuerdo`, `.hist-acu`) y, si está sin avalar, no se ofrecen turnos ("primero rechazá el cambio acordado", `bloqueadoAcu`). Si las reglas todavía no dejan escribir `histCeldas`, la División
   publica igual sin la historia (`publicarCeldas` reintenta sin ella).
   **Intercambio con doble clic = "Cambió con X · lo avaló Y"** (a pedido de Guillermo, 12/12): el intercambio de dos filas filtradas
   recuerda con quién cambió cada casillero (`intercGuardar`, `localStorage` `<PROP_PREF>Interc:<mes>`; en la División también en el

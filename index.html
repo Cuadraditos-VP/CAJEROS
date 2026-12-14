@@ -5507,7 +5507,8 @@
         const celdas = a.estado === "rechazado" ? (cambiosDeAcuerdo(Object.assign({}, a, { estado: "acordado" })) || []) : celdasDeCerrado(a);
         const c = celdas.find(x => String(x.id) === id && x.di === di);
         if (!c) return;
-        ev.push({ t: Number(a.t) || 0, c: c.code || "", ped: a, pk });
+        const o = celdas.find(x => String(x.id) !== id && x.di === di);   // en qué quedó la contraparte ese día
+        ev.push({ t: Number(a.t) || 0, c: c.code || "", ped: a, pk, otroC: o ? o.code || "" : "" });
         if (a.estado === "rechazado") ev.push({ t: Number(a.rechazo && a.rechazo.t) || Number(a.t) || 0, rech: a, pk });
       });
       let pubs = Array.isArray((fb.histCeldas || {})[k]) ? fb.histCeldas[k].slice() : [];
@@ -5540,15 +5541,17 @@
       const filas = ev.map(e => {
         let nuevo = e.c, quienTxt = "", extra = "";
         if (e.ped) {
-          const a = e.ped, otro = String(a.id) === id ? (a.con && a.con.name) : a.name;
+          const a = e.ped, otroN = String(a.id) === id ? (a.con && a.con.name) : a.name;
+          // Con un compañero: entre paréntesis el turno en que quedó él (a pedido de Guillermo, 14/12)
+          const otro = otroN ? escHtmlIni(otroN) + (e.otroC ? " (" + escHtmlIni(e.otroC) + ")" : "") : "";
           antesDe[e.pk] = 1;
-          if (a.palabra) { quienTxt = porDe(a.por) || a.pasadoPor || "Administrador"; extra = "de palabra" + (otro ? " con " + escHtmlIni(otro) : ""); }
+          if (a.palabra) { quienTxt = porDe(a.por) || a.pasadoPor || "Administrador"; extra = "de palabra" + (otro ? " con " + otro : ""); }
           else if (a.estado === "autorizado") quienTxt = e.aval ? quien(e.aval) : (porDe(a.por) || "División");
           else {
-            extra = (a.num ? "Nº " + a.num + " " : "") + (otro ? "con " + escHtmlIni(otro) : "");
+            extra = (a.num ? "Nº " + a.num + " " : "") + (otro ? "con " + otro : "");
             if (e.aval) quienTxt = quien(e.aval);
             else if (a.pasado) quienTxt = a.pasadoPor || "Administrador";
-            else if (a.estado === "acordado") quienTxt = '<span style="color:#be185d;font-weight:700">falta avalar</span>';
+            else if (a.estado === "acordado") quienTxt = '<span style="background:#fce7f3;color:#be185d;font-weight:700;border-radius:4px;padding:0 4px;white-space:nowrap">falta avalar</span>';
           }
         } else if (e.rech) {
           const r = e.rech.rechazo || {};
@@ -5558,30 +5561,67 @@
         } else {
           const x = e.pub;
           quienTxt = x.sinQuien ? "" : quien(x);
-          if (x.con) extra = "con " + escHtmlIni(x.conName || "un compañero");
+          if (x.con) {
+            const suyas = (fb.histCeldas || {})[x.con + ":" + di];
+            const par = Array.isArray(suyas) ? suyas.find(o => String(o.con) === id && Math.abs((Number(o.t) || 0) - (Number(x.t) || 0)) < 60000) : null;
+            extra = "con " + escHtmlIni(x.conName || "un compañero") + (par && par.c ? " (" + escHtmlIni(par.c) + ")" : "");
+          }
         }
         const q = quienTxt && !/^</.test(quienTxt) ? escHtmlIni(quienTxt) : quienTxt;
-        return gris(fecha(e.t)) + " " + (nuevo || e.rech ? (nuevo ? B(nuevo) + " " : "") : B(nuevo) + " ") +
-          (extra ? extra + " · " : "") + q;
+        // En tres partes: fecha, turno (todos alineados uno debajo del otro) y quién, al final a la derecha (a pedido de Guillermo, 14/12)
+        return { l: gris(fecha(e.t)), c: nuevo || e.rech ? (nuevo ? B(nuevo) : "") : B(nuevo), r: (extra ? extra + (q ? " · " : "") : "") + q };
       });
       // Renglones alternados gris claro / gris oscuro para separar los cambios (a pedido de Guillermo, 12/12)
       // El primero y el último van con el color de su turno (a pedido de Guillermo, 12/12)
-      const todas = [gris("Inicial") + " " + B(ini)].concat(filas), ult = todas.length - 1;
+      const todas = [{ l: gris("Inicial"), c: B(ini), r: "" }].concat(filas), ult = todas.length - 1;
       const finCod = ev.length ? (ev[ev.length - 1].rech ? "" : ev[ev.length - 1].c) : "";
+      // Debajo del renglón de un acuerdo, el lugar para sus botones (los pone ponerBotonesAcuerdo)
+      const conBotones = e => e && e.ped && e.ped.estado === "acordado" && !e.ped.palabra && e.ped.con && puedeAutorizar() && !divSinCambios();
+      const botonesLugar = i => i > 0 && conBotones(ev[i - 1]) ? '<div class="hist-acu" data-k="' + escHtmlIni(ev[i - 1].pk) + '"></div>' : "";
+      // Si un acuerdo sin avalar queda en el medio, los del medio arrancan desplegados
+      const abrirMedio = ev.slice(0, -1).some(e => conBotones(e) && !e.ped.pasado);
       const html = todas.map((f, i) => {
         const cod = i === 0 ? ini : (i === ult ? finCod : ""), bg = cod && colorMap[cod];
         const st = bg ? "background:" + bg + ";color:" + fgFor(cod, bg) : "background:" + (i % 2 ? "#dbe3ec" : "#f8fafc");
-        if (bg) f = f.replace(/<span style="color:#64748b">/g, '<span style="opacity:.8">');
-        return '<div class="hist-fila" style="padding:3px 6px;border-radius:4px;' + st + '">' + f + "</div>";
+        const l = bg ? f.l.replace(/<span style="color:#64748b">/g, '<span style="opacity:.8">') : f.l;
+        const flecha = i === 0 && todas.length >= 3 ? '<span class="hist-flecha" style="margin-left:auto;font-size:15px;line-height:1">▾</span>' : "";
+        return '<div class="hist-fila" style="display:flex;align-items:flex-start;gap:6px;padding:3px 6px;border-radius:4px;' + st + '">' +
+          '<span style="flex:0 0 auto;min-width:6.6em;white-space:nowrap">' + l + "</span><span>" + f.c + "</span>" +
+          (f.r ? '<span style="margin-left:auto;text-align:right">' + f.r + "</span>" : "") + flecha + "</div>" + botonesLugar(i);
       });
       // Los del medio quedan ocultos y se despliegan con la flechita (a pedido de Guillermo, 12/12)
       if (html.length < 3) return html.join("");
       // La flechita va en el renglón inicial: tocarlo muestra u oculta los del medio
+      if (abrirMedio) html[0] = html[0].replace(">▾<", ">▴<");
       const primero = html[0].replace('<div class="hist-fila" style="', '<div class="hist-fila hist-mas" role="button" title="Ver los cambios" ' +
         'onclick="const m=this.nextElementSibling,ab=m.style.display===\'none\';m.style.display=ab?\'\':\'none\';this.querySelector(\'.hist-flecha\').textContent=ab?\'▴\':\'▾\'" ' +
-        'style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;').replace(/<\/div>$/, '<span class="hist-flecha" style="margin-left:auto;font-size:15px;line-height:1">▾</span></div>');
-      return '<div style="display:flex;flex-direction:column">' + primero.replace('>', '><span>').replace('<span class="hist-flecha"', '</span><span class="hist-flecha"') +
-        '<div class="hist-medio" style="display:none">' + html.slice(1, -1).join("") + "</div>" + html[html.length - 1] + "</div>";
+        'style="cursor:pointer;user-select:none;');
+      return '<div style="display:flex;flex-direction:column">' + primero +
+        '<div class="hist-medio" style="display:' + (abrirMedio ? "" : "none") + '">' + html.slice(1, -1).join("") + "</div>" + html[html.length - 1] + "</div>";
+    }
+    // Cuadro del turno en D: los botones de cada acuerdo, debajo de su renglón en la historia (a pedido de Guillermo, 14/12)
+    function ponerBotonesAcuerdo(cont, pi, di) {
+      const reabrir = () => { if (shiftOverlay.classList.contains("open")) openShiftPicker(pi, di); };
+      cont.querySelectorAll(".hist-acu").forEach(el => {
+        const k = el.dataset.k, a = pedidosDocs[k];
+        if (!a) return;
+        el.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:4px 0 6px";
+        el.appendChild(botonTicket(k, a));
+        const yaOfi = !!a.pasado && acuerdoEnOficial(a);
+        if (!a.pasado) {
+          const br = document.createElement("button");
+          br.type = "button"; br.className = "ped-act sec"; br.textContent = "Rechazar";
+          br.addEventListener("click", () => { rechazarAcuerdo(k, a); setTimeout(reabrir, 300); });
+          el.appendChild(br);
+        }
+        if (!yaOfi && (currentUser === "ADMIN" || !a.pasado)) {
+          const bo = document.createElement("button");
+          bo.type = "button"; bo.className = "ped-act"; bo.textContent = "Pasar a lo oficial";
+          bo.addEventListener("click", async () => { await oficializarAcuerdo(k, a); setTimeout(reabrir, 300); });
+          el.appendChild(bo);
+        }
+        if (!el.children.length) el.remove();
+      });
     }
     // Lo oficial es igual a la inicial pero publicadoPor la sigue marcando en verde (ej. el admin lo cambió sin querer y lo volvió)
     function marcaVerdeSobrante(pi, di) {
@@ -6435,9 +6475,9 @@
         if (people[pi] && propClase(pi, di)) openPedido(pi, di); else openShiftPicker(pi, di);
         return;
       }
-      acuFiltro = { keys: ks.slice(), txt: (people[pi] ? people[pi].name : "") + " · " + fechaTxt(di), pi, di };
-      acuerdosOverlay.classList.add("open");
-      renderAcuerdos();
+      // Un solo formato (a pedido de Guillermo, 14/12): también los casilleros con un acuerdo abren el cuadro del turno,
+      // con la historia y, debajo del renglón del acuerdo, sus botones (Ticket, Pasar a lo oficial, Rechazar)
+      openShiftPicker(pi, di);
     }
     // División: pasa un acuerdo a lo oficial (las celdas de los dos) y lo marca como pasado
     // Si lo oficial ya tiene las celdas del acuerdo
@@ -6628,6 +6668,16 @@
           f.appendChild(nota);
         }
         list.prepend(f);
+        // La historia completa del casillero, igual que en el cuadro del turno (a pedido de Guillermo, 14/12):
+        // el acuerdo y lo que se haya cambiado después en ese casillero
+        const hh = acuFiltro.pi != null ? historiaCelda(acuFiltro.pi, acuFiltro.di, true) : null;
+        if (hh) {
+          const h = document.createElement("div");
+          h.className = "acu-historia";
+          h.style.cssText = "margin:0 0 8px;padding:6px;border:1px solid var(--border);border-radius:8px;background:#f8fafc;font-size:13px";
+          h.innerHTML = hh;
+          f.after(h);
+        }
       }
       items.forEach(({ k, a }) => {
         const row = document.createElement("div");
@@ -9694,9 +9744,11 @@
       if (!puedeEditar(pi, di)) return;
       // Admin y División: un casillero con un cambio acordado sin avalar no se cambia a mano; primero hay que rechazarlo
       // (a pedido de Guillermo, 4/12). Se abre el acuerdo para avalarlo o rechazarlo.
+      let bloqueadoAcu = false;
       if (puedeAutorizar() && !divSinCambios()) {
         const ks = acuerdosPendientesEn(pi, di);
-        if (ks.length) {
+        if (ks.length && viewMode === "division") bloqueadoAcu = true;   // en D: el cuadro del turno con el acuerdo y sus botones
+        else if (ks.length) {
           acuFiltro = { keys: ks, txt: (people[pi] ? people[pi].name : "") + " · " + fechaTxt(di), pi, di };
           acuerdosOverlay.classList.add("open");
           renderAcuerdos();
@@ -9753,7 +9805,11 @@
           (nro ? (cambiado || av ? "<br>" : "") + "Cambio <b>Nº " + nro + "</b>" : "");
         // Vista D: en lugar de solo el último aval, toda la historia del casillero (a pedido de Guillermo, 12/12)
         const hist = historiaCelda(pi, di);
-        if (hist) { iniEl.style.display = ""; iniEl.innerHTML = hist; }
+        if (hist) { iniEl.style.display = ""; iniEl.innerHTML = hist; ponerBotonesAcuerdo(iniEl, pi, di); }
+        if (bloqueadoAcu) {
+          iniEl.style.display = "";
+          iniEl.insertAdjacentHTML("beforeend", '<div class="hist-bloq" style="margin-top:6px;font-size:12px;color:#be185d;font-weight:600">Para cambiarlo a mano, primero rechazá el cambio acordado.</div>');
+        }
         // Admin: si lo oficial volvió a lo de la inicial pero quedó la marquita verde, la puede sacar (a pedido de Guillermo, 6/12)
         if (marcaVerdeSobrante(pi, di)) {
           iniEl.style.display = "";
@@ -9774,6 +9830,10 @@
       const pideS = !!meS && meS.pi === pi && !diaPasado(di) && actualDe(pi, di) !== "LIC" && !divSinCambios();
       bpS.style.display = pideS ? "" : "none";
       if (pideS) bpS.textContent = pedidoDe(person.id, di) ? "⇄ Ver mi pedido de cambio del " + (di + 1) : "⇄ Pedir cambio el " + (di + 1);
+      // Con un acuerdo sin avalar no se cambia a mano: sin turnos para elegir
+      ["shiftGrid", "clearShift", "restoreShift"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = bloqueadoAcu ? "none" : ""; });
+      const cbx = document.querySelector("#shiftOverlay .comment-box"); if (cbx) cbx.style.display = bloqueadoAcu ? "none" : "";
+      if (bloqueadoAcu) document.getElementById("shiftAlcance").style.display = "none";
       shiftOverlay.classList.add("open");
       // El casillero del almanaque individual empieza a titilar inmediatamente.
       markPendingCalendarCell(pi, di);

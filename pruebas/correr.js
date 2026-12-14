@@ -1421,10 +1421,10 @@ function chequear(nombre, cond, detalle) {
         if (html.includes("function avaladoPor")) {
           const avD = await D.evaluate(([s, d]) => { ponerVista("division"); refreshAfterEdit(); openShiftPicker(s.a, d);
             const t = document.getElementById("shiftIni").innerText; document.getElementById("closeShift").click(); return t; }, [s, dMa]);
-          chequear("en D, al tocar la celda verde dice quién lo avaló (con su nombre)", /Inicial/.test(avD) && /\d+:\d\d \S+ PRUEBA/.test(avD) && !/División/.test(avD), avD);
+          chequear("en D, al tocar la celda verde dice quién lo avaló (con su nombre)", /Inicial/.test(avD) && /\d+:\d\d\s+\S+\s+PRUEBA/.test(avD) && !/División/.test(avD), avD);
           const avAdm = await AD.evaluate(([s, d]) => { const v = viewMode; ponerVista("division"); refreshAfterEdit(); openShiftPicker(s.a, d);
             const t = document.getElementById("shiftIni").innerText; document.getElementById("closeShift").click(); ponerVista(v); refreshAfterEdit(); return t; }, [s, dMa]);
-          chequear("y el admin ve el nombre de quién de la División fue", /\d+:\d\d \S+ PRUEBA/.test(avAdm) && !/División/.test(avAdm), avAdm);
+          chequear("y el admin ve el nombre de quién de la División fue", /\d+:\d\d\s+\S+\s+PRUEBA/.test(avAdm) && !/División/.test(avAdm), avAdm);
           const avA3 = await A.evaluate(([s, d]) => { openShiftPicker(s.a, d); const t = document.getElementById("shiftIni").innerText;
             document.getElementById("closeShift").click(); return t; }, [s, dMa]);
           chequear("un común no ve el \"Avalado por\"", !/Avalado/.test(avA3), avA3);
@@ -2560,7 +2560,7 @@ function chequear(nombre, cond, detalle) {
         return t;
       }, di);
       chequear("en la vista D, el cuadro del turno muestra toda la historia del casillero",
-        /Inicial/.test(hv) && (hv.match(/\d+:\d\d \S+ Administrador/g) || []).length === 2, hv);
+        /Inicial/.test(hv) && (hv.match(/\d+:\d\d\s+\S+\s+Administrador/g) || []).length === 2, hv);
       // Intercambio con doble clic en dos filas filtradas (12/12): al publicar queda "Cambió con X · lo avaló Y" (solo cajeros: el filtro es de acá)
       if (await AV.evaluate(() => !!document.getElementById("filtroNom1"))) {
         await AV.setViewportSize({ width: 1300, height: 800 }); await wait(500);

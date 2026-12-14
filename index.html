@@ -10342,6 +10342,18 @@
       const ancho = Math.max(0, ...[...lista.querySelectorAll(".cd-nom")].map(x => x.getBoundingClientRect().width));
       if (ancho) lista.querySelectorAll(".cd-grid").forEach(g => { g.style.gridTemplateColumns = Math.ceil(ancho) + "px max-content"; });
     }
+    // Con "Cambios del día" abierto, ← → pasan al día anterior / siguiente (a pedido de Guillermo, 14/12)
+    document.addEventListener("keydown", e => {
+      if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.ctrlKey || e.altKey || e.metaKey || selectedDay === null) return;
+      const ov = document.getElementById("cambiosDiaOverlay");
+      if (!ov.classList.contains("open")) return;
+      if ([...document.querySelectorAll('.palette-overlay.open, [id$="Overlay"].open, [id$="overlay"].open, .overlay.open')].some(x => x !== ov)) return;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      e.preventDefault();
+      ov.classList.remove("open");
+      irADia(selectedDay + (e.key === "ArrowRight" ? 1 : -1));
+      abrirCambiosDia();
+    }, true);
     document.getElementById("btnCambiosDia").addEventListener("click", abrirCambiosDia);
     document.getElementById("closeCambiosDia").addEventListener("click", () => document.getElementById("cambiosDiaOverlay").classList.remove("open"));
     document.getElementById("cambiosDiaOverlay").addEventListener("click", e => { if (e.target.id === "cambiosDiaOverlay") e.currentTarget.classList.remove("open"); });

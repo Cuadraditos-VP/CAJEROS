@@ -5561,26 +5561,29 @@
           if (x.con) extra = "con " + escHtmlIni(x.conName || "un compañero");
         }
         const q = quienTxt && !/^</.test(quienTxt) ? escHtmlIni(quienTxt) : quienTxt;
-        return gris(fecha(e.t)) + " " + (nuevo || e.rech ? (nuevo ? B(nuevo) + " " : "") : B(nuevo) + " ") +
-          (extra ? extra + " · " : "") + q;
+        // En tres partes: fecha, turno (todos alineados uno debajo del otro) y quién, al final a la derecha (a pedido de Guillermo, 14/12)
+        return { l: gris(fecha(e.t)), c: nuevo || e.rech ? (nuevo ? B(nuevo) : "") : B(nuevo), r: (extra ? extra + (q ? " · " : "") : "") + q };
       });
       // Renglones alternados gris claro / gris oscuro para separar los cambios (a pedido de Guillermo, 12/12)
       // El primero y el último van con el color de su turno (a pedido de Guillermo, 12/12)
-      const todas = [gris("Inicial") + " " + B(ini)].concat(filas), ult = todas.length - 1;
+      const todas = [{ l: gris("Inicial"), c: B(ini), r: "" }].concat(filas), ult = todas.length - 1;
       const finCod = ev.length ? (ev[ev.length - 1].rech ? "" : ev[ev.length - 1].c) : "";
       const html = todas.map((f, i) => {
         const cod = i === 0 ? ini : (i === ult ? finCod : ""), bg = cod && colorMap[cod];
         const st = bg ? "background:" + bg + ";color:" + fgFor(cod, bg) : "background:" + (i % 2 ? "#dbe3ec" : "#f8fafc");
-        if (bg) f = f.replace(/<span style="color:#64748b">/g, '<span style="opacity:.8">');
-        return '<div class="hist-fila" style="padding:3px 6px;border-radius:4px;' + st + '">' + f + "</div>";
+        const l = bg ? f.l.replace(/<span style="color:#64748b">/g, '<span style="opacity:.8">') : f.l;
+        const flecha = i === 0 && todas.length >= 3 ? '<span class="hist-flecha" style="margin-left:auto;font-size:15px;line-height:1">▾</span>' : "";
+        return '<div class="hist-fila" style="display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:4px;' + st + '">' +
+          '<span style="flex:0 0 auto;min-width:6.6em;white-space:nowrap">' + l + "</span><span>" + f.c + "</span>" +
+          (f.r ? '<span style="margin-left:auto;text-align:right">' + f.r + "</span>" : "") + flecha + "</div>";
       });
       // Los del medio quedan ocultos y se despliegan con la flechita (a pedido de Guillermo, 12/12)
       if (html.length < 3) return html.join("");
       // La flechita va en el renglón inicial: tocarlo muestra u oculta los del medio
       const primero = html[0].replace('<div class="hist-fila" style="', '<div class="hist-fila hist-mas" role="button" title="Ver los cambios" ' +
         'onclick="const m=this.nextElementSibling,ab=m.style.display===\'none\';m.style.display=ab?\'\':\'none\';this.querySelector(\'.hist-flecha\').textContent=ab?\'▴\':\'▾\'" ' +
-        'style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;').replace(/<\/div>$/, '<span class="hist-flecha" style="margin-left:auto;font-size:15px;line-height:1">▾</span></div>');
-      return '<div style="display:flex;flex-direction:column">' + primero.replace('>', '><span>').replace('<span class="hist-flecha"', '</span><span class="hist-flecha"') +
+        'style="cursor:pointer;user-select:none;');
+      return '<div style="display:flex;flex-direction:column">' + primero +
         '<div class="hist-medio" style="display:none">' + html.slice(1, -1).join("") + "</div>" + html[html.length - 1] + "</div>";
     }
     // Lo oficial es igual a la inicial pero publicadoPor la sigue marcando en verde (ej. el admin lo cambió sin querer y lo volvió)

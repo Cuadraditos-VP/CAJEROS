@@ -264,7 +264,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
 - **Buscador de nombres** (solo cajeros, a pedido de Guillermo): arriba a la izquierda, en la fila del título y sobre la
   columna de legajos y nombres del primer recuadro (`ubicar` lo alinea con esa columna). Solo en pantallas anchas (PC, ≥760px; en el celular no entra) y solo si hay gente en la grilla.
   Busca por nombre o legajo (sin importar acentos); con Enter o tocando el resultado lleva a esa fila y la resalta en amarillo.
-- **Filtrar nombres** (solo cajeros, a pedido de Guillermo, 12/12): arriba a la derecha, dos casilleros ("Filtrar nombre" y "＋ otro nombre",
+- **Filtrar nombres** (solo cajeros, a pedido de Guillermo, 12/12): arriba a la derecha, dos casilleros ("Filtrar nombre 1" y "Filtrar nombre 2",
   `#filtrador`, `filtroNom1`/`filtroNom2`): se elige una o dos personas (como en el buscador) y la grilla del mes muestra solo sus filas
   (y esconde los recuadros sin ninguna), para comparar un cambio entre los dos. ✕ violeta (`filtroNomX`) o Escape (en el casillero o, sin
   ventanas abiertas, en cualquier lado) vuelve a todos. Su borde derecho coincide con el final de la grilla (`ubicarFiltro`).

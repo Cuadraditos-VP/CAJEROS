@@ -249,7 +249,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   El turno de antes va en gris y el de ahora con su color (14/12). Con ese cuadro abierto, las flechitas ← → del teclado pasan al día anterior / siguiente y el cuadro se rehace (a pedido de Guillermo, 14/12).
   Desde el 15/12 (a pedido de Guillermo): sin fecha, hora ni tipo; quién lo publicó va a la derecha, alineado y a media altura del grupo
   ("falta avalar" en fucsia, "rechazado · X" en rojo; `cd-por`), y el cuadro mide lo justo. **Ctrl + H** (admin y División) lo abre con el día
-  elegido o, si no hay, con hoy (el 1 si se mira otro mes); otro Ctrl + H lo cierra.
+  elegido o, si no hay, con hoy (el 1 si se mira otro mes), encima de la grilla del mes sin pasar a la vista de un día (`cdDia`; ← → cambian
+  solo el cuadro); otro Ctrl + H lo cierra.
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE; Noche = N, E, E1, X. Se mantiene al pasar de
   día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.

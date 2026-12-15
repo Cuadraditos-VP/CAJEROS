@@ -2642,11 +2642,11 @@ function chequear(nombre, cond, detalle) {
           // Ctrl + H sin día elegido: abre "Cambios del día" de hoy (o del 1 si se mira otro mes); otro Ctrl + H lo cierra
           await AV.evaluate(() => { document.querySelectorAll(".palette-overlay.open").forEach(o => o.classList.remove("open")); selectedDay = null; refreshAfterEdit(); });
           await AV.keyboard.press("Control+h");
-          const ch = await AV.evaluate(() => ({ d: selectedDay, hoy: diaHoy(), abierto: document.getElementById("cambiosDiaOverlay").classList.contains("open") }));
+          const ch = await AV.evaluate(() => ({ d: selectedDay, hoy: diaHoy(), tit: document.getElementById("cambiosDiaTitulo").textContent, lab: DAY_LABELS[diaHoy() >= 0 ? diaHoy() : 0], abierto: document.getElementById("cambiosDiaOverlay").classList.contains("open") }));
           await AV.keyboard.press("Control+h");
           const ch2 = await AV.evaluate(() => { const r = document.getElementById("cambiosDiaOverlay").classList.contains("open"); selectedDay = null; refreshAfterEdit(); return r; });
-          chequear("Ctrl + H abre \"Cambios del día\" de hoy y otro Ctrl + H lo cierra",
-            ch.abierto && ch.d === (ch.hoy >= 0 ? ch.hoy : 0) && !ch2, { ch, ch2 });
+          chequear("Ctrl + H abre \"Cambios del día\" de hoy sobre la grilla del mes y otro Ctrl + H lo cierra",
+            ch.abierto && ch.d === null && ch.tit.endsWith(ch.lab) && !ch2, { ch, ch2 });
         }
       }
       await AV.close();

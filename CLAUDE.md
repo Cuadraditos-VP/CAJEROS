@@ -241,7 +241,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   en cada turno ese día (con su color), "Trabajan" = el total, y en gris los que no trabajan (`ponerResumenDia`, `#diaResumen`, clase
   `con-resumen`; lo pone `repartirDia`). Solo en la PC (≥760px). Con el filtro Tarde / Noche cuenta solo lo filtrado.
   **📜 Cambios del día** (solo cajeros por ahora, a pedido de Guillermo, 12/12): en esa vista, en la PC (≥760px) y solo para el admin y la
-  División, un botón en la barra abre `cambiosDiaOverlay` con un renglón por cambio de ese día, el más reciente arriba: fecha · tipo (Nº del
+  División, un botón en la barra abre `cambiosDiaOverlay` con un renglón por cambio de ese día, en el orden en que pasaron (el primero arriba; antes del 15/12 iba el más reciente arriba): fecha · tipo (Nº del
   acordado, autorizado, de palabra, cambio con doble clic, a mano) · quién lo avaló, y debajo cada persona con "X → Y" (en dos columnas: los cambios quedan alineados uno encima del otro, a pedido de Guillermo, 13/12). Un cambio entre dos va
   en un solo renglón (`abrirCambiosDia`: pedidos + `histCeldas`, los intercambios se juntan por `con`; clase `ve-cambios-dia` en el body).
   Lo publicado sin `con` (antes del 12/12 o cargado a mano de a uno) también se junta si lo publicó la misma persona, con hasta 2 min de diferencia

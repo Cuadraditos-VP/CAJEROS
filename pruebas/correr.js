@@ -2631,6 +2631,14 @@ function chequear(nombre, cond, detalle) {
           const fl2 = await AV.evaluate(() => { const r = { d: selectedDay, filas: document.querySelectorAll("#cambiosDiaLista .cd-fila").length }; document.getElementById("closeCambiosDia").click(); selectedDay = null; refreshAfterEdit(); return r; });
           chequear("en \"Cambios del día\", las flechitas ← → pasan al día anterior y vuelven",
             fl.d === sw.di - 1 && fl.abierto && fl2.d === sw.di && fl2.filas === cd.filas.length, { fl, fl2 });
+          // Ctrl + H sin día elegido: abre "Cambios del día" de hoy (o del 1 si se mira otro mes); otro Ctrl + H lo cierra
+          await AV.evaluate(() => { document.querySelectorAll(".palette-overlay.open").forEach(o => o.classList.remove("open")); selectedDay = null; refreshAfterEdit(); });
+          await AV.keyboard.press("Control+h");
+          const ch = await AV.evaluate(() => ({ d: selectedDay, hoy: diaHoy(), abierto: document.getElementById("cambiosDiaOverlay").classList.contains("open") }));
+          await AV.keyboard.press("Control+h");
+          const ch2 = await AV.evaluate(() => { const r = document.getElementById("cambiosDiaOverlay").classList.contains("open"); selectedDay = null; refreshAfterEdit(); return r; });
+          chequear("Ctrl + H abre \"Cambios del día\" de hoy y otro Ctrl + H lo cierra",
+            ch.abierto && ch.d === (ch.hoy >= 0 ? ch.hoy : 0) && !ch2, { ch, ch2 });
         }
       }
       await AV.close();

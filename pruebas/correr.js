@@ -2618,9 +2618,10 @@ function chequear(nombre, cond, detalle) {
             document.getElementById("closeCambiosDia").click(); selectedDay = null; refreshAfterEdit();
             return { vis, filas };
           }, sw.di);
-          const fCambio = cd.filas.find(f => /Cambio · Administrador/.test(f)) || "";
+          // sin fecha ni descripción: solo quién lo publicó, abajo
+          const fCambio = cd.filas.find(f => (f.match(/PRUEBA/g) || []).length === 2) || "";
           chequear("\"Cambios del día\" junta el intercambio en un solo renglón con los dos",
-            cd.vis && (fCambio.match(/PRUEBA/g) || []).length === 2 && cd.filas.filter(f => /Cambio · /.test(f)).length === 1, cd);
+            cd.vis && /Administrador\s*$/.test(fCambio) && !/Cambio ·/.test(fCambio) && cd.filas.filter(f => (f.match(/PRUEBA/g) || []).length === 2).length === 1, cd);
           // ← → con el cuadro abierto pasan de día (y el cuadro sigue abierto)
           await AV.evaluate(di => { document.querySelectorAll(".palette-overlay.open").forEach(o => o.classList.remove("open"));
             selectedDay = di; refreshAfterEdit(); document.getElementById("btnCambiosDia").click(); }, sw.di);

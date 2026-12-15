@@ -244,6 +244,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   División, un botón en la barra abre `cambiosDiaOverlay` con un renglón por cambio de ese día, el más reciente arriba: fecha · tipo (Nº del
   acordado, autorizado, de palabra, cambio con doble clic, a mano) · quién lo avaló, y debajo cada persona con "X → Y" (en dos columnas: los cambios quedan alineados uno encima del otro, a pedido de Guillermo, 13/12). Un cambio entre dos va
   en un solo renglón (`abrirCambiosDia`: pedidos + `histCeldas`, los intercambios se juntan por `con`; clase `ve-cambios-dia` en el body).
+  Lo publicado sin `con` (antes del 12/12 o cargado a mano de a uno) también se junta si lo publicó la misma persona, con hasta 2 min de diferencia
+  y con los turnos cruzados (X → Y y Y → X): sale como un solo "Cambio" (a pedido de Guillermo, 15/12).
   El turno de antes va en gris y el de ahora con su color (14/12). Con ese cuadro abierto, las flechitas ← → del teclado pasan al día anterior / siguiente y el cuadro se rehace (a pedido de Guillermo, 14/12).
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE; Noche = N, E, E1, X. Se mantiene al pasar de
@@ -343,7 +345,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Ticket** (Acordados → "🖨 Ticket", División y admin; `imprimirTicket`): imprime UN solo ticket chico (ticketera 80 mm)
   con el cambio y lugar para la firma de los dos empleados; cualquiera de ellos se lo presenta firmado a la División, que recién
   ahí lo pasa a lo oficial (la app no controla la firma). Sin copias para los empleados: les alcanza el aviso de la app.
-  **Cómo se ve el ticket** (a pedido de Guillermo, 14/12, solo cajeros por ahora): "Programación Cajeros", "Cambio de turno", el **Nº** bien grande (`tk-num`),
+  **Cómo se ve el ticket** (a pedido de Guillermo, 14/12; desde el 15/12 también en jefes y máquinas): "Programación Cajeros", "Cambio de turno", el **Nº** bien grande (`tk-num`),
   el día completo ("MA 22 de diciembre 2026") y una línea por persona ("ARES N → T", sin legajo); un acordado sin avalar no lleva leyenda; sin "Cerrado", sin la fecha de impresión y sin "Presentar a la División"; al imprimir, el papel corta después de la última firma (`body.imprimiendo-ticket` sin flex ni alto), con 14 mm para firmar arriba de cada raya y 6 mm de sobrante abajo (a pedido de Guillermo, 15/12).
   **Cómo se ve Acordados** (a pedido de Guillermo, 14/12): cada persona con "X → Y": el de antes en gris, el de ahora en su color y con borde oscuro (, `chipA`/`gridA`
   en `renderAcuerdos`); arriba "Falta resolver" (borde fucsia, "Falta avalar") y abajo "Resueltos" (verde = en lo oficial o autorizado,

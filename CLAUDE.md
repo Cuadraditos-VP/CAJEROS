@@ -287,6 +287,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Cartel con ⬆ Publicar** (a pedido de Guillermo, 14/12): al admin y a la División (etapa 2+), tras el doble clic sale un cuadro con el cambio
   ("X → Y" de los dos, como en 📜 Cambios del día) y ⬆ Publicar / Más tarde (`ofrecerPublicarInterc`, `intercOverlay`): publica solo esas dos celdas
   (`publicarCeldas`, con `con` para la historia y el historial). Si el intercambio no deja nada por publicar (ida y vuelta), sale el cartelito de siempre.
+  **🖨 Ticket del intercambio** (a pedido de Guillermo, 16/12; la División desde la etapa 3): ese cartel también tiene 🖨 Ticket, que imprime **un solo ticket** con los dos
+  ("ARES N → T" y "PEREZ T → N") y la firma de los dos (`imprimirTicketInterc`). Si se toca Más tarde, el 🖨 Ticket del cuadro del turno de cualquiera de los dos
+  imprime ese mismo ticket de a dos (`imprimirTicketCelda` usa `intercDe`). Ya publicado, no hay ticket (igual que los cambios a mano).
   Guarda los legajos, no el número de fila (una regla de estilo que se rehace con cada dibujo de `#groupCards`). Solo PC (≥760px) y vista del mes.
 - Copia de los meses en el celular (cajeros `cajTurnos:<mes>`, jefes `ctFb:<mes>`) para abrir al
   instante y sin internet; solo en registrados/admin y se borra si el admin libera el celular.

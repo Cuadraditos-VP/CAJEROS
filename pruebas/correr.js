@@ -2602,6 +2602,17 @@ function chequear(nombre, cond, detalle) {
         const cartel = await AV.evaluate(() => { const ov = document.getElementById("intercOverlay"); return ov ? { abierto: ov.classList.contains("open"), txt: document.getElementById("intercLista").innerText } : null; });
         if (cartel) {
           chequear("tras el doble clic sale el cartel del cambio con ⬆ Publicar", cartel.abierto && (cartel.txt.match(/PRUEBA/g) || []).length === 2, cartel);
+          // 🖨 Ticket del cartel: uno solo con los dos y la firma de los dos, antes de publicar (16/12)
+          const tk = await AV.evaluate(() => { window.print = () => {}; const b = document.getElementById("intercTicket");
+            if (!b || b.style.display === "none") return null; b.click(); const t = document.getElementById("ticketPrint");
+            document.body.classList.remove("imprimiendo-ticket"); return t ? t.innerText : ""; });
+          chequear("el cartel del doble clic imprime un solo ticket con los dos y dos firmas", tk && (tk.match(/Firma/g) || []).length === 2 &&
+            tk.indexOf(sw.ca + " → " + sw.cb) >= 0 && tk.indexOf(sw.cb + " → " + sw.ca) >= 0, tk);
+          // y el 🖨 Ticket del cuadro del turno (si se publica más tarde) imprime el mismo ticket de a dos
+          const tk2 = await AV.evaluate(di => { window.print = () => {}; imprimirTicketCelda(2, di); const t = document.getElementById("ticketPrint");
+            document.body.classList.remove("imprimiendo-ticket"); return t ? t.innerText : ""; }, sw.di);
+          chequear("el 🖨 Ticket del casillero intercambiado también sale con los dos", (tk2.match(/Firma/g) || []).length === 2 &&
+            tk2.indexOf(sw.ca + " → " + sw.cb) >= 0 && tk2.indexOf(sw.cb + " → " + sw.ca) >= 0, tk2);
           await AV.evaluate(() => { window.confirm = () => true; document.getElementById("intercPublicar").click(); }); await wait(2500);
           chequear("y ⬆ Publicar del cartel lo pasa a lo oficial", await AV.evaluate(([di, ca, cb]) => (ORIGINAL_CODES[1] || [])[di] === cb && (ORIGINAL_CODES[2] || [])[di] === ca &&
             !document.getElementById("intercOverlay").classList.contains("open"), [sw.di, sw.ca, sw.cb]));

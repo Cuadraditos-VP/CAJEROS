@@ -113,6 +113,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Cartel de la novedad** (solo cajeros, a pedido de Guillermo, 17/12): al abrir la app, a los cajeros comunes con fila (no admin, no División,
   no invitados) les sale una vez "Novedad: cambios con un compañero" con el ejemplo "Te pido tu TE / Te doy mi E" y **Entendido**
   (`novedadDirigido`, `novDirOverlay`, `localStorage` `<PROP_PREF>NovedadDirigido`; se llama desde `startDivision` cuando ya se sabe que no es División).
+  Ocupa toda la pantalla y dice que el banco sigue como siempre. El admin la ve cuando quiere en ☰ → "👁 Ver la novedad" (`btnVerNovedad`, `mostrarNovedadDirigido`).
 - **Cambios** (pedidos de cambio de turno, `pedidos_cajeros`): quien pide da su turno de ese
   día y marca lo que **acepta** (`acepta`: uno o varios turnos, `"*"` = cualquiera, o `F`
   ofreciendo sus francos en `francos`). Otros responden "Me sirve"; quien pidió confirma y

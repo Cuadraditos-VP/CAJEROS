@@ -7188,6 +7188,11 @@
         novDirT = null;
         if (currentUser === "ADMIN" || !miLegajo || soyDivision() || soyExterno()) return;
         if (!miPersona() || document.querySelector(".open") || document.getElementById("logoNovedad") || document.hidden) { novDirT = setTimeout(intentar, 3000); return; }
+        mostrarNovedadDirigido();
+      };
+      novDirT = setTimeout(intentar, 2000);
+    }
+    function mostrarNovedadDirigido() {
         document.getElementById("novDirBody").innerHTML =
           "<p>Desde ahora cada uno cambia solo <b>su propia fila</b>.</p>" +
           "<p>Para cambiar con un compañero, <b>tocá su turno</b> y mandale el pedido:</p>" +
@@ -7195,11 +7200,18 @@
           "<p>Le llega un <b>cartel naranja</b>. Si acepta, el cambio queda hecho para los dos.</p>" +
           "<p>El <b>banco de cambios</b> sigue funcionando como siempre.</p>";
         document.getElementById("novDirOverlay").classList.add("open");
-      };
-      novDirT = setTimeout(intentar, 2000);
     }
+    // El admin la puede ver cuando quiera: ☰ → "👁 Ver la novedad" (a pedido de Guillermo, 17/12)
+    (function () {
+      const lista = document.getElementById("adminMenuList");
+      if (!lista) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "btnVerNovedad"; b.className = "json-btn"; b.textContent = "👁 Ver la novedad";
+      b.addEventListener("click", () => { document.getElementById("adminMenuOverlay").classList.remove("open"); mostrarNovedadDirigido(); });
+      lista.appendChild(b);
+    })();
     document.getElementById("novDirOk").addEventListener("click", () => {
-      try { localStorage.setItem(NOVEDAD_DIR_KEY, "1"); } catch (e) {}
+      if (currentUser !== "ADMIN") try { localStorage.setItem(NOVEDAD_DIR_KEY, "1"); } catch (e) {}
       document.getElementById("novDirOverlay").classList.remove("open");
     });
     function primerNombre(n) { const s = String(n || ""), i = s.indexOf(","); return (i >= 0 ? s.slice(i + 1) : s).trim().split(/\s+/)[0] || s; }

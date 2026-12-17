@@ -110,6 +110,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   a compañeros se quitan (`quitarDirigidosDe`). Lo que cada uno tenía cargado de antes en filas ajenas se suelta al saber que no es de la
   División (`soltarEditsAjenos`, desde `startDivision`). Invitados y legajos sin programación (no División) no cambian nada.
   No necesita reglas nuevas (`pedidos_*` ya lo escriben los registrados).
+  **Cartel de la novedad** (solo cajeros, a pedido de Guillermo, 17/12): al abrir la app, a los cajeros comunes con fila (no admin, no División,
+  no invitados) les sale una vez "Novedad: cambios con un compañero" con el ejemplo "Te pido tu TE / Te doy mi E" y **Entendido**
+  (`novedadDirigido`, `novDirOverlay`, `localStorage` `<PROP_PREF>NovedadDirigido`; se llama desde `startDivision` cuando ya se sabe que no es División).
 - **Cambios** (pedidos de cambio de turno, `pedidos_cajeros`): quien pide da su turno de ese
   día y marca lo que **acepta** (`acepta`: uno o varios turnos, `"*"` = cualquiera, o `F`
   ofreciendo sus francos en `francos`). Otros responden "Me sirve"; quien pidió confirma y

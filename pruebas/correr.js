@@ -657,6 +657,12 @@ function chequear(nombre, cond, detalle) {
           chequear("la primera vez sale el globito de la novedad", !!(await B.$("#logoNovedad")));
           await B.click("#logoNovedad button"); await wait(100);
           chequear("con Entendido se va y no vuelve", !(await B.$("#logoNovedad")) && !!(await B.evaluate(() => localStorage.getItem(NOVEDAD_LOGO_KEY))));
+          if (await B.evaluate(() => typeof novedadDirigido === "function")) { // (solo cajeros: cartel de la novedad del pedido a un compañero)
+            for (let i = 0; i < 20 && !(await B.evaluate(() => document.getElementById("novDirOverlay").classList.contains("open"))); i++) await wait(300);
+            chequear("a un cajero común le sale el cartel de la novedad (pedirle a un compañero)", await B.evaluate(() => document.getElementById("novDirOverlay").classList.contains("open") && /Te pido tu/.test(document.getElementById("novDirBody").innerText)));
+            await B.click("#novDirOk"); await wait(100);
+            chequear("con Entendido se cierra y queda anotado", await B.evaluate(() => !document.getElementById("novDirOverlay").classList.contains("open") && !!localStorage.getItem(NOVEDAD_DIR_KEY)));
+          }
         } else chequear("sin globito de novedad (jefes)", !(await B.$("#logoNovedad")));
         chequear("el logo (chalequito) también tiene el puntito rojo", (await B.evaluate(() => document.getElementById("logoChats").dataset.n)) === "1");
         await B.evaluate(() => document.getElementById("logoChats").click());

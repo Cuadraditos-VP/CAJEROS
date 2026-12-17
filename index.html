@@ -1769,6 +1769,17 @@
     #dirActions { gap: 8px; }
     #dirActions .btn { font-size: 1.05rem; padding: 14px 10px; }
     /* Más sencillo y grande (a pedido de Guillermo, 17/12): "Te pido tu TE / Te doy mi E" */
+    /* Cartel de la novedad: ocupa toda la pantalla (a pedido de Guillermo) */
+    #novDirOverlay { z-index: 1250; padding: 0; background: #fff; }
+    #novDirOverlay .palette-modal { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none;
+      display: flex; flex-direction: column; justify-content: center; padding: calc(28px + env(safe-area-inset-top)) max(26px, calc((100vw - 560px) / 2)) calc(24px + env(safe-area-inset-bottom)); box-sizing: border-box; overflow-y: auto; }
+    #novDirOverlay .nov-tag { align-self: flex-start; background: #ea580c; color: #fff; font-weight: 800; letter-spacing: .08em; font-size: .95rem; padding: 6px 14px; border-radius: 999px; }
+    #novDirOverlay h3 { font-size: 2rem; line-height: 1.15; margin: 14px 0 6px; color: #0f172a; }
+    #novDirBody { max-width: 520px; }
+    #novDirBody p { font-size: 1.25rem; line-height: 1.45; margin: 14px 0; color: #1e293b; }
+    #novDirBody .dir-fila { font-size: 1.5rem; }
+    #novDirOverlay .palette-actions { margin-top: 22px; max-width: 520px; }
+    #novDirOk { font-size: 1.3rem; padding: 18px; width: 100%; border-radius: 14px; }
     .dir-big { display: grid; gap: 10px; margin: 12px 0 4px; }
     .dir-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px;
       background: #f8fafc; border: 1px solid #e2e8f0; font-size: 1.4rem; font-weight: 800; color: #1e293b; }
@@ -2360,6 +2371,7 @@
       </div>
     </div>
   </div>
+  <div class="palette-overlay" id="novDirOverlay"><div class="palette-modal"><span class="nov-tag">NOVEDAD</span><h3>Cambios con un compañero</h3><div id="novDirBody"></div><div class="palette-actions"><button class="btn btn-done" id="novDirOk">Entendido</button></div></div></div>
   <div class="palette-overlay" id="dirOverlay">
     <div class="palette-modal">
       <div class="palette-header">
@@ -7165,6 +7177,30 @@
     function dirFilas(l1, c1, l2, c2) {
       return '<div class="dir-big"><div class="dir-fila"><span>' + l1 + "</span>" + pill(c1) + '</div><div class="dir-fila"><span>' + l2 + "</span>" + pill(c2) + "</div></div>";
     }
+    // Cartel de la novedad (a pedido de Guillermo, 17/12): una sola vez por celular, solo a los cajeros comunes con fila
+    // (no admin, no División, no invitados). Se llama cuando ya se sabe si es División (startDivision) y espera a que no haya nada abierto.
+    const NOVEDAD_DIR_KEY = PROP_PREF + "NovedadDirigido";
+    var novDirT = null;
+    function novedadDirigido() {
+      if (novDirT) return;
+      try { if (localStorage.getItem(NOVEDAD_DIR_KEY)) return; } catch (e) { return; }
+      const intentar = () => {
+        novDirT = null;
+        if (currentUser === "ADMIN" || !miLegajo || soyDivision() || soyExterno()) return;
+        if (!miPersona() || document.querySelector(".open") || document.getElementById("logoNovedad") || document.hidden) { novDirT = setTimeout(intentar, 3000); return; }
+        document.getElementById("novDirBody").innerHTML =
+          "<p>Desde ahora cada uno cambia solo <b>su propia fila</b>.</p>" +
+          "<p>Para cambiar con un compañero, <b>tocá su turno</b> y mandale el pedido:</p>" +
+          dirFilas("Te pido tu", "TE", "Te doy mi", "E") +
+          "<p>Le llega un <b>cartel naranja</b>. Si acepta, el cambio queda hecho para los dos.</p>";
+        document.getElementById("novDirOverlay").classList.add("open");
+      };
+      novDirT = setTimeout(intentar, 2000);
+    }
+    document.getElementById("novDirOk").addEventListener("click", () => {
+      try { localStorage.setItem(NOVEDAD_DIR_KEY, "1"); } catch (e) {}
+      document.getElementById("novDirOverlay").classList.remove("open");
+    });
     function primerNombre(n) { const s = String(n || ""), i = s.indexOf(","); return (i >= 0 ? s.slice(i + 1) : s).trim().split(/\s+/)[0] || s; }
     // Tocó el turno de un compañero (pi) el día di
     function openDirigido(pi, di) {
@@ -9366,7 +9402,7 @@
       divUnsub = fbDb.collection(DIV_COLLECTION).doc(divLeg).onSnapshot(d => {
         divisionDoc = d.exists ? d.data() : null;
         setDivisionUI();
-        if (!divisionDoc) soltarEditsAjenos();
+        if (!divisionDoc) { soltarEditsAjenos(); novedadDirigido(); }
       }, err => { console.warn("División:", err); divUnsub = null; });
     }
     function stopDivision() {

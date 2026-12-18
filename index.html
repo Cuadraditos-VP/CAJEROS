@@ -9502,7 +9502,8 @@
     const PUSH_NOV_KEY = "cajPropNovedadPush";
     const PUSH_SDK = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js";
     // Las pruebas ponen window.__PUSH_FALSO = {vapid, getToken} (no hay Firebase Cloud Messaging de verdad)
-    function pushVapid() { return (window.__PUSH_FALSO && window.__PUSH_FALSO.vapid) || PUSH_VAPID; }
+    // Con el Firebase falso de las pruebas (__fbState) no hay avisos de verdad: solo los de __PUSH_FALSO
+    function pushVapid() { return window.__PUSH_FALSO ? window.__PUSH_FALSO.vapid : (window.__fbState ? "" : PUSH_VAPID); }
     function pushSoportado() {
       return !!pushVapid() && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     }

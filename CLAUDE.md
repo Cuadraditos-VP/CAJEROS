@@ -189,7 +189,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   (`faltaAvalar`, avisos `s48:`/`s24:` en `calcAvisos`; los avisos se revisan cada 10 min para que aparezca aunque no cambie nada en Firebase).
   Si alguien respondió "Me sirve" a tu pedido y falta confirmar, queda un cartel naranja fijo abajo (`avisoFijo`,
   `actualizarAvisoFijo`) que abre el pedido (`abrirMiPedido`); en Android vibra. Notificaciones push: **ahora sí** (a pedido de Guillermo, 18/12; antes no las quería), ver "Avisos en el celular".
-- **Avisos en el celular (notificaciones push)** (a pedido de Guillermo, 18/12; cajeros y jefes, **máquinas no**): suenan aunque la app esté
+- **Avisos en el celular (notificaciones push)** (a pedido de Guillermo, 18/12; **solo cajeros**: en jefes y máquinas no, Guillermo lo descartó): suenan aunque la app esté
   cerrada cuando un compañero te pide un cambio, te aceptan el pedido (o alguien responde "Me sirve" al tuyo, o te confirman el cambio)
   y cuando falta avalar un cambio (48 y 24 h antes). La persona los activa con un toque: cartel "Avisos en el celular" una vez al abrir
   (`revisarPush`, `pushOverlay`, `localStorage` `cajPropNovedadPush`) o Cambios → "🔔 Activar avisos" (`btnPush`, `activarPush`). El celular guarda su token de

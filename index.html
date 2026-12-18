@@ -7201,13 +7201,15 @@
           "<p>El <b>banco de cambios</b> sigue funcionando como siempre.</p>";
         document.getElementById("novDirOverlay").classList.add("open");
     }
-    // El admin la puede ver cuando quiera: ☰ → "👁 Ver la novedad" (a pedido de Guillermo, 17/12)
+    // El admin ve la ÚLTIMA novedad cuando quiera: ☰ → "👁 Ver la última novedad" (a pedido de Guillermo, 17/12).
+    // Al hacer un cartel de novedad nuevo, cambiar ULTIMA_NOVEDAD para que apunte al nuevo.
+    var ULTIMA_NOVEDAD = () => mostrarNovedadDirigido();
     (function () {
       const lista = document.getElementById("adminMenuList");
       if (!lista) return;
       const b = document.createElement("button");
-      b.type = "button"; b.id = "btnVerNovedad"; b.className = "json-btn"; b.textContent = "👁 Ver la novedad";
-      b.addEventListener("click", () => { document.getElementById("adminMenuOverlay").classList.remove("open"); mostrarNovedadDirigido(); });
+      b.type = "button"; b.id = "btnVerNovedad"; b.className = "json-btn"; b.textContent = "👁 Ver la última novedad";
+      b.addEventListener("click", () => { document.getElementById("adminMenuOverlay").classList.remove("open"); ULTIMA_NOVEDAD(); });
       lista.appendChild(b);
     })();
     document.getElementById("novDirOk").addEventListener("click", () => {

@@ -7165,7 +7165,7 @@
         (ks.length > 1 ? '<div class="dir-txt">Hay ' + ks.length + " pedidos en este casillero.</div>" : "");
       document.getElementById("dirActions").innerHTML = "";
       dirBoton("Cerrar", "btn-clear", closeDir);
-      dirBoton("✎ Cambiar a mano", "btn-done", () => { closeDir(); openShiftPicker(pi, di, { forzar: true }); });
+      dirBoton("✎ Cambiar a mano", "btn-done", () => { closeDir(); openShiftPicker(pi, di); });
       dirOverlay.classList.add("open");
       return true;
     }

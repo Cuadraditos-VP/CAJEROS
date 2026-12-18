@@ -2676,6 +2676,23 @@
     // Orden de los turnos en los selectores (a pedido de Guillermo). Los que no están acá van al final.
     // Turnos que se muestran con otro código (a pedido de Guillermo: todo lo que diga 14F va como C/A)
     const CODIGO_REEMPLAZO = { "14F": "C/A" };
+    // C/A se ve como "14F" en toda la app (a pedido de Guillermo, 18/12). Solo lo que se muestra: los datos siguen guardados como C/A
+    // (así no cambia nada en Firebase, ni en Control VP ni en Programar Cajeros).
+    function verCod(c) { return c === "C/A" ? "14F" : c; }
+    (function () {
+      const re = /C\/A/g;
+      const arreglar = t => { if (t.nodeValue && t.nodeValue.indexOf("C/A") >= 0) t.nodeValue = t.nodeValue.replace(re, "14F"); };
+      const revisar = n => {
+        if (n.nodeType === 3) { if (!n.parentNode || !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) arreglar(n); return; }
+        if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.nodeName)) return;
+        if ((n.textContent || "").indexOf("C/A") < 0) return;
+        const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT, { acceptNode: t => /^(SCRIPT|STYLE|TEXTAREA)$/.test(t.parentNode.nodeName) ? 2 : 1 });
+        let t; while ((t = w.nextNode())) arreglar(t);
+      };
+      new MutationObserver(ms => ms.forEach(m => m.type === "characterData" ? revisar(m.target) : m.addedNodes.forEach(revisar)))
+        .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+      document.addEventListener("DOMContentLoaded", () => revisar(document.body));
+    })();
     const ORDEN_TURNOS = ["MD","MS","T3","T","TE","N","E","E1","X","F","14F","DV","LAO","10A","10J","13D","C/A","LIC"];
     // Turnos que en el cuadro del turno van aparte, detrás del botón "Otros" (a pedido de Guillermo, 6/12).
     // Están siempre, aunque el mes no los traiga.
@@ -11264,14 +11281,14 @@
           ctx.fillText(String(d + 1), cx, y + 50);
           ctx.globalAlpha = 1;
           ctx.font = "800 19px " + FONT;
-          ctx.fillText(code || "·", cx, y + 82);
+          ctx.fillText(verCod(code) || "·", cx, y + 82);
         } else {
           ctx.globalAlpha = 0.8;
           ctx.font = "900 14px " + FONT;
           ctx.fillText(String(d + 1), cx, y + 28);
           ctx.globalAlpha = 1;
           ctx.font = "700 15px " + FONT;
-          ctx.fillText(code || (b.cerrado || code0 ? "" : "·"), cx, y + 52);
+          ctx.fillText(verCod(code) || (b.cerrado || code0 ? "" : "·"), cx, y + 52);
         }
       }
       return cv;

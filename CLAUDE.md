@@ -489,6 +489,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   columnas `COLS_HORAS`: LU…DO, FERIADO, JU FERIADO, JU VÍSPERA (`dayKindOf`; un jueves feriado y víspera cuenta como FERIADO). Arranca con
   las reglas de antes (`OT_DEFAULT`: T3, TE, E, E1, X; JU VÍSPERA = día común, todavía no hubo caso). Viaja en los colores publicados como
   `HORAS` (JSON) con ⬆ Publicar y vale para **todos los meses** (`ultimoPublicado`, `tablaHoras`, `horasDe`). "↺ Volver a lo de siempre".
+- **C/A se ve como 14F** (solo cajeros, a pedido de Guillermo, 18/12): en toda la app (grilla, cuadro del turno, Colores, Acordados, ticket,
+  almanaque y su imagen) donde decía "C/A" dice "14F". Es solo lo que se ve: los datos siguen guardados como C/A (Firebase, Control VP y
+  Programar Cajeros no cambian). Lo hace un MutationObserver que cambia el texto de la página (`verCod` para la imagen del almanaque).
+  Antes era al revés: lo que venía como 14F se mostraba como C/A (`CODIGO_REEMPLAZO`, que sigue igual por dentro).
 - **Licencia (LIC)**: no lleva texto (solo el color; el selector de turnos sí dice LIC). Los días de
   licencia **oficial** no se pueden cambiar ni pedir (`esLicencia` en `puedeEditar`): solo el admin los puede corregir.
   Si el usuario se puso LIC él mismo (no viene de lo oficial), la puede sacar (caso Sanchez, que se la puso sin querer y quedó trabada).

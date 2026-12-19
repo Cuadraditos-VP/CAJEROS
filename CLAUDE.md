@@ -203,6 +203,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Numerito en el ícono de la app** (a pedido de Guillermo, 19/12): las novedades sin ver (el globito rojo de Cambios) van al ícono con
   `navigator.setAppBadge` (en iPhone, número con la app instalada y avisos permitidos; en Android, según el celular, un puntito). La app lo pone
   al cambiar `data-n` de `#btnPedidos` y lo guarda en IndexedDB (`avisoNum-<app>`); `sw.js` le suma 1 por cada aviso que llega con la app cerrada (`sumarNumero`).
+  También suma los mensajes sin leer de las charlas (`data-ni` de `#btnChats`, sin los del administrador, que ya van en las novedades).
+  **Avisos de mensajes** (a pedido de Guillermo, 19/12): `avisosChats` (charla nueva: al compañero; a la División, a todos los de la División con
+  legajo que no estén en etapa 1) y `avisosMensajes` (el administrador te escribió o te contestó). Muestran el texto cortado a 120 letras
+  (`alChat`, `alMensaje` en `functions/avisos.js`). Los mensajes al administrador no le avisan (no tiene avisos).
 - **CJ** (vista del admin): los cambios que manda cada celular (colección `cj_cajeros`),
   incluidos los de filas ajenas. También suma lo publicado en `propios_*` (aunque ese celular no haya
   mandado nada). Un celular no manda a CJ hasta tener los turnos del mes (si no, lo borraría).

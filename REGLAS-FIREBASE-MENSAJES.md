@@ -72,3 +72,31 @@ Desde el 5/12 **el admin también los lee** (☰ → 📨 Mensajes a la Divisió
         && request.resource.data.txt.size() <= 1000;
     }
 ```
+
+## Visto, como WhatsApp (20/12)
+El que recibe un mensaje anota en el doc cuándo lo vio; el que lo mandó ve ✓ gris (enviado) o ✓✓ verde (lo vio).
+- `mensajes_cajeros`: el admin anota `visto` en lo que le escribe el empleado (ya puede: escribe todo). El empleado anota
+  `visto` en lo que le escribió el admin (`de: "admin"`) y `vistoResp` en la respuesta del admin.
+- `chats_cajeros`: el que lo recibe anota `visto` (en lo que es para la División, cualquiera de la División desde la etapa 2).
+
+Sin estas reglas la app sigue andando: no se anota nada y queda ✓.
+
+Agregar dentro de `match /mensajes_cajeros/{id}`:
+```
+      // Visto (20/12): el empleado anota que vio lo del admin ("visto" en lo que escribió el admin, "vistoResp" en su respuesta)
+      allow update: if registrado()
+        && resource.data.id == string(get(yoPath()).data.get('id', '-'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visto', 'vistoResp'])
+        && (resource.data.get('de', '') == 'admin' || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['visto']))
+        && request.resource.data.get('visto', 0) is number
+        && request.resource.data.get('vistoResp', 0) is number;
+```
+Y dentro de `match /chats_cajeros/{id}`:
+```
+      // Visto (20/12): el que lo recibe anota cuándo lo vio (solo el campo "visto")
+      allow update: if registrado()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visto'])
+        && request.resource.data.visto is number
+        && (resource.data.para == string(get(yoPath()).data.get('id', '-'))
+            || (resource.data.para == 'division' && esDivisionMensajes()));
+```

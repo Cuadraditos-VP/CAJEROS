@@ -9670,6 +9670,7 @@
     // tiene turnos, colores o feriados cambiados sin publicar (lo mismo que cuenta su ⬆ Publicar, del borrador compartido),
     // le sale "Tenés N cambios sin publicar. ¿Querés publicarlos ahora?". Una vez por apertura; la recarga automática no cuenta.
     var sinPubVisto = false, sinPubT = null;
+    var pubSinPreguntar = false;   // "⬆ Publicar ahora" del cartel publica directo, sin otra pregunta (a pedido de Guillermo, 20/12)
     function contarSinPublicar() {
       if (!soyDivision()) return 0;
       return (FB_MESES[currentMes] ? turnosAPublicar().cambiados.length : 0) + pendingColors().length + (feriadosPending() ? 1 : 0);
@@ -9711,7 +9712,7 @@
     function cerrarSinPub() { document.getElementById("sinPubOverlay").classList.remove("open"); }
     document.getElementById("closeSinPub").addEventListener("click", cerrarSinPub);
     document.getElementById("sinPubNo").addEventListener("click", cerrarSinPub);
-    document.getElementById("sinPubSi").addEventListener("click", () => { cerrarSinPub(); document.getElementById("btnPublicarDiv").click(); });
+    document.getElementById("sinPubSi").addEventListener("click", () => { cerrarSinPub(); pubSinPreguntar = true; document.getElementById("btnPublicarDiv").click(); });
     // El admin ve cuántos cambios dejó sin publicar la División y quién (a pedido de Guillermo, 20/12): ☰ → "✎ Sin publicar de la División (N)".
     // Lee el borrador del mes que mira (las reglas ya le dejan leerlo).
     let borrAdmUnsub = null, borrAdmMes = "", borrAdmDoc = null;
@@ -10289,6 +10290,7 @@
       b.classList.toggle("pending", n > 0);
     }
     document.getElementById("btnPublicarDiv").addEventListener("click", async () => {
+      const sinPreg = pubSinPreguntar; pubSinPreguntar = false;
       if (!soyDivision() || !fbReady || divSinCambios()) return;
       const tp = FB_MESES[currentMes] ? turnosAPublicar() : { codes: [], cambiados: [] };
       const cols = pendingColors(), ferChange = feriadosPending();
@@ -10309,7 +10311,7 @@
       if (lineas.length) partes.push("(los turnos pasan a la programación oficial)");
       if (txtCols) partes.push("• " + txtCols);
       if (txtFer) partes.push("• " + txtFer);
-      if (!confirm(("¿Publicar para todos?\n\n" + partes.join("\n") + textoChoques(choques)).replace(/C\/A/g, "14F"))) return;   // en cajeros C/A se ve como 14F
+      if (!sinPreg && !confirm(("¿Publicar para todos?\n\n" + partes.join("\n") + textoChoques(choques)).replace(/C\/A/g, "14F"))) return;   // en cajeros C/A se ve como 14F
       const b = document.getElementById("btnPublicarDiv");
       b.disabled = true; b.textContent = "Publicando…";
       try {

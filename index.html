@@ -10309,7 +10309,7 @@
       if (lineas.length) partes.push("(los turnos pasan a la programación oficial)");
       if (txtCols) partes.push("• " + txtCols);
       if (txtFer) partes.push("• " + txtFer);
-      if (!confirm("¿Publicar para todos?\n\n" + partes.join("\n") + textoChoques(choques))) return;
+      if (!confirm(("¿Publicar para todos?\n\n" + partes.join("\n") + textoChoques(choques)).replace(/C\/A/g, "14F"))) return;   // en cajeros C/A se ve como 14F
       const b = document.getElementById("btnPublicarDiv");
       b.disabled = true; b.textContent = "Publicando…";
       try {

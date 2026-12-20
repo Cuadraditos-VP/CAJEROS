@@ -9741,7 +9741,7 @@
         const cut = k.lastIndexOf("_"), id = k.slice(0, cut), di = Number(k.slice(cut + 1)), pi = pos[id];
         const nom = pi != null ? String(people[pi].name).split(",")[0].trim() : "Legajo " + id;
         const antes = pi != null ? ((ORIGINAL_CODES[pi] || [])[di] || "—") : "";
-        de(v, "Día " + (di + 1) + ": " + nom + " " + (antes ? antes + " → " : "") + (v.c || "—"));
+        de(v, "Día " + (di + 1) + ": " + nom + " " + (antes ? verCod(antes) + " → " : "") + (verCod(v.c) || "—"));
       });
       if (b.fer && Array.isArray(b.fer.d)) de(b.fer, "Feriados: " + (b.fer.d.length ? b.fer.d.join(", ") : "ninguno"));
       const cols = Object.keys(sinPorCol(b.col)).concat(Object.keys(b.let || {}).filter(k => !(b.col || {})[k]));

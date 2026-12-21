@@ -487,6 +487,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **El admin también pasa acordados a lo oficial** desde Acordados ("Pasar a lo oficial", misma `oficializarAcuerdo`, sin `pasadoPor`).
   Antes tenía "Ya lo pasé", que solo marcaba `pasado` sin tocar lo oficial (caso Nemaric/Paz: en la D se veía avalado y a los dos
   les seguía en azul). Si un acuerdo quedó `pasado` sin estar en lo oficial (`acuerdoEnOficial`), el botón vuelve a aparecer.
+  Pero si después se volvió a publicar ese casillero (otro cambio avalado el mismo día, `changedAt`/`publicadoPor` posterior al acuerdo),
+  sigue resuelto: antes volvía a "Falta avalar" y "Pasar a lo oficial" habría deshecho el cambio de después (a pedido de Guillermo, 21/12).
   **Lo avalado NO queda trabado** (a pedido de Guillermo, se sacó la traba): el dueño puede cambiar su turno, pedir
   cambio y responder "Me sirve" con las reglas de siempre, y la app no le menciona a la División.
   **Horas extra** (solo cajeros): en el almanaque de cada uno las ve esa persona, el admin y la División (`renderOtSummary`,

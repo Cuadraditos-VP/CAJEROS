@@ -116,6 +116,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **El admin los ve mientras esperan respuesta** (a pedido de Guillermo, 18/12): en la vista A y en la D (no en CJ), los dos turnos de un pedido
   a un compañero sin responder llevan borde violeta punteado, sin flechitas (`dirAdmEn` → clase `dir-adm` en `propClase`). Al tocarlo, "Ana le pide a Bruno:
   Le pide su TE / Le da su E · Esperando que Bruno responda", con Cerrar y ✎ Cambiar a mano (`verDirAdm`, reusa `dirOverlay`). Solo el admin (ni la División).
+  Si hay varios pedidos en ese casillero, el cuadro los muestra todos, uno debajo del otro ("2 pedidos entre compañeros", el más viejo primero;
+  a pedido de Guillermo, 21/12; antes mostraba solo el primero y decía "Hay 2 pedidos en este casillero").
   **Cartel de la novedad** (solo cajeros, a pedido de Guillermo, 17/12): al abrir la app, a los cajeros comunes con fila (no admin, no División,
   no invitados) les sale una vez "Novedad: cambios con un compañero" con el ejemplo "Te pido tu TE / Te doy mi E" y **Entendido**
   (`novedadDirigido`, `novDirOverlay`, `localStorage` `<PROP_PREF>NovedadDirigido`; se llama desde `startDivision` cuando ya se sabe que no es División).

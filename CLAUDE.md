@@ -122,6 +122,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   `dirListItems`, `renderDirList`): todos los del mes, el más reciente arriba, con Esperando / Aceptó · Nº / No aceptó / Ya no vale y las horas.
   Para eso los que dijeron que no ya no se borran (`pedidoColgado` devuelve false si tiene `no`), al volver a pedir lo mismo el "no" de antes
   queda en `antes` (hasta 10) y el acordado guarda `pidio` (hora del pedido) y `antes`. No necesita reglas nuevas.
+  Cada renglón tiene un 🗑 (a pedido de Guillermo, 21/12) que solo lo saca de la lista: anota `dlOc: 1` en el doc (o `oc: 1` en ese "no" de `antes`); el pedido no cambia.
   **Cartel de la novedad** (solo cajeros, a pedido de Guillermo, 17/12): al abrir la app, a los cajeros comunes con fila (no admin, no División,
   no invitados) les sale una vez "Novedad: cambios con un compañero" con el ejemplo "Te pido tu TE / Te doy mi E" y **Entendido**
   (`novedadDirigido`, `novDirOverlay`, `localStorage` `<PROP_PREF>NovedadDirigido`; se llama desde `startDivision` cuando ya se sabe que no es División).

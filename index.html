@@ -7376,6 +7376,7 @@
         novDirT = null;
         if (currentUser === "ADMIN" || !miLegajo || soyDivision() || soyExterno()) return;
         if (!miPersona() || document.querySelector(".open") || document.getElementById("logoNovedad") || document.hidden) { novDirT = setTimeout(intentar, 3000); return; }
+        if (window.__cartelYa) return; window.__cartelYa = 1;   // un cartel por vez cada vez que se abre la app (a pedido de Guillermo, 22/12)
         mostrarNovedadDirigido();
       };
       novDirT = setTimeout(intentar, 2000);
@@ -7885,6 +7886,7 @@
     function abrirClave() {
       const ov = claveOverlay();
       if (ov.classList.contains("open")) return;
+      window.__cartelYa = 1;   // la clave cuenta como el cartel de esta apertura: las novedades salen las próximas veces
       const me = miPersona();
       let nom = "";
       try { nom = localStorage.getItem("cajYoNombre") || ""; } catch (e) {}
@@ -9709,6 +9711,7 @@
         pushNovT = null;
         if (!pushPuedeUsar() || Notification.permission !== "default") return;
         if (document.querySelector(".open") || document.getElementById("logoNovedad") || document.hidden) { pushNovT = setTimeout(intentar, 3000); return; }
+        if (window.__cartelYa) return; window.__cartelYa = 1;   // un cartel por vez cada vez que se abre la app (a pedido de Guillermo, 22/12)
         document.getElementById("pushOverlay").classList.add("open");
       };
       pushNovT = setTimeout(intentar, 4000);
@@ -12990,6 +12993,7 @@
         // Espera a que no haya ninguna ventana abierta (clave, festejo, novedades…)
         const r = lg.getBoundingClientRect();
         if (document.querySelector(".open") || document.hidden || !r.width) { novedadLogoT = setTimeout(intentar, 3000); return; }
+        if (window.__cartelYa) return; window.__cartelYa = 1;   // un cartel por vez cada vez que se abre la app (a pedido de Guillermo, 22/12)
         const g = document.createElement("div");
         g.id = "logoNovedad";
         g.innerHTML = (soyDivision()

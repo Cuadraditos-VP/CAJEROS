@@ -13490,7 +13490,7 @@
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     }
   </script>
-  <!-- Fiestas 2026 (a pedido de Guillermo, 23/12): adorno en los celulares hasta el 2/1 a las 11:00 y saludo de Navidad del 24 a las 10:00 al 25 a las 23:59.
+  <!-- Fiestas 2026 (a pedido de Guillermo, 23/12): adorno en los celulares hasta el 2/1 a las 11:00 y saludo de Navidad desde el 23 (iba a ser el 24 a las 10:00; Guillermo lo adelantó) al 25 a las 23:59.
        Después del 2/1/2027 no hace nada: se puede borrar este bloque entero (y la línea de ULTIMA_NOVEDAD). -->
   <style>
     /* Adorno: guirnalda debajo de los botones y gorrito en el chalequito (solo celulares) */
@@ -13542,7 +13542,7 @@
   (function () {
     // Hora de Argentina, sin depender de cómo esté puesto el celular
     var ADORNO_HASTA = Date.parse("2027-01-02T11:00:00-03:00");
-    var DESDE = Date.parse("2026-12-24T10:00:00-03:00"), HASTA = Date.parse("2026-12-26T00:00:00-03:00");
+    var DESDE = Date.parse("2026-12-23T00:00:00-03:00"), HASTA = Date.parse("2026-12-26T00:00:00-03:00");
     var VISTO = PROP_PREF + "Navidad2026";
     var ov = document.getElementById("navidadOverlay"), ahora = function () { return hoyFecha().getTime(); }, desdeCuando = 0;
     // Adorno

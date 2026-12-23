@@ -27,7 +27,7 @@ function chequear(nombre, cond, detalle) {
   const srv = await servir(ROOT, PORT);
   const browser = await chromium.launch();
   const be = crearBackend(APP, TURNOS);
-  // El saludo de Navidad (24 y 25/12) no se mete en las demás pruebas, aunque se corran esos días
+  // El saludo de Navidad (23 al 25/12) no se mete en las demás pruebas, aunque se corran esos días
   const celularSinSaludo = be.celular;
   be.celular = async (...a) => {
     const pg = await celularSinSaludo(...a);
@@ -2996,10 +2996,10 @@ function chequear(nombre, cond, detalle) {
         return NAV.evaluate(() => { const g = document.getElementById("guirnalda");
           return { saludo: document.getElementById("navidadOverlay").classList.contains("open"), adorno: !!g && getComputedStyle(g).display !== "none", tit: document.getElementById("navidadTit").textContent }; });
       };
-      const n1 = await en("2026-12-24T09:58:00-03:00");
-      chequear("antes del 24 a las 10:00: adorno sí, saludo no", n1.adorno && !n1.saludo, n1);
-      const n2 = await en("2026-12-24T10:00:00-03:00");
-      chequear("desde el 24 a las 10:00 sale el saludo, por el nombre", n2.saludo && n2.tit === "¡Feliz Navidad, Ana!", n2);
+      const n1 = await en("2026-12-22T23:50:00-03:00");
+      chequear("antes del 23: adorno sí, saludo no", n1.adorno && !n1.saludo, n1);
+      const n2 = await en("2026-12-23T00:00:00-03:00");
+      chequear("desde el 23 sale el saludo, por el nombre", n2.saludo && n2.tit === "¡Feliz Navidad, Ana!", n2);
       const pcAd = await (async () => { await NAV.setViewportSize({ width: 1300, height: 800 }); const v = await NAV.evaluate(() => getComputedStyle(document.getElementById("guirnalda")).display); await NAV.setViewportSize({ width: 400, height: 820 }); return v; })();
       chequear("en la PC no hay adorno", pcAd === "none", pcAd);
       // Si cierra la app sin tocar nada, vuelve a salir; tocando en cualquier parte (no solo el botón) se cierra

@@ -191,7 +191,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
 - **Fiestas 2026** (solo cajeros, a pedido de Guillermo, 23/12): bloque aparte al final de `index.html` (antes de la firma del autor), con hora de Argentina fija.
   Adorno solo en los celulares (≤760px o táctil) hasta el 2/1/2027 a las 11:00: guirnalda debajo de los botones (`#guirnalda`) y gorrito en el chalequito (`.gorrito`), clase `fiestas` en el body; las luces titilan 5 veces al abrir. **A la División no le aparece nada** (`esDiv`, `divSabida`). El saludo lleva el nombre de pila solo si está cargado ("APELLIDO, NOMBRE"); si no, "¡Feliz Navidad!".
   Saludo de Navidad (`navidadOverlay`, `verNavidad`) del 24/12 a las 10:00 al 25/12 a las 23:59, a los cajeros y al admin (también en la PC), una vez por aparato (`localStorage` `<PROP_PREF>Navidad2026`; hasta que lo cierran con el botón o tocando en cualquier parte):
-  arbolito de turnos y "Cambio Nº 25: Nochebuena → Navidad, avalado por Papá Noel". Cuenta como el cartel de esa apertura. El admin lo ve antes en ☰ → "👁 Ver la última novedad".
+  arbolito de turnos y "Cambio Nº 25: Nochebuena → Navidad" (sin "Avalado por Papá Noel": lo sacó Guillermo). Cuenta como el cartel de esa apertura. El admin lo ve antes en ☰ → "👁 Ver la última novedad".
   Después del 2/1 no hace nada y se puede borrar el bloque (y volver a apuntar `ULTIMA_NOVEDAD`).
 - **Avisos** ("Novedades de tus cambios"): interesados en tu pedido, confirmación, pedido
   cerrado con otro, admin lo pasó a lo oficial, admin descartó tu cambio.

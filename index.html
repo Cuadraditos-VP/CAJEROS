@@ -13510,15 +13510,14 @@
     #navidadOverlay h2 { font-size: 30px; line-height: 1.15; margin: 14px 0 12px; font-weight: 800; }
     .nav-ticket { background: #fff; color: #1f2937; border-radius: 12px; padding: 12px 14px; margin: 0 auto; max-width: 320px; }
     .nav-ticket .nro { font-weight: 800; font-size: 15px; }
-    .nav-ticket .cambio { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 9px 0; font-weight: 700; font-size: 15px; }
+    .nav-ticket .cambio { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 9px 0 2px; font-weight: 700; font-size: 15px; }
     .nav-ticket .cambio span { padding: 6px 10px; border-radius: 7px; background: #e5e7eb; color: #4b5563; }
     .nav-ticket .cambio span + b + span { background: #b91c1c; color: #fff; }
-    .nav-ticket .aval { color: #047857; font-weight: 700; font-size: 14px; }
     #navidadOverlay p { font-size: 16px; line-height: 1.45; margin: 14px auto 16px; max-width: 320px; }
     #closeNavidad { border: 0; border-radius: 12px; padding: 13px 30px; background: #c2410c; color: #fff; font-size: 17px; font-weight: 700; font-family: inherit; cursor: pointer; }
     @media (max-height: 640px) {
       .nav-arbol, .nav-arbol .fila { gap: 3px; } .nav-arbol i { height: 24px; width: 36px; font-size: 12px; } .nav-arbol .estre { width: 32px; height: 32px; } .nav-arbol .tronco { height: 12px; }
-      #navidadOverlay h2 { font-size: 24px; margin: 8px 0; } #navidadOverlay p { font-size: 15px; margin: 10px auto; } .nav-ticket { padding: 8px 12px; } .nav-ticket .cambio { margin: 6px 0; }
+      #navidadOverlay h2 { font-size: 24px; margin: 8px 0; } #navidadOverlay p { font-size: 15px; margin: 10px auto; } .nav-ticket { padding: 8px 12px; } .nav-ticket .cambio { margin: 6px 0 2px; }
     }
     @media (prefers-reduced-motion: reduce) { #guirnalda .foco, .nav-arbol i { animation: none; } #navidadOverlay .copo { display: none; } }
     @media print { #guirnalda, .gorrito { display: none !important; } }
@@ -13526,7 +13525,7 @@
   <div class="palette-overlay" id="navidadOverlay" role="dialog" aria-modal="true" aria-labelledby="navidadTit"><div class="nav-caja">
     <div class="nav-arbol" id="navArbol" aria-hidden="true"></div>
     <h2 id="navidadTit">¡Feliz Navidad!</h2>
-    <div class="nav-ticket"><div class="nro">Cambio Nº 25</div><div class="cambio"><span>Nochebuena</span><b>→</b><span>Navidad</span></div><div class="aval">✓ Avalado por Papá Noel</div></div>
+    <div class="nav-ticket"><div class="nro">Cambio Nº 25</div><div class="cambio"><span>Nochebuena</span><b>→</b><span>Navidad</span></div></div>
     <p>Hay turnos que se cambian y momentos que no se cambian por nada. ¡Que los disfrutes con los tuyos!</p>
     <button type="button" id="closeNavidad">¡Felices fiestas!</button>
   </div></div>

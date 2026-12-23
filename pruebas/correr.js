@@ -27,6 +27,15 @@ function chequear(nombre, cond, detalle) {
   const srv = await servir(ROOT, PORT);
   const browser = await chromium.launch();
   const be = crearBackend(APP, TURNOS);
+  // El saludo de Navidad (24 y 25/12) no se mete en las demás pruebas, aunque se corran esos días
+  const celularSinSaludo = be.celular;
+  be.celular = async (...a) => {
+    const pg = await celularSinSaludo(...a);
+    const visto = () => { if (typeof PROP_PREF !== "undefined" || document.readyState === "loading") try { ["caj", "jef", "maq"].forEach(x => localStorage.setItem(x + "PropNavidad2026", "1")); } catch (e) {}
+      const o = document.getElementById("navidadOverlay"); if (o) o.classList.remove("open"); };
+    await pg.addInitScript(visto); await pg.evaluate(visto);
+    return pg;
+  };
   const M0 = be.mesDePrueba(0);
   const DE_PRUEBA = M0.people.map(p => p.id);
   // ¿Este celular ve la programación protegida? (gente del mes de prueba en pantalla)
@@ -2971,6 +2980,38 @@ function chequear(nombre, cond, detalle) {
         }
       }
       await AV.close();
+    }
+
+    if (html.includes("navidadOverlay")) {
+      console.log("Fiestas: adorno y saludo de Navidad");
+      const NAV = await celularSinSaludo(browser, URL, "uNavidad", null, errores);
+      await NAV.setViewportSize({ width: 400, height: 820 });
+      await NAV.addInitScript(() => { const h = sessionStorage.getItem("pruebaHoy"); if (h) window.__HOY = Date.parse(h); });
+      const en = async h => {
+        await NAV.evaluate(x => { sessionStorage.setItem("pruebaHoy", x); localStorage.setItem("cajYoNombre", "PRUEBA, ANA"); }, h);
+        await NAV.reload(); await wait(1500);
+        await NAV.evaluate(() => document.querySelectorAll(".palette-overlay.open:not(#navidadOverlay)").forEach(o => o.classList.remove("open"))); // "¿Quién sos?"
+        await wait(6500);
+        return NAV.evaluate(() => { const g = document.getElementById("guirnalda");
+          return { saludo: document.getElementById("navidadOverlay").classList.contains("open"), adorno: !!g && getComputedStyle(g).display !== "none", tit: document.getElementById("navidadTit").textContent }; });
+      };
+      const n1 = await en("2026-12-24T09:58:00-03:00");
+      chequear("antes del 24 a las 10:00: adorno sí, saludo no", n1.adorno && !n1.saludo, n1);
+      const n2 = await en("2026-12-24T10:00:00-03:00");
+      chequear("desde el 24 a las 10:00 sale el saludo, por el nombre", n2.saludo && n2.tit === "¡Feliz Navidad, Ana!", n2);
+      const pcAd = await (async () => { await NAV.setViewportSize({ width: 1300, height: 800 }); const v = await NAV.evaluate(() => getComputedStyle(document.getElementById("guirnalda")).display); await NAV.setViewportSize({ width: 400, height: 820 }); return v; })();
+      chequear("en la PC no hay adorno", pcAd === "none", pcAd);
+      await NAV.click("#closeNavidad");
+      const n3 = await en("2026-12-25T23:59:00-03:00");
+      chequear("visto una vez, no se repite", !n3.saludo, n3);
+      await NAV.evaluate(() => localStorage.removeItem(PROP_PREF + "Navidad2026"));
+      const n4 = await en("2026-12-25T23:58:00-03:00");
+      chequear("el 25 a las 23:58 todavía sale", n4.saludo, n4);
+      const n5 = await en("2026-12-26T00:00:00-03:00");
+      chequear("el 26 ya no sale (y el adorno sigue)", !n5.saludo && n5.adorno, n5);
+      const n6 = await en("2027-01-02T11:00:00-03:00");
+      chequear("el 2 de enero a las 11:00 se va el adorno", !n6.adorno && !n6.saludo, n6);
+      await NAV.close();
     }
 
     console.log("");

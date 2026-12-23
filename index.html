@@ -9377,13 +9377,19 @@
       const nt = tp.cambiados.length;
       const choques = choquesConPropios(tp);
       const partes = [];
-      if (nt) partes.push("• " + nt + (nt === 1 ? " turno cambiado" : " turnos cambiados") + " (pasan a lo oficial: los ven todos y Control VP)");
+      // Dice cuáles son, uno por renglón: así se ve si hay alguno cambiado sin querer (a pedido de Guillermo, 23/12)
+      if (nt) {
+        const ls = lineasTurnosAdmin(tp);
+        partes.push((nt === 1 ? "1 turno cambiado" : nt + " turnos cambiados") + " (pasan a lo oficial: los ven todos y Control VP):");
+        partes.push(...ls.slice(0, 15));
+        if (ls.length > 15) partes.push("… y " + (ls.length - 15) + " más");
+      }
       if (cols.length) partes.push("• Colores: " + cols.map(nombreColor).join(", "));
       if (ferChange) partes.push("• Feriados de " + MES.nombre.toLowerCase() + ": " + (feriados.length ? feriados.map(x => x + 1).join(", ") : "ninguno"));
       const msg = (partes.length
         ? "¿Publicar para todos?\n\n" + partes.join("\n")
         : "No hay turnos, colores ni feriados distintos a los publicados. ¿Publicar igual?") + textoChoques(choques);
-      if (!confirm(msg)) return;
+      if (!confirm(msg.replace(/C\/A/g, "14F"))) return;   // en cajeros C/A se ve como 14F
       const btn = document.getElementById("btnPublish");
       btn.disabled = true;
       btn.textContent = "Publicando…";
@@ -10039,13 +10045,16 @@
     document.getElementById("opNuevaCancelar").addEventListener("click", () => { cerrarNuevaClave(); revisarOperador(); });
     // Anota en el historial lo que hizo la División (no frena nada si falla)
     // Texto de los turnos que publica el admin con ⬆ Publicar, para el historial
-    function textoTurnosAdmin(tp) {
+    function lineasTurnosAdmin(tp) {
       const cs = tp.cambiados.map(k => {
         const cut = k.lastIndexOf(":"), id = k.slice(0, cut), di = Number(k.slice(cut + 1));
         const pi = people.findIndex(x => String(x.id) === id);
         return pi < 0 ? null : { pi, di, antes: ((ORIGINAL_CODES[pi] || [])[di]) || "", code: (tp.codes[pi] || [])[di] || "", con: intercDe(pi, di, tp.codes) };
       }).filter(Boolean);
-      const l = lineasTurnos(cs).map(x => x.replace(/^• /, ""));
+      return lineasTurnos(cs);
+    }
+    function textoTurnosAdmin(tp) {
+      const l = lineasTurnosAdmin(tp).map(x => x.replace(/^• /, ""));
       return l.length > 40 ? l.slice(0, 40).join("; ") + "; … y " + (l.length - 40) + " más" : l.join("; ");
     }
     function regDiv(tipo, txt, op) {

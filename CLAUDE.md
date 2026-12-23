@@ -27,6 +27,10 @@ allá; sus diferencias están en el `CLAUDE.md` de ese repo.
   editarlas él). Después se puede verificar desde afuera con la API REST (usuario anónimo).
 
 ## Antes de publicar: correr las pruebas
+**Según el cambio** (acordado con Guillermo, 23/12):
+- **Texto, colores o adornos** (no toca cómo funciona nada): solo la **prueba corta**, `node pruebas/corta.js` (unos segundos: la app abre en
+  celular y PC, sin errores, y deja capturas), más mirar que lo cambiado se vea bien.
+- **Turnos, pedidos, publicar, claves, mensajes, o ante la duda**: la completa (unos 12 minutos):
 ```
 node pruebas/correr.js
 ```

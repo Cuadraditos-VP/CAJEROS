@@ -4270,7 +4270,7 @@
     }
     // División (ver "DIVISIÓN" más abajo)
     const DIV_COLLECTION = "division_cajeros";
-    let divisionDoc = null, divUnsub = null, divLeg = "", divListUnsub = null;
+    let divisionDoc = null, divSabida = "", divUnsub = null, divLeg = "", divListUnsub = null;
     const divisionDocs = {};   // (admin) legajo / inv-código -> datos
     // PED_REF["pi:di"] = día (0-based) del pedido de franco que ofrece ese día
     let PED_REF = {};
@@ -7394,7 +7394,7 @@
     }
     // El admin ve la ÚLTIMA novedad cuando quiera: ☰ → "👁 Ver la última novedad" (a pedido de Guillermo, 17/12).
     // Al hacer un cartel de novedad nuevo, cambiar ULTIMA_NOVEDAD para que apunte al nuevo.
-    var ULTIMA_NOVEDAD = () => document.getElementById("pushOverlay").classList.add("open");   // antes: mostrarNovedadDirigido (17/12)
+    var ULTIMA_NOVEDAD = () => window.verNavidad();   // saludo de Navidad (23/12); antes: document.getElementById("pushOverlay").classList.add("open") (18/12)
     (function () {
       const lista = document.getElementById("adminMenuList");
       if (!lista) return;
@@ -9760,6 +9760,7 @@
       divLeg = String(miLegajo);
       divUnsub = fbDb.collection(DIV_COLLECTION).doc(divLeg).onSnapshot(d => {
         divisionDoc = d.exists ? d.data() : null;
+        divSabida = divLeg;   // ya se sabe si este legajo es de la División
         setDivisionUI();
         if (!divisionDoc) { soltarEditsAjenos(); novedadDirigido(); } else revisarSinPublicar();
         try { revisarPush(); } catch (e) { console.warn(e); }
@@ -9767,7 +9768,7 @@
     }
     function stopDivision() {
       if (divUnsub) { divUnsub(); divUnsub = null; }
-      divLeg = "";
+      divLeg = ""; divSabida = "";
       if (divisionDoc) { divisionDoc = null; setDivisionUI(); }
     }
     // Cambios sin publicar (a pedido de Guillermo, 20/12): al abrir la app (o al volver tras 30 min sin usarla), si la División
@@ -13479,6 +13480,148 @@
       window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     }
+  </script>
+  <!-- Fiestas 2026 (a pedido de Guillermo, 23/12): adorno en los celulares hasta el 2/1 a las 11:00 y saludo de Navidad del 24 a las 10:00 al 25 a las 23:59.
+       Después del 2/1/2027 no hace nada: se puede borrar este bloque entero (y la línea de ULTIMA_NOVEDAD). -->
+  <style>
+    /* Adorno: guirnalda debajo de los botones y gorrito en el chalequito (solo celulares) */
+    #guirnalda, .gorrito { display: none; pointer-events: none; }
+    @media (max-width: 760px), (pointer: coarse) {
+      body.fiestas #guirnalda { display: block; width: 100%; height: 20px; margin: 4px 0 -4px; }
+      body.fiestas .gorrito { display: block; position: absolute; left: -7px; top: -12px; width: 24px; height: 19.5px; z-index: 1; }
+    }
+    #guirnalda svg, .gorrito svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    /* Titila 5 veces al abrir y queda prendida (a pedido de Guillermo: más puede molestar) */
+    #guirnalda .foco { animation: focoTitila 1.8s ease-in-out 5; }
+    #guirnalda .f1 { animation-delay: .45s; } #guirnalda .f2 { animation-delay: .9s; } #guirnalda .f3 { animation-delay: 1.35s; }
+    @keyframes focoTitila { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+    /* Saludo de Navidad */
+    #navidadOverlay { z-index: 3000; background: #14231d; overflow: hidden; padding: 12px; }
+    #navidadOverlay .copo { position: absolute; top: -12px; border-radius: 50%; background: #fff; pointer-events: none; animation: copoCae linear infinite; }
+    @keyframes copoCae { to { transform: translate(var(--viento), calc(100vh + 24px)); } }
+    #navidadOverlay .nav-caja { position: relative; z-index: 1; width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; text-align: center; color: #fff; padding: 4px 8px; box-sizing: border-box; }
+    .nav-arbol { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .nav-arbol .fila { display: flex; gap: 5px; }
+    .nav-arbol .estre { width: 44px; height: 44px; margin-bottom: -3px; }
+    .nav-arbol i { font-style: normal; font-weight: 700; font-size: 14px; width: 42px; height: 34px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+      animation: navCuelga .5s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(var(--n) * 70ms); }
+    @keyframes navCuelga { from { transform: translateY(-14px) scale(.4); opacity: 0; } }
+    .nav-arbol .tronco { width: 34px; height: 22px; background: #7c4a2d; border-radius: 0 0 5px 5px; margin-top: -5px; }
+    #navidadOverlay h2 { font-size: 30px; line-height: 1.15; margin: 14px 0 12px; font-weight: 800; }
+    .nav-ticket { background: #fff; color: #1f2937; border-radius: 12px; padding: 12px 14px; margin: 0 auto; max-width: 320px; }
+    .nav-ticket .nro { font-weight: 800; font-size: 15px; }
+    .nav-ticket .cambio { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 9px 0; font-weight: 700; font-size: 15px; }
+    .nav-ticket .cambio span { padding: 6px 10px; border-radius: 7px; background: #e5e7eb; color: #4b5563; }
+    .nav-ticket .cambio span + b + span { background: #b91c1c; color: #fff; }
+    .nav-ticket .aval { color: #047857; font-weight: 700; font-size: 14px; }
+    #navidadOverlay p { font-size: 16px; line-height: 1.45; margin: 14px auto 16px; max-width: 320px; }
+    #closeNavidad { border: 0; border-radius: 12px; padding: 13px 30px; background: #c2410c; color: #fff; font-size: 17px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    @media (max-height: 640px) {
+      .nav-arbol, .nav-arbol .fila { gap: 3px; } .nav-arbol i { height: 24px; width: 36px; font-size: 12px; } .nav-arbol .estre { width: 32px; height: 32px; } .nav-arbol .tronco { height: 12px; }
+      #navidadOverlay h2 { font-size: 24px; margin: 8px 0; } #navidadOverlay p { font-size: 15px; margin: 10px auto; } .nav-ticket { padding: 8px 12px; } .nav-ticket .cambio { margin: 6px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { #guirnalda .foco, .nav-arbol i { animation: none; } #navidadOverlay .copo { display: none; } }
+    @media print { #guirnalda, .gorrito { display: none !important; } }
+  </style>
+  <div class="palette-overlay" id="navidadOverlay" role="dialog" aria-modal="true" aria-labelledby="navidadTit"><div class="nav-caja">
+    <div class="nav-arbol" id="navArbol" aria-hidden="true"></div>
+    <h2 id="navidadTit">¡Feliz Navidad!</h2>
+    <div class="nav-ticket"><div class="nro">Cambio Nº 25</div><div class="cambio"><span>Nochebuena</span><b>→</b><span>Navidad</span></div><div class="aval">✓ Avalado por Papá Noel</div></div>
+    <p>Hay turnos que se cambian y momentos que no se cambian por nada. ¡Que los disfrutes con los tuyos!</p>
+    <button type="button" id="closeNavidad">¡Felices fiestas!</button>
+  </div></div>
+  <script>
+  (function () {
+    // Hora de Argentina, sin depender de cómo esté puesto el celular
+    var ADORNO_HASTA = Date.parse("2027-01-02T11:00:00-03:00");
+    var DESDE = Date.parse("2026-12-24T10:00:00-03:00"), HASTA = Date.parse("2026-12-26T00:00:00-03:00");
+    var VISTO = PROP_PREF + "Navidad2026";
+    var ov = document.getElementById("navidadOverlay"), ahora = function () { return hoyFecha().getTime(); }, desdeCuando = 0;
+    // Adorno
+    var logo = document.getElementById("logoChats"), header = document.querySelector("header");
+    if (logo && header && ahora() < ADORNO_HASTA) {
+      var g = document.createElement("span");
+      g.className = "gorrito"; g.setAttribute("aria-hidden", "true");
+      g.innerHTML = '<svg viewBox="0 0 54 44"><path d="M10 34C12 16 24 4 40 8c7 2 9 9 8 15-3-4-6-5-9-4 3 5 5 10 5 15z" fill="#d11f2d"/><path d="M39 19c3 5 5 10 5 15h-7c1-5 1-10 2-15z" fill="#a31621"/>' +
+        '<rect x="5" y="31" width="44" height="11" rx="5.500" fill="#fff" stroke="#cbd5e1" stroke-width="1.200"/><circle cx="48" cy="25" r="5.500" fill="#fff" stroke="#cbd5e1" stroke-width="1.200"/></svg>';
+      logo.appendChild(g);
+      var col = ["#dc2626", "#16a34a", "#ea580c", "#9333ea"], s = "", n = 0, ANCHO = 1200, PASO = 75;
+      for (var x = 0; x < ANCHO; x += PASO) {
+        s += '<path d="M' + x + ' 2q' + PASO / 2 + ' 13 ' + PASO + ' 0" fill="none" stroke="#14532d" stroke-width="1.500"/>';
+        [.17, .5, .83].forEach(function (t) {
+          var cx = x + PASO * t, cy = 2 + 26 * t * (1 - t);
+          s += '<g class="foco f' + (n % 4) + '" fill="' + col[n % 4] + '"><rect x="' + (cx - 1.6) + '" y="' + (cy - .5) + '" width="3.200" height="3" fill="#14532d"/><ellipse cx="' + cx + '" cy="' + (cy + 6) + '" rx="3.200" ry="4.500"/></g>';
+          n++;
+        });
+      }
+      var d = document.createElement("div");
+      d.id = "guirnalda"; d.setAttribute("aria-hidden", "true");
+      d.innerHTML = '<svg viewBox="0 0 ' + ANCHO + ' 20" preserveAspectRatio="xMidYMin slice">' + s + '</svg>';
+      header.appendChild(d);
+    }
+    // A la División no le aparece nada (a pedido de Guillermo). true / false, o null si todavía no se sabe; se recuerda en el
+    // aparato para que el adorno no aparezca y desaparezca al abrir.
+    var DIV_KEY = PROP_PREF + "FiestasDiv";
+    function sabida() { return currentUser === "ADMIN" || !miLegajo || divSabida === String(miLegajo); }
+    function esDiv() {
+      if (currentUser === "ADMIN" || !miLegajo) return false;
+      try {
+        if (sabida()) { localStorage.setItem(DIV_KEY, miLegajo + (divisionDoc ? ":1" : ":0")); return !!divisionDoc; }
+        var g = localStorage.getItem(DIV_KEY) || "";
+        return g === miLegajo + ":1" ? true : g === miLegajo + ":0" ? false : null;
+      } catch (e) { return sabida() ? !!divisionDoc : null; }
+    }
+    function adorno() { document.body.classList.toggle("fiestas", ahora() < ADORNO_HASTA && esDiv() === false); }
+    // Saludo
+    var T = { T: "#fff,#1f2937", N: "#018962,#fff", E: "#2253b4,#fff", MS: "#fda3ff,#1f2937", TE: "#b6dc8f,#1f2937", T3: "#ffd966,#1f2937", X: "#864ba0,#fff", MD: "#f79646,#1f2937", F: "#df7272,#1f2937", E1: "#5dc8c0,#1f2937" };
+    var abiertoT = 0, previa = false;
+    function abrir(comoPrevia) {
+      previa = comoPrevia === true; abiertoT = Date.now();
+      var me = miPersona(), nom = (me && me.p.name) || "";
+      try { nom = nom || localStorage.getItem("cajYoNombre") || ""; } catch (e) {}
+      var pila = (String(nom).split(",")[1] || "").trim().split(/\s+/)[0];   // solo el nombre de pila, si está
+      document.getElementById("navidadTit").textContent = "¡Feliz Navidad" + (pila && currentUser !== "ADMIN" ? ", " + pila.charAt(0).toUpperCase() + pila.slice(1).toLowerCase() : "") + "!";
+      var k = 0;
+      document.getElementById("navArbol").innerHTML = '<svg class="estre" viewBox="0 0 24 24"><path fill="#fb923c" d="M12 1.500l3.100 6.800 7.400.8-5.500 5 1.500 7.300L12 17.700l-6.500 3.700L7 14.100l-5.500-5 7.400-.8z"/></svg>' +
+        ["N", "F TE", "MD N X", "TE F E1 N", "N MS TE F T"].map(function (f) {
+          return '<div class="fila">' + f.split(" ").map(function (c) { var q = T[c].split(","); return '<i style="--n:' + (k++) + ';background:' + q[0] + ';color:' + q[1] + '">' + c + '</i>'; }).join("") + '</div>';
+        }).join("") + '<div class="tronco"></div>';
+      ov.querySelectorAll(".copo").forEach(function (e) { e.remove(); });
+      for (var i = 0; i < 45; i++) {
+        var c = document.createElement("span"), t = 2 + Math.random() * 5, dur = 6 + Math.random() * 8;
+        c.className = "copo";
+        c.style.cssText = "left:" + Math.random() * 100 + "%;width:" + t + "px;height:" + t + "px;opacity:" + (.35 + Math.random() * .5) + ";animation-duration:" + dur + "s;animation-delay:-" + Math.random() * dur + "s";
+        c.style.setProperty("--viento", (Math.random() * 60 - 30) + "px");
+        ov.appendChild(c);
+      }
+      ov.classList.add("open");
+    }
+    function visto() { try { return !!localStorage.getItem(VISTO); } catch (e) { return false; } }
+    function toca() { var a = ahora(); return a >= DESDE && a < HASTA && !visto(); }
+    function revisar() {
+      adorno();
+      if (ov.classList.contains("open")) { if (!previa && (esDiv() || ahora() >= HASTA)) cerrar(); return; }   // si quedó abierto, el 26 se va solo
+      if (!toca() || esDiv() !== false) return;
+      window.__cartelYa = 1;   // es el cartel de esta apertura: las novedades salen las próximas veces
+      if (document.hidden || document.querySelector(".open") || document.getElementById("logoNovedad")) return;   // espera a que no haya nada abierto
+      if (!desdeCuando) desdeCuando = Date.now();
+      if (Date.now() - desdeCuando < (miPersona() && sabida() ? 1000 : 5000)) return;   // da tiempo a que lleguen los turnos (para saludar por el nombre)
+      abrir();
+    }
+    function cerrar() {
+      ov.classList.remove("open");
+      ov.querySelectorAll(".copo").forEach(function (e) { e.remove(); });
+    }
+    // Se cierra con el botón o tocando en cualquier parte (después de 2 segundos, para que un toque sin querer no lo tape)
+    ov.addEventListener("click", function (e) {
+      if (e.target.id !== "closeNavidad" && Date.now() - abiertoT < 2000) return;
+      if (toca() && !previa) try { localStorage.setItem(VISTO, "1"); } catch (err) {}   // verlo desde el ☰ no cuenta
+      cerrar();
+    });
+    window.verNavidad = function () { abrir(true); };
+    revisar();
+    setInterval(revisar, 1000);
+  })();
   </script>
   <!-- Firma del autor: Ctrl (o Alt) + 1318 en la PC; en el celular, mantener apretado el logo 3 s y escribir 1318 -->
   <style>

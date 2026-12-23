@@ -4270,7 +4270,7 @@
     }
     // División (ver "DIVISIÓN" más abajo)
     const DIV_COLLECTION = "division_cajeros";
-    let divisionDoc = null, divUnsub = null, divLeg = "", divListUnsub = null;
+    let divisionDoc = null, divSabida = "", divUnsub = null, divLeg = "", divListUnsub = null;
     const divisionDocs = {};   // (admin) legajo / inv-código -> datos
     // PED_REF["pi:di"] = día (0-based) del pedido de franco que ofrece ese día
     let PED_REF = {};
@@ -9760,6 +9760,7 @@
       divLeg = String(miLegajo);
       divUnsub = fbDb.collection(DIV_COLLECTION).doc(divLeg).onSnapshot(d => {
         divisionDoc = d.exists ? d.data() : null;
+        divSabida = divLeg;   // ya se sabe si este legajo es de la División
         setDivisionUI();
         if (!divisionDoc) { soltarEditsAjenos(); novedadDirigido(); } else revisarSinPublicar();
         try { revisarPush(); } catch (e) { console.warn(e); }
@@ -9767,7 +9768,7 @@
     }
     function stopDivision() {
       if (divUnsub) { divUnsub(); divUnsub = null; }
-      divLeg = "";
+      divLeg = ""; divSabida = "";
       if (divisionDoc) { divisionDoc = null; setDivisionUI(); }
     }
     // Cambios sin publicar (a pedido de Guillermo, 20/12): al abrir la app (o al volver tras 30 min sin usarla), si la División
@@ -13490,8 +13491,8 @@
       body.fiestas .gorrito { display: block; position: absolute; left: -7px; top: -12px; width: 24px; height: 19.5px; z-index: 1; }
     }
     #guirnalda svg, .gorrito svg { display: block; width: 100%; height: 100%; overflow: visible; }
-    /* Titila medio minuto al abrir y queda prendida (para no gastar batería) */
-    #guirnalda .foco { animation: focoTitila 1.8s ease-in-out 16; }
+    /* Titila 5 veces al abrir y queda prendida (a pedido de Guillermo: más puede molestar) */
+    #guirnalda .foco { animation: focoTitila 1.8s ease-in-out 5; }
     #guirnalda .f1 { animation-delay: .45s; } #guirnalda .f2 { animation-delay: .9s; } #guirnalda .f3 { animation-delay: 1.35s; }
     @keyframes focoTitila { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
     /* Saludo de Navidad */
@@ -13558,10 +13559,24 @@
       d.innerHTML = '<svg viewBox="0 0 ' + ANCHO + ' 20" preserveAspectRatio="xMidYMin slice">' + s + '</svg>';
       header.appendChild(d);
     }
-    function adorno() { document.body.classList.toggle("fiestas", ahora() < ADORNO_HASTA); }
+    // A la División no le aparece nada (a pedido de Guillermo). true / false, o null si todavía no se sabe; se recuerda en el
+    // aparato para que el adorno no aparezca y desaparezca al abrir.
+    var DIV_KEY = PROP_PREF + "FiestasDiv";
+    function sabida() { return currentUser === "ADMIN" || !miLegajo || divSabida === String(miLegajo); }
+    function esDiv() {
+      if (currentUser === "ADMIN" || !miLegajo) return false;
+      try {
+        if (sabida()) { localStorage.setItem(DIV_KEY, miLegajo + (divisionDoc ? ":1" : ":0")); return !!divisionDoc; }
+        var g = localStorage.getItem(DIV_KEY) || "";
+        return g === miLegajo + ":1" ? true : g === miLegajo + ":0" ? false : null;
+      } catch (e) { return sabida() ? !!divisionDoc : null; }
+    }
+    function adorno() { document.body.classList.toggle("fiestas", ahora() < ADORNO_HASTA && esDiv() === false); }
     // Saludo
     var T = { T: "#fff,#1f2937", N: "#018962,#fff", E: "#2253b4,#fff", MS: "#fda3ff,#1f2937", TE: "#b6dc8f,#1f2937", T3: "#ffd966,#1f2937", X: "#864ba0,#fff", MD: "#f79646,#1f2937", F: "#df7272,#1f2937", E1: "#5dc8c0,#1f2937" };
-    function abrir() {
+    var abiertoT = 0, previa = false;
+    function abrir(comoPrevia) {
+      previa = comoPrevia === true; abiertoT = Date.now();
       var me = miPersona(), nom = (me && me.p.name) || "";
       try { nom = nom || localStorage.getItem("cajYoNombre") || ""; } catch (e) {}
       var pila = (String(nom).split(",")[1] || "").trim().split(/\s+/)[0];   // solo el nombre de pila, si está
@@ -13585,19 +13600,25 @@
     function toca() { var a = ahora(); return a >= DESDE && a < HASTA && !visto(); }
     function revisar() {
       adorno();
-      if (!toca()) return;
+      if (ov.classList.contains("open")) { if (!previa && (esDiv() || ahora() >= HASTA)) cerrar(); return; }   // si quedó abierto, el 26 se va solo
+      if (!toca() || esDiv() !== false) return;
       window.__cartelYa = 1;   // es el cartel de esta apertura: las novedades salen las próximas veces
       if (document.hidden || document.querySelector(".open") || document.getElementById("logoNovedad")) return;   // espera a que no haya nada abierto
       if (!desdeCuando) desdeCuando = Date.now();
-      if (Date.now() - desdeCuando < (miPersona() ? 1000 : 5000)) return;   // da tiempo a que lleguen los turnos (para saludar por el nombre)
+      if (Date.now() - desdeCuando < (miPersona() && sabida() ? 1000 : 5000)) return;   // da tiempo a que lleguen los turnos (para saludar por el nombre)
       abrir();
     }
-    document.getElementById("closeNavidad").addEventListener("click", function () {
-      if (toca()) try { localStorage.setItem(VISTO, "1"); } catch (e) {}   // verlo antes desde el ☰ no cuenta
+    function cerrar() {
       ov.classList.remove("open");
       ov.querySelectorAll(".copo").forEach(function (e) { e.remove(); });
+    }
+    // Se cierra con el botón o tocando en cualquier parte (después de 2 segundos, para que un toque sin querer no lo tape)
+    ov.addEventListener("click", function (e) {
+      if (e.target.id !== "closeNavidad" && Date.now() - abiertoT < 2000) return;
+      if (toca() && !previa) try { localStorage.setItem(VISTO, "1"); } catch (err) {}   // verlo desde el ☰ no cuenta
+      cerrar();
     });
-    window.verNavidad = abrir;
+    window.verNavidad = function () { abrir(true); };
     revisar();
     setInterval(revisar, 1000);
   })();

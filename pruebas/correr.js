@@ -3001,7 +3001,11 @@ function chequear(nombre, cond, detalle) {
       chequear("desde el 24 a las 10:00 sale el saludo, por el nombre", n2.saludo && n2.tit === "¡Feliz Navidad, Ana!", n2);
       const pcAd = await (async () => { await NAV.setViewportSize({ width: 1300, height: 800 }); const v = await NAV.evaluate(() => getComputedStyle(document.getElementById("guirnalda")).display); await NAV.setViewportSize({ width: 400, height: 820 }); return v; })();
       chequear("en la PC no hay adorno", pcAd === "none", pcAd);
-      await NAV.click("#closeNavidad");
+      // Si cierra la app sin tocar nada, vuelve a salir; tocando en cualquier parte (no solo el botón) se cierra
+      const nR = await en("2026-12-24T11:00:00-03:00");
+      await NAV.mouse.click(200, 30); await wait(300);
+      const nT = await NAV.evaluate(() => document.getElementById("navidadOverlay").classList.contains("open"));
+      chequear("si no lo cerró, vuelve a salir; tocando en cualquier parte se cierra", nR.saludo && !nT, { nR, nT });
       const n3 = await en("2026-12-25T23:59:00-03:00");
       chequear("visto una vez, no se repite", !n3.saludo, n3);
       await NAV.evaluate(() => localStorage.removeItem(PROP_PREF + "Navidad2026"));
@@ -3012,6 +3016,20 @@ function chequear(nombre, cond, detalle) {
       const n6 = await en("2027-01-02T11:00:00-03:00");
       chequear("el 2 de enero a las 11:00 se va el adorno", !n6.adorno && !n6.saludo, n6);
       await NAV.close();
+      // A la División, ni el saludo ni el adorno
+      const DIVC = "division_" + APP; be.st[DIVC] = be.st[DIVC] || {};
+      const habia = Object.keys(be.st[DIVC]), libreN = DE_PRUEBA.find(id => !(be.st["legajos_" + APP] || {})[id] && !habia.includes(id));
+      const ND = await celularSinSaludo(browser, URL, "uNavDiv", null, errores, { tactil: true });
+      await ND.addInitScript(() => { window.__HOY = Date.parse("2026-12-24T12:00:00-03:00"); });
+      await ND.evaluate(([k, v]) => localStorage.setItem(k, v), [YOKEY, libreN]);
+      const mirar = async () => { await ND.reload(); await wait(8000); return ND.evaluate(() => ({ leg: miLegajo, div: soyDivision(), saludo: document.getElementById("navidadOverlay").classList.contains("open"), adorno: document.body.classList.contains("fiestas") })); };
+      const d1 = await mirar();
+      chequear("un cajero registrado ve el saludo y el adorno", !!libreN && d1.leg === libreN && d1.saludo && d1.adorno, d1);
+      be.st[DIVC][libreN] = { name: "Prueba", etapa: 3 };
+      const d2 = await mirar();
+      chequear("a la División no le aparece nada", d2.div && !d2.saludo && !d2.adorno, d2);
+      delete be.st[DIVC][libreN];
+      await ND.close();
     }
 
     console.log("");

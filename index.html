@@ -13693,6 +13693,101 @@
       cerrar();
     });
     window.verNavidad = function () { abrir(true); };
+    window.fiestasEsDiv = esDiv;   // lo usa el saludo de Feliz 2027
+    revisar();
+    setInterval(revisar, 1000);
+  })();
+  </script>
+  <!-- Saludo de Feliz 2027 (a pedido de Guillermo, 25/12): del 31/12 a las 10:00 al 1/1 a las 23:59, una vez por aparato. Va con el bloque de Fiestas
+       (usa fiestasEsDiv): después del 2/1/2027 se borran juntos. -->
+  <style>
+    #anioOverlay { z-index: 3000; background: #1f1a24; overflow: hidden; padding: 12px; }
+    #anioOverlay .an-caja { position: relative; z-index: 1; width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; text-align: center; color: #fff; padding: 4px 8px; box-sizing: border-box; }
+    .an-num { display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; max-width: 350px; margin: 0 auto; }
+    .an-num i { font-style: normal; font-weight: 700; font-size: 10px; aspect-ratio: 1 / 1.150; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      animation: anPrende .45s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(var(--n) * 28ms); }
+    @keyframes anPrende { from { transform: scale(.2); opacity: 0; } }
+    #anioOverlay h2 { font-size: 32px; line-height: 1.15; margin: 24px 0 16px; font-weight: 800; text-wrap: balance; }
+    #anioOverlay .nav-ticket .cambio span + b + span { background: #018962; }
+    #anioOverlay p { font-size: 17px; line-height: 1.45; margin: 18px auto 20px; max-width: 320px; text-wrap: balance; }
+    #closeAnio { border: 0; border-radius: 12px; padding: 13px 30px; background: #c2410c; color: #fff; font-size: 17px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    #anioOverlay .an-chispa { position: absolute; width: 22px; height: 4px; margin: -2px 0 0; border-radius: 4px; pointer-events: none; transform-origin: 0 50%; animation: anEstalla 1.9s cubic-bezier(.1,.7,.3,1) both; }
+    @keyframes anEstalla { 0% { transform: rotate(var(--g)) translateX(0) scaleX(.2); opacity: 0; } 8% { opacity: 1; } 65% { opacity: 1; } 100% { transform: rotate(var(--g)) translateX(var(--r)) scaleX(.5); opacity: 0; } }
+    @media (max-height: 640px) { #anioOverlay h2 { font-size: 27px; margin: 14px 0 10px; } #anioOverlay p { font-size: 15px; margin: 12px auto; } .an-num { max-width: 290px; } }
+    @media (prefers-reduced-motion: reduce) { .an-num i { animation: none; } }
+  </style>
+  <div class="palette-overlay" id="anioOverlay" role="dialog" aria-modal="true" aria-labelledby="anioTit"><div class="an-caja">
+    <div class="an-num" id="anNum" aria-hidden="true"></div>
+    <h2 id="anioTit">¡Feliz 2027!</h2>
+    <div class="nav-ticket"><div class="nro">Cambio Nº 2027</div><div class="cambio"><span>Año viejo</span><b>→</b><span>Año nuevo</span></div></div>
+    <p>Que el año nuevo te traiga buenos turnos, mejores francos y mucho tiempo con los tuyos.</p>
+    <button type="button" id="closeAnio">¡Feliz año!</button>
+  </div></div>
+  <script>
+  (function () {
+    var DESDE = Date.parse("2026-12-31T10:00:00-03:00"), HASTA = Date.parse("2027-01-02T00:00:00-03:00"), VISTO = PROP_PREF + "Anio2027";
+    var ov = document.getElementById("anioOverlay"), abiertoT = 0, previa = false, desdeCuando = 0, fuegosT = null;
+    var DIG = { 2: "111001111100111", 0: "111101101101111", 7: "111001001001001" };
+    var T = ["T#fff#1f2937", "N#018962#fff", "TE#b6dc8f#1f2937", "MD#f79646#1f2937", "MS#fda3ff#1f2937", "X#864ba0#fff", "F#df7272#1f2937", "E1#5dc8c0#1f2937"];
+    function ahora() { return hoyFecha().getTime(); }
+    function limpiar() { clearTimeout(fuegosT); ov.querySelectorAll(".an-chispa").forEach(function (e) { e.remove(); }); }
+    function fuegos(quedan) {
+      if (!ov.classList.contains("open") || !quedan) return;
+      var col = ["#fb923c", "#4ade80", "#c084fc", "#f472b6", "#ffffff"], a = col[quedan % 5], x = 8 + Math.random() * 84, y = 6 + Math.random() * 16, r = 60 + Math.random() * 60;
+      for (var i = 0; i < 30; i++) {
+        var e = document.createElement("span");
+        e.className = "an-chispa";
+        e.style.cssText = "left:" + x + "%;top:" + y + "%;background:" + (i % 2 ? a : "#fff");
+        e.style.setProperty("--g", i * 12 + "deg"); e.style.setProperty("--r", r * (i % 2 ? 1 : .55) + "px");
+        e.addEventListener("animationend", function () { this.remove(); });
+        ov.appendChild(e);
+      }
+      fuegosT = setTimeout(function () { fuegos(quedan - 1); }, 350 + Math.random() * 350);
+    }
+    function abrir(comoPrevia) {
+      previa = comoPrevia === true; abiertoT = Date.now();
+      var me = miPersona(), nom = (me && me.p.name) || "";
+      try { nom = nom || localStorage.getItem("cajYoNombre") || ""; } catch (e) {}
+      var pila = (String(nom).split(",")[1] || "").trim().split(/\s+/)[0];   // solo el nombre de pila, si está
+      document.getElementById("anioTit").textContent = "¡Feliz 2027" + (pila && currentUser !== "ADMIN" ? ", " + pila.charAt(0).toUpperCase() + pila.slice(1).toLowerCase() : "") + "!";
+      var h = "", k = 0;
+      for (var f = 0; f < 5; f++) "2027".split("").forEach(function (d, i) {
+        for (var c = 0; c < 3; c++) if (DIG[d][f * 3 + c] === "1") {
+          var q = T[(k * 3 + f) % T.length].split("#");
+          h += '<i style="grid-area:' + (f + 1) + "/" + (i * 4 + c + 1) + ";--n:" + k++ + ";background:#" + q[1] + ";color:#" + q[2] + '">' + q[0] + "</i>";
+        }
+      });
+      document.getElementById("anNum").innerHTML = h;
+      limpiar();
+      ov.classList.add("open");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) fuegosT = setTimeout(function () { fuegos(18); }, 900);
+    }
+    function toca() { var a = ahora(); try { return a >= DESDE && a < HASTA && !localStorage.getItem(VISTO); } catch (e) { return false; } }
+    function cerrar() { ov.classList.remove("open"); limpiar(); }
+    function revisar() {
+      if (ov.classList.contains("open")) { if (!previa && (fiestasEsDiv() || ahora() >= HASTA)) cerrar(); return; }
+      if (!toca() || fiestasEsDiv() !== false) return;
+      window.__cartelYa = 1;   // es el cartel de esta apertura: los demás (también el de enero) salen las próximas veces
+      if (document.hidden || document.querySelector(".open") || document.getElementById("logoNovedad")) return;
+      if (!desdeCuando) desdeCuando = Date.now();
+      if (Date.now() - desdeCuando < (miPersona() ? 1000 : 5000)) return;   // da tiempo a que lleguen los turnos (para saludar por el nombre)
+      abrir();
+    }
+    // Se cierra con el botón o tocando en cualquier parte (después de 2 segundos)
+    ov.addEventListener("click", function (e) {
+      if (e.target.id !== "closeAnio" && Date.now() - abiertoT < 2000) return;
+      if (!previa) try { localStorage.setItem(VISTO, "1"); } catch (err) {}   // verlo desde el ☰ no cuenta
+      cerrar();
+    });
+    // El admin lo ve antes: ☰ → "👁 Ver el saludo de Feliz 2027" (aparte de "Ver la última novedad", que muestra el anuncio de enero)
+    var lista = document.getElementById("adminMenuList");
+    if (lista && ahora() < HASTA) {
+      var b = document.createElement("button");
+      b.type = "button"; b.id = "btnVerAnio"; b.className = "json-btn"; b.textContent = "👁 Ver el saludo de Feliz 2027";
+      b.addEventListener("click", function () { document.getElementById("adminMenuOverlay").classList.remove("open"); abrir(true); });
+      lista.appendChild(b);
+    }
+    window.verAnio = function () { abrir(true); };
     revisar();
     setInterval(revisar, 1000);
   })();

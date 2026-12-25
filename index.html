@@ -7397,7 +7397,7 @@
     }
     // El admin ve la ÚLTIMA novedad cuando quiera: ☰ → "👁 Ver la última novedad" (a pedido de Guillermo, 17/12).
     // Al hacer un cartel de novedad nuevo, cambiar ULTIMA_NOVEDAD para que apunte al nuevo.
-    var ULTIMA_NOVEDAD = () => window.verNavidad();   // saludo de Navidad (23/12); antes: document.getElementById("pushOverlay").classList.add("open") (18/12)
+    var ULTIMA_NOVEDAD = () => window.verEnero();   // anuncio de enero 2027 (25/12); antes: window.verNavidad() (23/12); antes: document.getElementById("pushOverlay").classList.add("open") (18/12)
     (function () {
       const lista = document.getElementById("adminMenuList");
       if (!lista) return;
@@ -13693,7 +13693,227 @@
       cerrar();
     });
     window.verNavidad = function () { abrir(true); };
+    window.fiestasEsDiv = esDiv;   // lo usa el saludo de Feliz 2027
     revisar();
+    setInterval(revisar, 1000);
+  })();
+  </script>
+  <!-- Saludo de Feliz 2027 (a pedido de Guillermo, 25/12): del 31/12 a las 10:00 al 1/1 a las 23:59, una vez por aparato. Va con el bloque de Fiestas
+       (usa fiestasEsDiv): después del 2/1/2027 se borran juntos. -->
+  <style>
+    #anioOverlay { z-index: 3000; background: #1f1a24; overflow: hidden; padding: 12px; }
+    #anioOverlay .an-caja { position: relative; z-index: 1; width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; text-align: center; color: #fff; padding: 4px 8px; box-sizing: border-box; }
+    .an-num { display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; max-width: 350px; margin: 0 auto; }
+    .an-num i { font-style: normal; font-weight: 700; font-size: 10px; aspect-ratio: 1 / 1.150; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      animation: anPrende .45s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(var(--n) * 28ms); }
+    @keyframes anPrende { from { transform: scale(.2); opacity: 0; } }
+    #anioOverlay h2 { font-size: 32px; line-height: 1.15; margin: 24px 0 16px; font-weight: 800; text-wrap: balance; }
+    #anioOverlay .nav-ticket .cambio span + b + span { background: #018962; }
+    #anioOverlay p { font-size: 17px; line-height: 1.45; margin: 18px auto 20px; max-width: 320px; text-wrap: balance; }
+    #closeAnio { border: 0; border-radius: 12px; padding: 13px 30px; background: #c2410c; color: #fff; font-size: 17px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    #anioOverlay .an-chispa { position: absolute; width: 22px; height: 4px; margin: -2px 0 0; border-radius: 4px; pointer-events: none; transform-origin: 0 50%; animation: anEstalla 1.9s cubic-bezier(.1,.7,.3,1) both; }
+    @keyframes anEstalla { 0% { transform: rotate(var(--g)) translateX(0) scaleX(.2); opacity: 0; } 8% { opacity: 1; } 65% { opacity: 1; } 100% { transform: rotate(var(--g)) translateX(var(--r)) scaleX(.5); opacity: 0; } }
+    @media (max-height: 640px) { #anioOverlay h2 { font-size: 27px; margin: 14px 0 10px; } #anioOverlay p { font-size: 15px; margin: 12px auto; } .an-num { max-width: 290px; } }
+    @media (prefers-reduced-motion: reduce) { .an-num i { animation: none; } }
+  </style>
+  <div class="palette-overlay" id="anioOverlay" role="dialog" aria-modal="true" aria-labelledby="anioTit"><div class="an-caja">
+    <div class="an-num" id="anNum" aria-hidden="true"></div>
+    <h2 id="anioTit">¡Feliz 2027!</h2>
+    <div class="nav-ticket"><div class="nro">Cambio Nº 2027</div><div class="cambio"><span>Año viejo</span><b>→</b><span>Año nuevo</span></div></div>
+    <p>Que el año nuevo te traiga buenos turnos, mejores francos y mucho tiempo con los tuyos.</p>
+    <button type="button" id="closeAnio">¡Feliz año!</button>
+  </div></div>
+  <script>
+  (function () {
+    var DESDE = Date.parse("2026-12-31T10:00:00-03:00"), HASTA = Date.parse("2027-01-02T00:00:00-03:00"), VISTO = PROP_PREF + "Anio2027";
+    var ov = document.getElementById("anioOverlay"), abiertoT = 0, previa = false, desdeCuando = 0, fuegosT = null;
+    var DIG = { 2: "111001111100111", 0: "111101101101111", 7: "111001001001001" };
+    var T = ["T#fff#1f2937", "N#018962#fff", "TE#b6dc8f#1f2937", "MD#f79646#1f2937", "MS#fda3ff#1f2937", "X#864ba0#fff", "F#df7272#1f2937", "E1#5dc8c0#1f2937"];
+    function ahora() { return hoyFecha().getTime(); }
+    function limpiar() { clearTimeout(fuegosT); ov.querySelectorAll(".an-chispa").forEach(function (e) { e.remove(); }); }
+    function fuegos(quedan) {
+      if (!ov.classList.contains("open") || !quedan) return;
+      var col = ["#fb923c", "#4ade80", "#c084fc", "#f472b6", "#ffffff"], a = col[quedan % 5], x = 8 + Math.random() * 84, y = 6 + Math.random() * 16, r = 60 + Math.random() * 60;
+      for (var i = 0; i < 30; i++) {
+        var e = document.createElement("span");
+        e.className = "an-chispa";
+        e.style.cssText = "left:" + x + "%;top:" + y + "%;background:" + (i % 2 ? a : "#fff");
+        e.style.setProperty("--g", i * 12 + "deg"); e.style.setProperty("--r", r * (i % 2 ? 1 : .55) + "px");
+        e.addEventListener("animationend", function () { this.remove(); });
+        ov.appendChild(e);
+      }
+      fuegosT = setTimeout(function () { fuegos(quedan - 1); }, 350 + Math.random() * 350);
+    }
+    function abrir(comoPrevia) {
+      previa = comoPrevia === true; abiertoT = Date.now();
+      var me = miPersona(), nom = (me && me.p.name) || "";
+      try { nom = nom || localStorage.getItem("cajYoNombre") || ""; } catch (e) {}
+      var pila = (String(nom).split(",")[1] || "").trim().split(/\s+/)[0];   // solo el nombre de pila, si está
+      document.getElementById("anioTit").textContent = "¡Feliz 2027" + (pila && currentUser !== "ADMIN" ? ", " + pila.charAt(0).toUpperCase() + pila.slice(1).toLowerCase() : "") + "!";
+      var h = "", k = 0;
+      for (var f = 0; f < 5; f++) "2027".split("").forEach(function (d, i) {
+        for (var c = 0; c < 3; c++) if (DIG[d][f * 3 + c] === "1") {
+          var q = T[(k * 3 + f) % T.length].split("#");
+          h += '<i style="grid-area:' + (f + 1) + "/" + (i * 4 + c + 1) + ";--n:" + k++ + ";background:#" + q[1] + ";color:#" + q[2] + '">' + q[0] + "</i>";
+        }
+      });
+      document.getElementById("anNum").innerHTML = h;
+      limpiar();
+      ov.classList.add("open");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) fuegosT = setTimeout(function () { fuegos(18); }, 900);
+    }
+    function toca() { var a = ahora(); try { return a >= DESDE && a < HASTA && !localStorage.getItem(VISTO); } catch (e) { return false; } }
+    function cerrar() { ov.classList.remove("open"); limpiar(); }
+    function revisar() {
+      if (ov.classList.contains("open")) { if (!previa && (fiestasEsDiv() || ahora() >= HASTA)) cerrar(); return; }
+      if (!toca() || fiestasEsDiv() !== false) return;
+      window.__cartelYa = 1;   // es el cartel de esta apertura: los demás (también el de enero) salen las próximas veces
+      if (document.hidden || document.querySelector(".open") || document.getElementById("logoNovedad")) return;
+      if (!desdeCuando) desdeCuando = Date.now();
+      if (Date.now() - desdeCuando < (miPersona() ? 1000 : 5000)) return;   // da tiempo a que lleguen los turnos (para saludar por el nombre)
+      abrir();
+    }
+    // Se cierra con el botón o tocando en cualquier parte (después de 2 segundos)
+    ov.addEventListener("click", function (e) {
+      if (e.target.id !== "closeAnio" && Date.now() - abiertoT < 2000) return;
+      if (!previa) try { localStorage.setItem(VISTO, "1"); } catch (err) {}   // verlo desde el ☰ no cuenta
+      cerrar();
+    });
+    // El admin lo ve antes: ☰ → "👁 Ver el saludo de Feliz 2027" (aparte de "Ver la última novedad", que muestra el anuncio de enero)
+    var lista = document.getElementById("adminMenuList");
+    if (lista && ahora() < HASTA) {
+      var b = document.createElement("button");
+      b.type = "button"; b.id = "btnVerAnio"; b.className = "json-btn"; b.textContent = "👁 Ver el saludo de Feliz 2027";
+      b.addEventListener("click", function () { document.getElementById("adminMenuOverlay").classList.remove("open"); abrir(true); });
+      lista.appendChild(b);
+    }
+    window.verAnio = function () { abrir(true); };
+    revisar();
+    setInterval(revisar, 1000);
+  })();
+  </script>
+  <!-- Anuncio de enero 2027 (a pedido de Guillermo, 25/12): sale solo cuando enero está subido (↑ JSON), una vez por aparato y hasta el 15/1.
+       Después del 15/1/2027 no hace nada: se puede borrar este bloque entero (y cambiar la línea de ULTIMA_NOVEDAD). -->
+  <style>
+    #eneroOverlay { z-index: 3000; background: rgba(28,25,23,.72); padding: 16px; }
+    #eneroOverlay .en-caja { position: relative; width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fff; color: #292524; border-radius: 18px; box-sizing: border-box; }
+    #eneroOverlay .en-foto { display: block; width: 100%; height: 250px; background: #7a4a30; }
+    #eneroOverlay .en-txt { padding: 18px 22px 22px; }
+    #eneroOverlay h2 { font-size: 27px; line-height: 1.12; margin: 0 0 8px; font-weight: 800; text-wrap: balance; }
+    #eneroOverlay p { font-size: 16px; line-height: 1.4; margin: 0; color: #44403c; }
+    #eneroOverlay .en-op { border-top: 1px solid #e7e5e4; padding: 11px 0; }
+    #eneroOverlay .en-op:first-of-type { margin-top: 13px; }
+    #eneroOverlay .en-op b { display: block; font-size: 17px; color: #292524; margin-bottom: 2px; }
+    #eneroOverlay .en-op p { font-size: 15px; }
+    #eneroOverlay .en-bot { display: grid; gap: 9px; margin-top: 6px; }
+    #eneroOverlay .en-bot button { border: 2px solid #c2410c; border-radius: 12px; padding: 13px 12px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; background: #fff; color: #c2410c; }
+    #eneroOverlay .en-bot #eneroVer { background: #c2410c; color: #fff; }
+    #closeEnero { position: absolute; right: 10px; top: 10px; width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(28,25,23,.6); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; z-index: 1; }
+    #eneroOverlay .en-lancha { animation: enLancha 1.6s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes enLancha { from { transform: translateX(-150px); } }
+    @media (max-width: 760px) {
+      #eneroOverlay { padding: 0; background: #fff; }
+      #eneroOverlay .en-caja { max-width: none; height: 100%; border-radius: 0; display: flex; flex-direction: column; }
+      #eneroOverlay .en-foto { flex: none; height: min(66vw, 46vh); }
+      #eneroOverlay .en-txt { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+      #closeEnero { top: calc(10px + env(safe-area-inset-top)); }
+    }
+    @media (max-width: 760px) and (max-height: 680px) {
+      #eneroOverlay .en-foto { height: min(58vw, 32vh); } #eneroOverlay h2 { font-size: 24px; } #eneroOverlay .en-txt { padding: 14px 18px 14px; }
+      #eneroOverlay .en-op { padding: 8px 0; } #eneroOverlay .en-bot button { padding: 11px; }
+    }
+    @media (max-width: 760px) and (min-height: 800px) {
+      #eneroOverlay h2 { font-size: 30px; } #eneroOverlay p { font-size: 18px; } #eneroOverlay .en-op b { font-size: 19px; } #eneroOverlay .en-op p { font-size: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { #eneroOverlay .en-lancha { animation: none; } }
+  </style>
+  <div class="palette-overlay" id="eneroOverlay" role="dialog" aria-modal="true" aria-labelledby="eneroTit"><div class="en-caja">
+    <button type="button" id="closeEnero" aria-label="Cerrar">×</button>
+    <svg class="en-foto" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Atardecer en el Delta del Tigre: una lancha colectiva pasa frente a una casa isleña con muelle">
+      <defs>
+        <linearGradient id="enCielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4560"/><stop offset=".5" stop-color="#d0694a"/><stop offset="1" stop-color="#f6b68a"/></linearGradient>
+        <linearGradient id="enRio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98560"/><stop offset=".35" stop-color="#96603f"/><stop offset="1" stop-color="#5f3a27"/></linearGradient>
+        <g id="enSauce"><path d="M-3 0C-1-24-5-44 0-62l5 0C3-42 5-22 6 0z" fill="#3f2a1e"/><path d="M0-88C-30-90-46-66-44-30c3-10 5-14 8-17 0 14 1 24 3 34 3-14 5-24 9-31 1 12 2 22 5 31 3-13 5-22 8-29 2 10 4 18 7 27 3-11 4-19 8-26 2 9 4 17 7 24 2-10 3-18 6-25 3 8 6 15 10 20 1-11 1-18 3-25 3 4 6 8 9 15C42-64 28-87 0-88z"/></g>
+        <g id="enPalma"><path d="M-2 0C0-24-3-44 0-66l4 0C2-44 4-24 4 0z" fill="#3f2a1e"/><path d="M2-66c-10-12-24-12-32 0 12-5 20-4 28 2-14 0-22 8-22 22 6-12 14-18 24-20 2 6 8 10 10 24 6-14 2-22-6-26 10 0 18 4 24 14 0-14-10-20-22-18 6-6 14-8 26-4-8-12-22-10-30 6z"/></g>
+      </defs>
+      <rect y="-200" width="400" height="201" fill="#6b4560"/><rect width="400" height="150" fill="url(#enCielo)"/>
+      <circle cx="262" cy="112" r="25" fill="#ffe3cb"/>
+      <path d="M0 124c18-9 30-6 44-12 20-8 34 2 52-3 20-6 34 4 54 1 22-4 38 5 60 2 24-4 40 4 62 0 24-5 42 3 64-3 24-7 42 1 64-5v48H0z" fill="#5a5a3c"/>
+      <rect y="146" width="400" height="116" fill="url(#enRio)"/>
+      <g fill="#ffd9b8" opacity=".75"><rect x="238" y="151" width="48" height="2.500" rx="1"/><rect x="246" y="158" width="34" height="2.500" rx="1"/><rect x="234" y="166" width="44" height="2.500" rx="1"/><rect x="250" y="175" width="26" height="2.500" rx="1"/></g>
+      <path d="M0 132c40-6 92-5 136 4 16 4 26 9 34 16-50 7-110 8-170 6z" fill="#34452a"/>
+      <path d="M400 128c-30-3-56 4-74 14-6 4-10 7-12 11 28 5 56 6 86 5z" fill="#34452a"/>
+      <use href="#enPalma" x="0" y="0" transform="translate(22 136) scale(1.150)" fill="#3f5a30"/>
+      <use href="#enSauce" transform="translate(362 146) scale(1.200)" fill="#46622f"/>
+      <use href="#enSauce" transform="translate(150 142) scale(.8)" fill="#4d6b34"/>
+      <!-- casa isleña sobre pilotes, con galería y muelle -->
+      <g stroke="#3a261a" stroke-width="3"><path d="M50 118v26M70 118v28M92 118v28M114 118v28"/></g>
+      <rect x="44" y="84" width="58" height="34" fill="#e8d3b8"/><path d="M44 92h58M44 100h58M44 108h58" stroke="#cdb291" stroke-width="1"/>
+      <rect x="54" y="92" width="13" height="14" fill="#ffb066" stroke="#3f6b4a" stroke-width="2.500"/><rect x="80" y="91" width="13" height="27" fill="#3f6b4a"/>
+      <path d="M36 86l16-24h48l22 24z" fill="#9c3324"/><path d="M52 62h48l3 3H50z" fill="#7a2519"/>
+      <path d="M118 86v32" stroke="#f3e6d3" stroke-width="2.500"/><path d="M102 107h17M106 107v11M112 107v11" stroke="#f3e6d3" stroke-width="1.800"/>
+      <rect x="40" y="117" width="84" height="4" fill="#5d3e29"/>
+      <path d="M122 119l22 25" stroke="#5d3e29" stroke-width="4"/><path d="M140 144h54" stroke="#6f4b32" stroke-width="5"/><path d="M150 144v20M170 144v22M190 134v32" stroke="#4a3122" stroke-width="3.500"/>
+      <g fill="#c5281c"><circle cx="8" cy="128" r="3"/><circle cx="16" cy="133" r="2.600"/><circle cx="31" cy="130" r="3"/><circle cx="326" cy="140" r="2.800"/><circle cx="336" cy="135" r="3"/><circle cx="388" cy="134" r="3"/></g>
+      <!-- lancha colectiva -->
+      <g class="en-lancha">
+        <path d="M96 232c60 8 170 8 236 0l34 3c-70 12-230 12-300 2z" fill="#f3cfae" opacity=".55"/>
+        <path d="M86 203h232c14 0 26-3 36-8-5 17-15 29-30 38H104c-11-7-16-17-18-30z" fill="#7d3f1d"/>
+        <path d="M86 203h232c14 0 26-3 36-8l-3 9c-10 4-20 6-33 6H88z" fill="#f4e7d6"/>
+        <path d="M98 203v-25h190l20 25z" fill="#9a5426"/>
+        <g fill="#ffe0bd"><path d="M106 183h17v14h-17zM128 183h17v14h-17zM150 183h17v14h-17zM172 183h17v14h-17zM194 183h17v14h-17zM216 183h17v14h-17zM238 183h17v14h-17zM261 183h23l11 14h-34z"/></g>
+        <g fill="#4a2a18"><circle cx="115" cy="190" r="3.500"/><path d="M109 197c0-6 12-6 12 0z"/><circle cx="159" cy="190" r="3.500"/><path d="M153 197c0-6 12-6 12 0z"/><circle cx="203" cy="190" r="3.500"/><path d="M197 197c0-6 12-6 12 0z"/><circle cx="270" cy="190" r="3.500"/><path d="M264 197c0-6 12-6 12 0z"/></g>
+        <path d="M92 173h192c5 0 8 2 10 6H92z" fill="#f4e7d6"/>
+        <g><rect x="122" y="164" width="18" height="9" rx="1.500" fill="#3f6b4a"/><rect x="143" y="161" width="14" height="12" rx="1.500" fill="#b4532a"/><rect x="161" y="166" width="22" height="7" rx="1.500" fill="#6b4560"/></g>
+        <path d="M98 203v-38" stroke="#4a2a18" stroke-width="2"/><path d="M98 165h-19v4h19z" fill="#8fc1e3"/><path d="M98 169h-19v3.500h19z" fill="#fff"/><path d="M98 172.500h-19v4h19z" fill="#8fc1e3"/>
+        <text x="205" y="226" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" letter-spacing="2" fill="#f4e7d6">TIGRE · ENERO 2027</text>
+      </g>
+      <g stroke="#e0a985" stroke-width="2" stroke-linecap="round" opacity=".6"><path d="M18 184h30M340 180h34M8 214h22M368 218h26M150 250h40M280 253h26M40 247h34"/></g>
+    </svg>
+    <div class="en-txt">
+      <h2 id="eneroTit">Ya está publicada la programación de enero</h2>
+      <p>Mirá tus turnos. Si alguno no te queda bien, pedí el cambio con tiempo:</p>
+      <div class="en-op"><b>En el banco de cambios</b><p>Decís qué turno das y cuáles aceptás. Lo ven todos y te responde a quien le sirva.</p></div>
+      <div class="en-op"><b>A un compañero en particular</b><p>Tocá su turno en la grilla y mandale el pedido. Le llega solo a esa persona.</p></div>
+      <div class="en-bot"><button type="button" id="eneroVer">Ver mis turnos de enero</button><button type="button" id="eneroBanco">Ir al banco de cambios</button></div>
+    </div>
+  </div></div>
+  <script>
+  (function () {
+    var MES_AN = "2027-01", HASTA = Date.parse("2027-01-16T00:00:00-03:00"), VISTO = PROP_PREF + "Enero2027";
+    var ov = document.getElementById("eneroOverlay"), previa = false;
+    function visto() { try { return !!localStorage.getItem(VISTO); } catch (e) { return true; } }
+    // Solo a los cajeros que están en la programación de enero (ni el admin, ni la División, ni invitados)
+    function toca() {
+      if (currentUser === "ADMIN" || !miLegajo || hoyFecha().getTime() >= HASTA || visto()) return false;
+      if (divSabida !== String(miLegajo) || divisionDoc) return false;
+      var d = MES_DATA[MES_AN];
+      return !!(d && Array.isArray(d.people) && d.people.some(function (p) { return String(p.id) === String(miLegajo); }));
+    }
+    function revisar() {
+      if (window.__cartelYa || document.hidden || !toca()) return;   // un cartel por vez cada vez que se abre la app
+      if (document.querySelector(".open") || document.getElementById("logoNovedad")) return;   // espera a que no haya nada abierto
+      window.__cartelYa = 1; previa = false;
+      ov.classList.add("open");
+    }
+    function cerrar() {
+      if (!previa) try { localStorage.setItem(VISTO, "1"); } catch (e) {}   // verlo desde el ☰ no cuenta
+      ov.classList.remove("open");
+    }
+    function irAEnero() {
+      if (!MES_DATA[MES_AN]) return false;   // el admin lo mira antes de subir enero
+      if (currentMes !== MES_AN) { var s = document.getElementById("monthSelect"); s.value = MES_AN; s.dispatchEvent(new Event("change")); }
+      return true;
+    }
+    document.getElementById("closeEnero").addEventListener("click", cerrar);
+    ov.addEventListener("click", function (e) { if (e.target === ov) cerrar(); });
+    document.getElementById("eneroVer").addEventListener("click", function () {
+      cerrar();
+      var yo = irAEnero() && miPersona();
+      if (yo) openPersonCalendar(yo.pi);
+    });
+    document.getElementById("eneroBanco").addEventListener("click", function () { cerrar(); if (irAEnero()) setPedidosMode(true); });
+    window.verEnero = function () { previa = true; ov.classList.add("open"); };
     setInterval(revisar, 1000);
   })();
   </script>

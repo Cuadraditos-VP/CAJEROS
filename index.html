@@ -13770,7 +13770,8 @@
       var b = document.createElement("button");
       b.type = "button"; b.id = "btnVerAnio"; b.className = "json-btn"; b.textContent = "👁 Ver el saludo de Feliz 2027";
       b.addEventListener("click", function () { document.getElementById("adminMenuOverlay").classList.remove("open"); abrir(true); });
-      lista.appendChild(b);
+      var otra = document.getElementById("btnVerNovedad");   // las dos juntas, arriba
+      if (otra) otra.after(b); else lista.appendChild(b);
     }
     window.verAnio = function () { abrir(true); };
     revisar();

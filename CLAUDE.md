@@ -614,7 +614,9 @@ los turnos, avisar que también hay que tocar esa app.
 
 ## Historias / videos de promoción (a pedido de Guillermo)
 - Formato: video vertical 1080×1920 (estado de WhatsApp / historia de Instagram), unos 30 s, escenas cortas con textos grandes.
-- Audio: el que usa siempre ("Cocotec"); él lo manda en el chat. **No subirlo al repo** (es público).
+- Audio: el que usa siempre ("Cocotec", tema propio de Guillermo); él lo manda en el chat. **No subirlo al repo** (es público). Se probó
+  ponerlo en el saludo de Feliz 2027 y decidió que no (26/12): queda para Instagram. El tema da la vuelta solo (34 compases de 4, 68 s): en loop va entero, sin fade.
+- **Despedida** (idea de Guillermo, 26/12): el día que la app deje de usarse, hacer una despedida con títulos y agradecimientos, con Cocotec en estéreo y buena calidad.
 - **Colores: menos azul y amarillo** (lo pidió con todo). Fondo oscuro neutro (grafito), acentos naranja (`#ea580c`),
   verde y violeta. Nada de emojis amarillos (caritas, manitos, ⚡).
 - Nunca nombres ni datos reales: "un compañero", turnos de ejemplo.

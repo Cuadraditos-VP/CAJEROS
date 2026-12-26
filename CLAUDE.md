@@ -197,8 +197,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   Saludo de Navidad (`navidadOverlay`, `verNavidad`) desde el 23/12 (Guillermo lo adelantó; iba a ser el 24 a las 10:00) al 25/12 a las 23:59, a los cajeros y al admin (también en la PC), una vez por aparato (`localStorage` `<PROP_PREF>Navidad2026`; hasta que lo cierran con el botón o tocando en cualquier parte):
   arbolito de turnos y "Cambio Nº 25: Nochebuena → Navidad" (sin "Avalado por Papá Noel": lo sacó Guillermo). Cuenta como el cartel de esa apertura. El admin lo ve antes en ☰ → "👁 Ver la última novedad".
   Después del 2/1 no hace nada y se puede borrar el bloque (y volver a apuntar `ULTIMA_NOVEDAD`).
-- **Saludo de Feliz 2027** (solo cajeros, a pedido de Guillermo, 25/12): bloque aparte después del de Fiestas (`anioOverlay`, `verAnio`): "2027" armado con turnos,
-  fuegos artificiales y "Cambio Nº 2027: Año viejo → Año nuevo". Del 31/12 a las 10:00 al 1/1 a las 23:59, a los mismos que el de Navidad (a la División no), una vez por aparato
+- **Saludo de Feliz 2027** (solo cajeros, a pedido de Guillermo, 25/12): bloque aparte después del de Fiestas (`anioOverlay`, `verAnio`): dibujo al atardecer de la vuelta al mundo
+  del parque, el edificio azul del casino (sin nombre ni pantalla, a pedido de Guillermo, 26/12), el río con un catamarán que entra navegando y fuegos artificiales, y "Cambio Nº 2027: Año viejo → Año nuevo". Del 31/12 a las 10:00 al 1/1 a las 23:59, a los mismos que el de Navidad (a la División no), una vez por aparato
   (`<PROP_PREF>Anio2027`). Tiene prioridad sobre el anuncio de enero (ese sale la próxima vez que abren). El admin lo ve antes en ☰ → "👁 Ver el saludo de Feliz 2027".
   Usa `fiestasEsDiv` del bloque de Fiestas: después del 2/1 se borran juntos.
 - **Anuncio de enero 2027** (solo cajeros, a pedido de Guillermo, 25/12): bloque aparte al final de `index.html` (`eneroOverlay`, `verEnero`), con un dibujo del Delta de Tigre.

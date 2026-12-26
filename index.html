@@ -13715,8 +13715,8 @@
     #anioMusica[hidden] { display: none; }
     #anioOverlay .an-barco { animation: anBarco 2.6s cubic-bezier(.2,.7,.2,1) both; }
     @keyframes anBarco { from { transform: translateX(330px); } }
-    /* Los fuegos explotan 9 veces (lo que dura la música) y quedan prendidos */
-    #anioOverlay .an-fuego { transform-box: fill-box; transform-origin: center; animation: anEstalla 2.4s ease-out 9 backwards; animation-delay: var(--d); }
+    /* Los fuegos siguen mientras el saludo está abierto (la música da vueltas) */
+    #anioOverlay .an-fuego { transform-box: fill-box; transform-origin: center; animation: anEstalla 2.4s ease-out infinite backwards; animation-delay: var(--d); }
     @keyframes anEstalla { 0% { transform: scale(.05); opacity: 0; } 12% { opacity: 1; } 45%, 65% { transform: scale(1); opacity: 1; } 95%, 100% { transform: scale(1.08); opacity: 0; } }
     @media (max-width: 760px) {
       #anioOverlay { padding: 0; background: #4a2d20; }
@@ -13742,24 +13742,36 @@
     var DESDE = Date.parse("2026-12-31T10:00:00-03:00"), HASTA = Date.parse("2027-01-02T00:00:00-03:00"), VISTO = PROP_PREF + "Anio2027";
     var ov = document.getElementById("anioOverlay"), abiertoT = 0, previa = false, desdeCuando = 0;
     function ahora() { return hoyFecha().getTime(); }
-    // Música (24 s de Cocotec, de Guillermo): los celulares no dejan que suene sola, va con un botón. Se baja al abrir el saludo;
-    // si no se pudo bajar, el botón no aparece.
-    var mus = document.getElementById("anioMusica"), audio = null;
-    function musicaTexto() { mus.textContent = audio && !audio.paused ? "🔇 Cortar" : "🔊 Música"; }
-    function musicaCortar() { if (audio) { audio.pause(); audio.currentTime = 0; } }
+    // Música (Cocotec, de Guillermo): los celulares no dejan que suene sola, va con un botón. Se baja al abrir el saludo (unos 190 KB);
+    // si no se pudo bajar, el botón no aparece. Suena desde el principio y después sigue dando vueltas: del segundo 23.468 vuelve al 7.468.
+    var mus = document.getElementById("anioMusica"), VUELTA = 7.468, FIN = 23.468, datos = null, tema = null, ac = null, suena = null, turno = 0;
+    var ACtx = window.AudioContext || window.webkitAudioContext;
+    function musicaTexto() { mus.textContent = suena || mus.dataset.va ? "🔇 Cortar" : "🔊 Música"; }
+    function musicaCortar() {
+      turno++; delete mus.dataset.va;
+      if (suena) { try { suena.stop(); } catch (e) {} suena = null; }
+      if (ac) ac.suspend().catch(function () {});
+      musicaTexto();
+    }
     function musicaTraer() {
-      if (audio) return;
-      fetch("feliz2027.mp3").then(function (x) { if (!x.ok) throw x.status; return x.blob(); }).then(function (bl) {
-        if (audio) return;
-        audio = new Audio(URL.createObjectURL(bl));
-        ["play", "pause", "ended"].forEach(function (ev) { audio.addEventListener(ev, musicaTexto); });
-        mus.hidden = false;
-      }).catch(function () {});
+      if (datos || !ACtx) return;
+      fetch("feliz2027.mp3").then(function (x) { if (!x.ok) throw x.status; return x.arrayBuffer(); }).then(function (d) { datos = d; mus.hidden = false; }).catch(function () {});
+    }
+    function musicaTocar() {
+      var este = ++turno; mus.dataset.va = "1"; musicaTexto();
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iPhone: que suene aunque esté en silencio
+      if (!ac) ac = new ACtx();
+      ac.resume().catch(function () {});
+      (tema ? Promise.resolve(tema) : new Promise(function (si, no) { ac.decodeAudioData(datos.slice(0), si, no); })).then(function (b) {
+        tema = b;
+        if (este !== turno) return;   // la cortó o cerró mientras tanto
+        suena = ac.createBufferSource(); suena.buffer = b; suena.loop = true; suena.loopStart = VUELTA; suena.loopEnd = FIN;
+        suena.connect(ac.destination); suena.start();
+      }).catch(function () { if (este === turno) musicaCortar(); });
     }
     mus.addEventListener("click", function (e) {
       e.stopPropagation();   // no cierra el saludo
-      if (!audio) return;
-      if (audio.paused) audio.play().catch(function () {}); else musicaCortar();
+      if (mus.dataset.va) musicaCortar(); else musicaTocar();
     });
     document.addEventListener("visibilitychange", function () { if (document.hidden) musicaCortar(); });
     function abrir(comoPrevia) {

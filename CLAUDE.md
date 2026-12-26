@@ -202,7 +202,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   (`<PROP_PREF>Anio2027`). Tiene prioridad sobre el anuncio de enero (ese sale la próxima vez que abren). El admin lo ve antes en ☰ → "👁 Ver el saludo de Feliz 2027".
   Usa `fiestasEsDiv` del bloque de Fiestas: después del 2/1 se borran juntos.
 - **Anuncio de enero 2027** (solo cajeros, a pedido de Guillermo, 25/12): bloque aparte al final de `index.html` (`eneroOverlay`, `verEnero`), con un dibujo animado del Delta de Tigre (a pedido de Guillermo, 26/12):
-  llega la lancha colectiva, baja un marinero, le entrega la programación a un cajero y la hoja se agranda (turnos de ejemplo; 7 s, solo CSS, `enHoja`/`enMarinero`).
+  llega la lancha colectiva, baja un marinero, le entrega la programación a un cajero que la levanta, la lancha se va y la hoja pasa a ocupar todo el dibujo (turnos de ejemplo; 10,5 s, solo CSS, `enHoja`/`enMarinero`).
   Sale solo cuando enero está subido con ↑ JSON (`MES_DATA["2027-01"]`), a los cajeros que figuran en ese mes (no al admin, la División ni invitados), una vez por aparato
   (`localStorage` `<PROP_PREF>Enero2027`) y hasta el 15/1. Invita a pedir cambios en el banco o a un compañero; botones "Ver mis turnos de enero" (abre su almanaque) e "Ir al banco de cambios".
   Cuenta como el cartel de esa apertura. El admin lo ve antes en ☰ → "👁 Ver la última novedad". Después del 15/1 se puede borrar el bloque.

@@ -13742,9 +13742,10 @@
     var DESDE = Date.parse("2026-12-31T10:00:00-03:00"), HASTA = Date.parse("2027-01-02T00:00:00-03:00"), VISTO = PROP_PREF + "Anio2027";
     var ov = document.getElementById("anioOverlay"), abiertoT = 0, previa = false, desdeCuando = 0;
     function ahora() { return hoyFecha().getTime(); }
-    // Música (Cocotec, de Guillermo): los celulares no dejan que suene sola, va con un botón. Se baja al abrir el saludo (unos 190 KB);
-    // si no se pudo bajar, el botón no aparece. Suena desde el principio y después sigue dando vueltas: del segundo 23.468 vuelve al 7.468.
-    var mus = document.getElementById("anioMusica"), VUELTA = 7.468, FIN = 23.468, datos = null, tema = null, ac = null, suena = null, turno = 0;
+    // Música (Cocotec, de Guillermo): los celulares no dejan que suene sola, va con un botón. Se baja al abrir el saludo (unos 400 KB);
+    // si no se pudo bajar, el botón no aparece. Es el tema entero: dura justo 34 compases de 4 (68 s), termina resuelto
+    // y vuelve a arrancar a tiempo. VUELTA = donde empieza a sonar en el archivo.
+    var mus = document.getElementById("anioMusica"), VUELTA = 0.02, FIN = VUELTA + 68, datos = null, tema = null, ac = null, suena = null, turno = 0;
     var ACtx = window.AudioContext || window.webkitAudioContext;
     function musicaTexto() { mus.textContent = suena || mus.dataset.va ? "🔇 Cortar" : "🔊 Música"; }
     function musicaCortar() {

@@ -202,7 +202,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   (`<PROP_PREF>Anio2027`). Tiene prioridad sobre el anuncio de enero (ese sale la próxima vez que abren). El admin lo ve antes en ☰ → "👁 Ver el saludo de Feliz 2027".
   Usa `fiestasEsDiv` del bloque de Fiestas: después del 2/1 se borran juntos.
 - **Anuncio de enero 2027** (solo cajeros, a pedido de Guillermo, 25/12): bloque aparte al final de `index.html` (`eneroOverlay`, `verEnero`), que empieza con una película del Delta de Tigre a pantalla completa
-  (a pedido de Guillermo, 26/12; 14 s: la lancha navega 6 s, despacio y entera a la vista, hasta que amarra; solo CSS, `enVideo`, botón "Saltar"; Escape también la saltea): llega la lancha colectiva, un marinero le entrega la programación a un cajero que la
+  (a pedido de Guillermo, 26/12; 14 s: la lancha navega 6 s, despacio y entera a la vista, hasta que amarra; solo CSS, `enVideo`; no se puede saltar, ni con Escape, a pedido de Guillermo): llega la lancha colectiva, un marinero le entrega la programación a un cajero que la
   levanta y la lancha se va. Al terminar (`terminar`), la hoja vuela a su lugar, con los turnos de enero de cada uno (`ponerTurnos`; el admin ve unos de ejemplo), y recién ahí aparecen los textos y botones.
   En pantallas altas se ve más cerca y la cámara acompaña (`encuadre`, `--pan`). Con "reducir movimiento" va directo al anuncio.
   Sale solo cuando enero está subido con ↑ JSON (`MES_DATA["2027-01"]`), a los cajeros que figuran en ese mes (no al admin, la División ni invitados), una vez por aparato

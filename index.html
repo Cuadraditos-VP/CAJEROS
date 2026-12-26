@@ -13784,6 +13784,13 @@
     #eneroOverlay { z-index: 3000; background: rgba(28,25,23,.72); padding: 16px; }
     #eneroOverlay .en-caja { position: relative; width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fff; color: #292524; border-radius: 18px; box-sizing: border-box; }
     #eneroOverlay .en-foto { display: block; width: 100%; height: 250px; background: #7a4a30; }
+    /* La película ocupa toda la pantalla; al terminar, la hoja vuela a su lugar y aparece el anuncio */
+    #eneroOverlay .en-video { display: none; position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #6b4560; }
+    #eneroOverlay.en-pasa .en-video { display: block; }
+    #eneroOverlay.en-pasa .en-caja { display: none; }
+    #enPeli { display: block; width: 100%; height: 100%; }
+    #closeEnVideo { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top)); border: 0; border-radius: 999px; padding: 11px 18px; background: rgba(28,20,24,.65); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+    #eneroOverlay .en-vuelo { position: fixed; z-index: 3; transform-origin: 0 0; margin: 0; }
     #eneroOverlay .en-txt { padding: 18px 22px 22px; }
     #eneroOverlay h2 { font-size: 27px; line-height: 1.12; margin: 0 0 8px; font-weight: 800; text-wrap: balance; }
     #eneroOverlay p { font-size: 16px; line-height: 1.4; margin: 0; color: #44403c; }
@@ -13797,9 +13804,12 @@
     #eneroOverlay .en-dia { font-size: 9px; font-weight: 600; opacity: .85; }
     #closeEnero { position: absolute; right: 10px; top: 10px; width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(28,25,23,.6); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; z-index: 1; }
     /* La entrega (10,5 s): llega la lancha, el marinero baja y le da la hoja al cajero, que la levanta; el marinero vuelve,
-       la lancha se va y la hoja pasa a ocupar todo el dibujo */
+       la lancha se va */
     #eneroOverlay .en-lancha { animation: enLancha 10.5s linear both; }
     @keyframes enLancha { 0% { transform: translateX(-290px); animation-timing-function: cubic-bezier(.2,.7,.3,1); } 22.86% { transform: none; } 66.67% { transform: none; animation-timing-function: cubic-bezier(.5,0,.8,.6); } 88.57%, 100% { transform: translateX(-310px); } }
+    /* La cámara sigue a la lancha (--pan = lo que no entra a lo ancho; en la PC es 0) */
+    #eneroOverlay .en-cam { animation: enCam 10.5s linear both; }
+    @keyframes enCam { 0%, 5% { transform: none; animation-timing-function: ease-in-out; } 24% { transform: translateX(calc(var(--pan) * -.52px)); } 29% { transform: translateX(calc(var(--pan) * -.52px)); animation-timing-function: ease-in-out; } 40%, 100% { transform: translateX(calc(var(--pan) * -1px)); } }
     #eneroOverlay .en-trae { animation: enTrae 10.5s linear both; }
     @keyframes enTrae { 0% { transform: translateX(-290px); animation-timing-function: cubic-bezier(.2,.7,.3,1); } 22.86%, 100% { transform: none; } }
     #eneroOverlay .en-marinero { animation: enMarinero 10.5s linear both; }
@@ -13823,7 +13833,7 @@
     #eneroOverlay .en-de2 { animation: enDeB 10.5s ease-in-out both; }
     @keyframes enDeB { 0%, 44.76% { transform: rotate(-5deg); } 48.57%, 100% { transform: rotate(-45deg); } }
     #eneroOverlay .en-hoja { animation: enHoja 10.5s linear both; }
-    @keyframes enHoja { 0%, 23.33% { transform: translate(255px,170px) scale(0.07); } 26% { transform: translate(278px,153px) scale(0.07); } 28.57%, 29.52% { transform: translate(298px,173px) scale(0.07); } 38.29%, 40.48% { transform: translate(322px,173px) scale(0.07); } 43.33% { transform: translate(334px,173px) scale(0.07); } 44.76% { transform: translate(334px,173px) scale(0.07); animation-timing-function: ease-in-out; } 48.57% { transform: translate(356px,133px) scale(0.14); } 87.62% { transform: translate(356px,133px) scale(0.14); animation-timing-function: cubic-bezier(.45,0,.2,1); } 97.14%, 100% { transform: translate(200px,130px) scale(1); } }
+    @keyframes enHoja { 0%, 23.33% { transform: translate(255px,170px) scale(0.07); } 26% { transform: translate(278px,153px) scale(0.07); } 28.57%, 29.52% { transform: translate(298px,173px) scale(0.07); } 38.29%, 40.48% { transform: translate(322px,173px) scale(0.07); } 43.33% { transform: translate(334px,173px) scale(0.07); } 44.76% { transform: translate(334px,173px) scale(0.07); animation-timing-function: ease-in-out; } 48.57% { transform: translate(356px,133px) scale(0.14); } 100% { transform: translate(356px,133px) scale(0.14); } }
     @media (max-width: 760px) {
       #eneroOverlay { padding: 0; background: #fff; }
       #eneroOverlay .en-caja { max-width: none; height: 100%; border-radius: 0; display: flex; flex-direction: column; }
@@ -13838,21 +13848,22 @@
     @media (max-width: 760px) and (min-height: 800px) {
       #eneroOverlay h2 { font-size: 30px; } #eneroOverlay p { font-size: 18px; } #eneroOverlay .en-op b { font-size: 19px; } #eneroOverlay .en-op p { font-size: 17px; }
     }
-    @media (prefers-reduced-motion: reduce) { #eneroOverlay .en-foto * { animation: none !important; } }
-  </style>
-  <div class="palette-overlay" id="eneroOverlay" role="dialog" aria-modal="true" aria-labelledby="eneroTit"><div class="en-caja">
-    <button type="button" id="closeEnero" aria-label="Cerrar">×</button>
-    <svg class="en-foto" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Atardecer en el Delta del Tigre: una lancha colectiva llega al muelle y un marinero le entrega a un cajero la programación de enero">
+      </style>
+  <div class="palette-overlay" id="eneroOverlay" role="dialog" aria-modal="true" aria-labelledby="eneroTit"><div class="en-video" id="enVideo">
+    <svg id="enPeli" viewBox="0 0 400 260" preserveAspectRatio="none" role="img" aria-label="Atardecer en el Delta del Tigre: una lancha colectiva llega al muelle, un marinero le entrega a un cajero la programación de enero y la lancha se va">
       <defs>
         <linearGradient id="enCielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4560"/><stop offset=".5" stop-color="#d0694a"/><stop offset="1" stop-color="#f6b68a"/></linearGradient>
+        <linearGradient id="enAlto" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#35243f"/><stop offset="1" stop-color="#6b4560"/></linearGradient>
         <linearGradient id="enRio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98560"/><stop offset=".35" stop-color="#96603f"/><stop offset="1" stop-color="#5f3a27"/></linearGradient>
         <g id="enSauce"><path d="M-3 0C-1-24-5-44 0-62l5 0C3-42 5-22 6 0z" fill="#3f2a1e"/><path d="M0-88C-30-90-46-66-44-30c3-10 5-14 8-17 0 14 1 24 3 34 3-14 5-24 9-31 1 12 2 22 5 31 3-13 5-22 8-29 2 10 4 18 7 27 3-11 4-19 8-26 2 9 4 17 7 24 2-10 3-18 6-25 3 8 6 15 10 20 1-11 1-18 3-25 3 4 6 8 9 15C42-64 28-87 0-88z"/></g>
         <g id="enPalma"><path d="M-2 0C0-24-3-44 0-66l4 0C2-44 4-24 4 0z" fill="#3f2a1e"/><path d="M2-66c-10-12-24-12-32 0 12-5 20-4 28 2-14 0-22 8-22 22 6-12 14-18 24-20 2 6 8 10 10 24 6-14 2-22-6-26 10 0 18 4 24 14 0-14-10-20-22-18 6-6 14-8 26-4-8-12-22-10-30 6z"/></g>
       </defs>
-      <rect y="-200" width="400" height="201" fill="#6b4560"/><rect width="400" height="150" fill="url(#enCielo)"/>
+      <g class="en-cam">
+      <rect x="-10" y="-420" width="420" height="421" fill="url(#enAlto)"/><g stroke="#f6b68a" stroke-width="9" stroke-linecap="round" opacity=".26"><path d="M44-50h70M62-40h76M160-22h52M244-74h82M262-64h84M308-12h48"/></g>
+      <g fill="none" stroke="#2f2036" stroke-width="2" stroke-linecap="round"><path d="M196-44q5-6 9 0q4-6 9 0M218-56q4-5 7 0q3-5 7 0M176-60q4-5 7 0q3-5 7 0M262-30q4-5 7 0q3-5 7 0"/></g><rect width="400" height="150" fill="url(#enCielo)"/>
       <circle cx="262" cy="112" r="25" fill="#ffe3cb"/>
       <path d="M0 124c18-9 30-6 44-12 20-8 34 2 52-3 20-6 34 4 54 1 22-4 38 5 60 2 24-4 40 4 62 0 24-5 42 3 64-3 24-7 42 1 64-5v48H0z" fill="#5a5a3c"/>
-      <rect y="146" width="400" height="116" fill="url(#enRio)"/>
+      <rect y="146" width="400" height="116" fill="url(#enRio)"/><rect x="-10" y="259" width="420" height="400" fill="#5f3a27"/><g stroke="#8a5a40" stroke-width="2" stroke-linecap="round"><path d="M36 282h42M168 276h30M250 290h46M340 280h34M96 306h30M206 316h40M318 318h28"/></g>
       <g fill="#ffd9b8" opacity=".75"><rect x="238" y="151" width="48" height="2.500" rx="1"/><rect x="246" y="158" width="34" height="2.500" rx="1"/><rect x="234" y="166" width="44" height="2.500" rx="1"/><rect x="250" y="175" width="26" height="2.500" rx="1"/></g>
       <path d="M0 132c40-6 92-5 136 4 16 4 26 9 34 16-50 7-110 8-170 6z" fill="#34452a"/>
       <path d="M400 128c-30-3-56 4-74 14-6 4-10 7-12 11 28 5 56 6 86 5z" fill="#34452a"/>
@@ -13894,8 +13905,14 @@
           <path d="M-5.500-14v-11c0-3 2-4.500 5.500-4.500s5.500 1.500 5.500 4.500v11z" fill="#fff"/><path d="M-5.500-25h11M-5.500-21.500h11M-5.500-18h11" stroke="#b3261e" stroke-width="1.600"/>
           <circle cy="-34.500" r="5" fill="#e2a982"/><circle cx="2.200" cy="-35" r=".8" fill="#2a1a12"/><path d="M1-32.200c1.200.8 2.200.7 3 0" stroke="#7a3b25" stroke-width=".9" fill="none"/><path d="M-6-37.500h12.500l1.500 1.500H-5z" fill="#2a1a12"/><path d="M-6-37.500c-1-4 2-6 6-6s7 2 6 6z" fill="#fff"/>
           </g></g></g></g>
-      <g class="en-trae"><g class="en-hoja" transform="translate(200 130)"><rect x="-201" y="-131" width="402" height="262" fill="#e9dfd3"/><rect x="-201" y="-131" width="402" height="86" fill="#7a1f2b"/><text y="-65" text-anchor="middle" font-size="30" font-weight="800" letter-spacing="2" fill="#fff">ENERO 2027</text><g id="enTurnos" text-anchor="middle" font-size="19" font-weight="700"><rect x="28.2" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="54.2" y="-15.0" fill="#fff">T</text><text class="en-dia" x="36.2" y="-26.5" fill="#fff">1</text><rect x="83.0" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="109.0" y="-15.0" fill="#fff">T</text><text class="en-dia" x="91.0" y="-26.5" fill="#fff">2</text><rect x="137.8" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="163.8" y="-15.0" fill="#fff">T</text><text class="en-dia" x="145.8" y="-26.5" fill="#fff">3</text><rect x="-191.0" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="18.2" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="6.7" fill="#57534e">4</text><rect x="-136.2" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="-110.2" y="18.2" fill="#57534e">F</text><text class="en-dia" x="-128.2" y="6.7" fill="#57534e">5</text><rect x="-81.4" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-55.4" y="18.2" fill="#fff">N</text><text class="en-dia" x="-73.4" y="6.7" fill="#fff">6</text><rect x="-26.6" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-0.6" y="18.2" fill="#fff">N</text><text class="en-dia" x="-18.6" y="6.7" fill="#fff">7</text><rect x="28.2" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="54.2" y="18.2" fill="#fff">N</text><text class="en-dia" x="36.2" y="6.7" fill="#fff">8</text><rect x="83.0" y="-3.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="109.0" y="18.2" fill="#fff">E</text><text class="en-dia" x="91.0" y="6.7" fill="#fff">9</text><rect x="137.8" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="18.2" fill="#57534e">F</text><text class="en-dia" x="145.8" y="6.7" fill="#57534e">10</text><rect x="-191.0" y="29.4" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="51.4" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="39.9" fill="#57534e">11</text><rect x="-136.2" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-110.2" y="51.4" fill="#fff">T</text><text class="en-dia" x="-128.2" y="39.9" fill="#fff">12</text><rect x="-81.4" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-55.4" y="51.4" fill="#fff">T</text><text class="en-dia" x="-73.4" y="39.9" fill="#fff">13</text><rect x="-26.6" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-0.6" y="51.4" fill="#fff">T</text><text class="en-dia" x="-18.6" y="39.9" fill="#fff">14</text><rect x="28.2" y="29.4" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="54.2" y="51.4" fill="#fff">M</text><text class="en-dia" x="36.2" y="39.9" fill="#fff">15</text><rect x="83.0" y="29.4" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="109.0" y="51.4" fill="#fff">M</text><text class="en-dia" x="91.0" y="39.9" fill="#fff">16</text><rect x="137.8" y="29.4" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="51.4" fill="#57534e">F</text><text class="en-dia" x="145.8" y="39.9" fill="#57534e">17</text><rect x="-191.0" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="84.6" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="73.1" fill="#57534e">18</text><rect x="-136.2" y="62.6" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-110.2" y="84.6" fill="#fff">E</text><text class="en-dia" x="-128.2" y="73.1" fill="#fff">19</text><rect x="-81.4" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-55.4" y="84.6" fill="#fff">N</text><text class="en-dia" x="-73.4" y="73.1" fill="#fff">20</text><rect x="-26.6" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-0.6" y="84.6" fill="#fff">N</text><text class="en-dia" x="-18.6" y="73.1" fill="#fff">21</text><rect x="28.2" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="54.2" y="84.6" fill="#fff">N</text><text class="en-dia" x="36.2" y="73.1" fill="#fff">22</text><rect x="83.0" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="109.0" y="84.6" fill="#57534e">F</text><text class="en-dia" x="91.0" y="73.1" fill="#57534e">23</text><rect x="137.8" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="84.6" fill="#57534e">F</text><text class="en-dia" x="145.8" y="73.1" fill="#57534e">24</text><rect x="-191.0" y="95.8" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-165.0" y="117.8" fill="#fff">T</text><text class="en-dia" x="-183.0" y="106.3" fill="#fff">25</text><rect x="-136.2" y="95.8" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-110.2" y="117.8" fill="#fff">T</text><text class="en-dia" x="-128.2" y="106.3" fill="#fff">26</text><rect x="-81.4" y="95.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-55.4" y="117.8" fill="#fff">E</text><text class="en-dia" x="-73.4" y="106.3" fill="#fff">27</text><rect x="-26.6" y="95.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-0.6" y="117.8" fill="#fff">E</text><text class="en-dia" x="-18.6" y="106.3" fill="#fff">28</text><rect x="28.2" y="95.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="54.2" y="117.8" fill="#57534e">F</text><text class="en-dia" x="36.2" y="106.3" fill="#57534e">29</text><rect x="83.0" y="95.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="109.0" y="117.8" fill="#57534e">F</text><text class="en-dia" x="91.0" y="106.3" fill="#57534e">30</text><rect x="137.8" y="95.8" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="163.8" y="117.8" fill="#fff">M</text><text class="en-dia" x="145.8" y="106.3" fill="#fff">31</text></g></g></g>
+      <path d="M8 420C8 380 6 350 2 312M18 420C18 380 20 350 22 296M28 420C28 380 32 350 38 318M40 420C40 380 46 350 54 330M150 420C150 380 147 350 142 330M160 420C160 380 161 350 162 318M171 420C171 380 175 350 180 334M186 420C186 380 184 350 182 322M196 420C196 380 198 350 202 308M207 420C207 380 212 350 219 328M296 420C296 380 292 350 286 326M306 420C306 380 306 350 305 310M317 420C317 380 320 350 325 322M372 420C372 380 367 350 360 322M383 420C383 380 382 350 380 304M394 420C394 380 396 350 399 316" stroke="#2c3a22" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g class="en-trae"><g class="en-hoja" id="enHojita"></g></g>
+      </g>
     </svg>
+    <button type="button" id="closeEnVideo">Saltar</button>
+  </div><div class="en-caja">
+    <button type="button" id="closeEnero" aria-label="Cerrar">×</button>
+    <svg class="en-foto" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Tu programación de enero"><g id="enHoja" transform="translate(200 130)"><rect x="-201" y="-131" width="402" height="262" fill="#e9dfd3"/><rect x="-201" y="-131" width="402" height="86" fill="#7a1f2b"/><text y="-65" text-anchor="middle" font-size="30" font-weight="800" letter-spacing="2" fill="#fff">ENERO 2027</text><g id="enTurnos" text-anchor="middle" font-size="19" font-weight="700"><rect x="28.2" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="54.2" y="-15.0" fill="#fff">T</text><text class="en-dia" x="36.2" y="-26.5" fill="#fff">1</text><rect x="83.0" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="109.0" y="-15.0" fill="#fff">T</text><text class="en-dia" x="91.0" y="-26.5" fill="#fff">2</text><rect x="137.8" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="163.8" y="-15.0" fill="#fff">T</text><text class="en-dia" x="145.8" y="-26.5" fill="#fff">3</text><rect x="-191.0" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="18.2" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="6.7" fill="#57534e">4</text><rect x="-136.2" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="-110.2" y="18.2" fill="#57534e">F</text><text class="en-dia" x="-128.2" y="6.7" fill="#57534e">5</text><rect x="-81.4" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-55.4" y="18.2" fill="#fff">N</text><text class="en-dia" x="-73.4" y="6.7" fill="#fff">6</text><rect x="-26.6" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-0.6" y="18.2" fill="#fff">N</text><text class="en-dia" x="-18.6" y="6.7" fill="#fff">7</text><rect x="28.2" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="54.2" y="18.2" fill="#fff">N</text><text class="en-dia" x="36.2" y="6.7" fill="#fff">8</text><rect x="83.0" y="-3.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="109.0" y="18.2" fill="#fff">E</text><text class="en-dia" x="91.0" y="6.7" fill="#fff">9</text><rect x="137.8" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="18.2" fill="#57534e">F</text><text class="en-dia" x="145.8" y="6.7" fill="#57534e">10</text><rect x="-191.0" y="29.4" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="51.4" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="39.9" fill="#57534e">11</text><rect x="-136.2" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-110.2" y="51.4" fill="#fff">T</text><text class="en-dia" x="-128.2" y="39.9" fill="#fff">12</text><rect x="-81.4" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-55.4" y="51.4" fill="#fff">T</text><text class="en-dia" x="-73.4" y="39.9" fill="#fff">13</text><rect x="-26.6" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-0.6" y="51.4" fill="#fff">T</text><text class="en-dia" x="-18.6" y="39.9" fill="#fff">14</text><rect x="28.2" y="29.4" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="54.2" y="51.4" fill="#fff">M</text><text class="en-dia" x="36.2" y="39.9" fill="#fff">15</text><rect x="83.0" y="29.4" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="109.0" y="51.4" fill="#fff">M</text><text class="en-dia" x="91.0" y="39.9" fill="#fff">16</text><rect x="137.8" y="29.4" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="51.4" fill="#57534e">F</text><text class="en-dia" x="145.8" y="39.9" fill="#57534e">17</text><rect x="-191.0" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="84.6" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="73.1" fill="#57534e">18</text><rect x="-136.2" y="62.6" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-110.2" y="84.6" fill="#fff">E</text><text class="en-dia" x="-128.2" y="73.1" fill="#fff">19</text><rect x="-81.4" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-55.4" y="84.6" fill="#fff">N</text><text class="en-dia" x="-73.4" y="73.1" fill="#fff">20</text><rect x="-26.6" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-0.6" y="84.6" fill="#fff">N</text><text class="en-dia" x="-18.6" y="73.1" fill="#fff">21</text><rect x="28.2" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="54.2" y="84.6" fill="#fff">N</text><text class="en-dia" x="36.2" y="73.1" fill="#fff">22</text><rect x="83.0" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="109.0" y="84.6" fill="#57534e">F</text><text class="en-dia" x="91.0" y="73.1" fill="#57534e">23</text><rect x="137.8" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="84.6" fill="#57534e">F</text><text class="en-dia" x="145.8" y="73.1" fill="#57534e">24</text><rect x="-191.0" y="95.8" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-165.0" y="117.8" fill="#fff">T</text><text class="en-dia" x="-183.0" y="106.3" fill="#fff">25</text><rect x="-136.2" y="95.8" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-110.2" y="117.8" fill="#fff">T</text><text class="en-dia" x="-128.2" y="106.3" fill="#fff">26</text><rect x="-81.4" y="95.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-55.4" y="117.8" fill="#fff">E</text><text class="en-dia" x="-73.4" y="106.3" fill="#fff">27</text><rect x="-26.6" y="95.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-0.6" y="117.8" fill="#fff">E</text><text class="en-dia" x="-18.6" y="106.3" fill="#fff">28</text><rect x="28.2" y="95.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="54.2" y="117.8" fill="#57534e">F</text><text class="en-dia" x="36.2" y="106.3" fill="#57534e">29</text><rect x="83.0" y="95.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="109.0" y="117.8" fill="#57534e">F</text><text class="en-dia" x="91.0" y="106.3" fill="#57534e">30</text><rect x="137.8" y="95.8" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="163.8" y="117.8" fill="#fff">M</text><text class="en-dia" x="145.8" y="106.3" fill="#fff">31</text></g></g></svg>
     <div class="en-txt">
       <h2 id="eneroTit">Ya está publicada la programación de enero</h2>
       <p>Mirá tus turnos. Si alguno no te queda bien, pedí el cambio con tiempo:</p>
@@ -13933,13 +13950,54 @@
       if (window.__cartelYa || document.hidden || !toca()) return;   // un cartel por vez cada vez que se abre la app
       if (document.querySelector(".open") || document.getElementById("logoNovedad")) return;   // espera a que no haya nada abierto
       window.__cartelYa = 1; previa = false;
-      ponerTurnos();
-      ov.classList.add("open");
+      abrir();
     }
     function cerrar() {
       if (!previa) try { localStorage.setItem(VISTO, "1"); } catch (e) {}   // verlo desde el ☰ no cuenta
-      ov.classList.remove("open");
+      ov.classList.remove("open"); parar();
     }
+    // Película a pantalla completa y después el anuncio. En pantallas altas se ve más cerca y la cámara acompaña.
+    var video = document.getElementById("enVideo"), peli = document.getElementById("enPeli"), foto = ov.querySelector(".en-foto"), fin = 0, vuelo = null;
+    function encuadre() {
+      var w = ov.clientWidth || innerWidth, h = ov.clientHeight || innerHeight, r = w / h;
+      var ancho = Math.max(220, Math.min(400, 220 + (r - .5) * 200)), alto = ancho / r, abajo = 260 + Math.max(0, alto - 260) * .34;
+      peli.setAttribute("viewBox", "0 " + (abajo - alto) + " " + ancho + " " + alto);
+      peli.style.setProperty("--pan", 400 - ancho);
+    }
+    function abrir() {
+      parar(); ponerTurnos();
+      var h = document.getElementById("enHojita"); h.innerHTML = document.getElementById("enHoja").innerHTML; h.style.visibility = "";
+      h.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
+      var quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      ov.classList.toggle("en-pasa", !quieto);
+      ov.classList.add("open");
+      if (quieto) return;
+      encuadre(); fin = setTimeout(terminar, 9300);
+    }
+    function parar() { clearTimeout(fin); fin = 0; if (vuelo) { vuelo.remove(); vuelo = null; } foto.style.visibility = ""; video.style.display = ""; ov.classList.remove("en-pasa"); }
+    // La hoja vuela de las manos del cajero a su lugar, se va el dibujo y aparecen los textos
+    function terminar() {
+      if (!fin) return;
+      var de = document.getElementById("enHojita").getBoundingClientRect();
+      parar(); video.style.display = "block"; document.getElementById("enHojita").style.visibility = "hidden";
+      var a = foto.getBoundingClientRect(), txt = ov.querySelector(".en-txt"), caja = ov.querySelector(".en-caja");
+      vuelo = foto.cloneNode(true); vuelo.setAttribute("class", "en-vuelo"); vuelo.setAttribute("aria-hidden", "true");
+      vuelo.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
+      vuelo.style.cssText = "left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height + "px";
+      ov.appendChild(vuelo); foto.style.visibility = "hidden";
+      var este = vuelo, k = de.width / a.width;
+      video.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 250, fill: "both" });
+      caja.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250, fill: "backwards" });
+      Array.prototype.forEach.call(txt.children, function (x, n) {
+        x.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 850 + n * 130, easing: "ease-out", fill: "backwards" });
+      });
+      este.animate([{ transform: "translate(" + (de.left - a.left) + "px," + (de.top - a.top) + "px) scale(" + k + ")" }, { transform: "none" }], { duration: 1000, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" }).onfinish = function () {
+        if (vuelo !== este) return;
+        parar(); video.getAnimations().forEach(function (x) { x.cancel(); });
+      };
+    }
+    document.getElementById("closeEnVideo").addEventListener("click", terminar);
+    addEventListener("resize", function () { if (ov.classList.contains("en-pasa")) encuadre(); });
     function irAEnero() {
       if (!MES_DATA[MES_AN]) return false;   // el admin lo mira antes de subir enero
       if (currentMes !== MES_AN) { var s = document.getElementById("monthSelect"); s.value = MES_AN; s.dispatchEvent(new Event("change")); }
@@ -13953,7 +14011,7 @@
       if (yo) openPersonCalendar(yo.pi);
     });
     document.getElementById("eneroBanco").addEventListener("click", function () { cerrar(); if (irAEnero()) setPedidosMode(true); });
-    window.verEnero = function () { previa = true; ov.classList.add("open"); };
+    window.verEnero = function () { previa = true; abrir(); };
     setInterval(revisar, 1000);
   })();
   </script>

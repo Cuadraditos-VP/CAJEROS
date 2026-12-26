@@ -13784,6 +13784,13 @@
     #eneroOverlay { z-index: 3000; background: rgba(28,25,23,.72); padding: 16px; }
     #eneroOverlay .en-caja { position: relative; width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fff; color: #292524; border-radius: 18px; box-sizing: border-box; }
     #eneroOverlay .en-foto { display: block; width: 100%; height: 250px; background: #7a4a30; }
+    /* La película ocupa toda la pantalla; al terminar, la hoja vuela a su lugar y aparece el anuncio */
+    #eneroOverlay .en-video { display: none; position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #6b4560; }
+    #eneroOverlay.en-pasa .en-video { display: block; }
+    #eneroOverlay.en-pasa .en-caja { display: none; }
+    #enPeli { display: block; width: 100%; height: 100%; }
+    #closeEnVideo { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top)); border: 0; border-radius: 999px; padding: 11px 18px; background: rgba(28,20,24,.65); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+    #eneroOverlay .en-vuelo { position: fixed; z-index: 3; transform-origin: 0 0; margin: 0; }
     #eneroOverlay .en-txt { padding: 18px 22px 22px; }
     #eneroOverlay h2 { font-size: 27px; line-height: 1.12; margin: 0 0 8px; font-weight: 800; text-wrap: balance; }
     #eneroOverlay p { font-size: 16px; line-height: 1.4; margin: 0; color: #44403c; }
@@ -13796,34 +13803,37 @@
     #eneroOverlay .en-bot #eneroVer { background: #c2410c; color: #fff; }
     #eneroOverlay .en-dia { font-size: 9px; font-weight: 600; opacity: .85; }
     #closeEnero { position: absolute; right: 10px; top: 10px; width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(28,25,23,.6); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; z-index: 1; }
-    /* La entrega (10,5 s): llega la lancha, el marinero baja y le da la hoja al cajero, que la levanta; el marinero vuelve,
-       la lancha se va y la hoja pasa a ocupar todo el dibujo */
-    #eneroOverlay .en-lancha { animation: enLancha 10.5s linear both; }
-    @keyframes enLancha { 0% { transform: translateX(-290px); animation-timing-function: cubic-bezier(.2,.7,.3,1); } 22.86% { transform: none; } 66.67% { transform: none; animation-timing-function: cubic-bezier(.5,0,.8,.6); } 88.57%, 100% { transform: translateX(-310px); } }
-    #eneroOverlay .en-trae { animation: enTrae 10.5s linear both; }
-    @keyframes enTrae { 0% { transform: translateX(-290px); animation-timing-function: cubic-bezier(.2,.7,.3,1); } 22.86%, 100% { transform: none; } }
-    #eneroOverlay .en-marinero { animation: enMarinero 10.5s linear both; }
-    @keyframes enMarinero { 0%, 23.33% { transform: translate(233px,203px); } 26% { transform: translate(256px,186px); } 28.57%, 29.52% { transform: translate(276px,206px); } 38.29%, 51.9% { transform: translate(300px,206px); } 60.67%, 61.14% { transform: translate(276px,206px); } 63.81% { transform: translate(256px,186px); } 66.38%, 100% { transform: translate(233px,203px); } }
-    #eneroOverlay .en-gira { animation: enGira 1.6s steps(1) 5.4s; }
+    /* La entrega (14 s): llega la lancha, el marinero baja y le da la hoja al cajero, que la levanta; el marinero vuelve,
+       la lancha se va */
+    #eneroOverlay .en-lancha { animation: enLancha 14.5s linear both; }
+    @keyframes enLancha { 0% { transform: translateX(-360px); animation-timing-function: cubic-bezier(.35,.4,.6,1); } 41.38% { transform: none; } 73.11% { transform: none; animation-timing-function: cubic-bezier(.5,0,.8,.6); } 93.1%, 100% { transform: translateX(-310px); } }
+    /* La cámara acompaña a la lancha entera hasta que amarra y después va al muelle (--pan = lo que no entra a lo ancho; en la PC es 0) */
+    #eneroOverlay .en-cam { animation: enCam 14.5s linear both; }
+    @keyframes enCam { 0% { transform: translateX(300px); animation-timing-function: cubic-bezier(.35,.4,.6,1); } 41.38% { transform: translateX(calc(var(--pan) * -.22px)); } 41.52% { transform: translateX(calc(var(--pan) * -.22px)); animation-timing-function: ease-in-out; } 50.34%, 100% { transform: translateX(calc(var(--pan) * -1px)); } }
+    #eneroOverlay .en-trae { animation: enTrae 14.5s linear both; }
+    @keyframes enTrae { 0% { transform: translateX(-360px); animation-timing-function: cubic-bezier(.35,.4,.6,1); } 41.38%, 100% { transform: none; } }
+    #eneroOverlay .en-marinero { animation: enMarinero 14.5s linear both; }
+    @keyframes enMarinero { 0%, 41.72% { transform: translate(233px,203px); } 43.66% { transform: translate(256px,186px); } 45.52%, 46.2% { transform: translate(276px,206px); } 52.55%, 62.41% { transform: translate(300px,206px); } 68.76%, 69.1% { transform: translate(276px,206px); } 71.03% { transform: translate(256px,186px); } 72.9%, 100% { transform: translate(233px,203px); } }
+    #eneroOverlay .en-gira { animation: enGira 1.6s steps(1) 9s; }
     @keyframes enGira { from, to { transform: scaleX(-1); } }
-    #eneroOverlay .en-pie { transform-origin: 0 -15px; animation: enPaso .23s ease-in-out 3.1s 4 alternate, enPaso2 .23s ease-in-out 5.45s 4 alternate; }
+    #eneroOverlay .en-pie { transform-origin: 0 -15px; animation: enPaso .23s ease-in-out 6.7s 4 alternate, enPaso2 .23s ease-in-out 9.05s 4 alternate; }
     #eneroOverlay .en-pie2 { animation-direction: alternate-reverse; }
     @keyframes enPaso { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
     @keyframes enPaso2 { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
-    #eneroOverlay .en-br { animation: enBr 10.5s ease-in-out both; }
-    @keyframes enBr { 0%, 43.81% { transform: rotate(-50deg); } 47.14%, 66.19% { transform: rotate(-7deg); } 69.52%, 100% { transform: rotate(-125deg); } }
-    #eneroOverlay .en-br2 { animation: enBrB 10.5s ease-in-out both; }
-    @keyframes enBrB { 0%, 43.81% { transform: rotate(-40deg); } 47.14%, 66.19% { transform: rotate(-8deg); } 69.52%, 75.24%, 80.95%, 86.67% { transform: rotate(10deg); } 72.38%, 78.1%, 83.81%, 100% { transform: rotate(-42deg); } }
-    #eneroOverlay .en-iz { animation: enIz 10.5s ease-in-out both; }
-    @keyframes enIz { 0%, 36.19% { transform: rotate(7deg); } 40%, 44.76% { transform: rotate(52deg); } 48.57%, 100% { transform: rotate(135deg); } }
-    #eneroOverlay .en-iz2 { animation: enIzB 10.5s ease-in-out both; }
-    @keyframes enIzB { 0%, 36.19% { transform: rotate(5deg); } 40%, 44.76% { transform: rotate(38deg); } 48.57%, 100% { transform: rotate(45deg); } }
-    #eneroOverlay .en-de { animation: enDe 10.5s ease-in-out both; }
-    @keyframes enDe { 0%, 44.76% { transform: rotate(-7deg); } 48.57%, 100% { transform: rotate(-135deg); } }
-    #eneroOverlay .en-de2 { animation: enDeB 10.5s ease-in-out both; }
-    @keyframes enDeB { 0%, 44.76% { transform: rotate(-5deg); } 48.57%, 100% { transform: rotate(-45deg); } }
-    #eneroOverlay .en-hoja { animation: enHoja 10.5s linear both; }
-    @keyframes enHoja { 0%, 23.33% { transform: translate(255px,170px) scale(0.07); } 26% { transform: translate(278px,153px) scale(0.07); } 28.57%, 29.52% { transform: translate(298px,173px) scale(0.07); } 38.29%, 40.48% { transform: translate(322px,173px) scale(0.07); } 43.33% { transform: translate(334px,173px) scale(0.07); } 44.76% { transform: translate(334px,173px) scale(0.07); animation-timing-function: ease-in-out; } 48.57% { transform: translate(356px,133px) scale(0.14); } 87.62% { transform: translate(356px,133px) scale(0.14); animation-timing-function: cubic-bezier(.45,0,.2,1); } 97.14%, 100% { transform: translate(200px,130px) scale(1); } }
+    #eneroOverlay .en-br { animation: enBr 14.5s ease-in-out both; }
+    @keyframes enBr { 0%, 56.55% { transform: rotate(-50deg); } 58.96%, 72.76% { transform: rotate(-7deg); } 75.17%, 100% { transform: rotate(-125deg); } }
+    #eneroOverlay .en-br2 { animation: enBrB 14.5s ease-in-out both; }
+    @keyframes enBrB { 0%, 56.55% { transform: rotate(-40deg); } 58.96%, 72.76% { transform: rotate(-8deg); } 75.17%, 79.31%, 83.45%, 87.59% { transform: rotate(10deg); } 77.24%, 81.38%, 85.52%, 100% { transform: rotate(-42deg); } }
+    #eneroOverlay .en-iz { animation: enIz 14.5s ease-in-out both; }
+    @keyframes enIz { 0%, 51.03% { transform: rotate(7deg); } 53.79%, 57.24% { transform: rotate(52deg); } 60%, 100% { transform: rotate(135deg); } }
+    #eneroOverlay .en-iz2 { animation: enIzB 14.5s ease-in-out both; }
+    @keyframes enIzB { 0%, 51.03% { transform: rotate(5deg); } 53.79%, 57.24% { transform: rotate(38deg); } 60%, 100% { transform: rotate(45deg); } }
+    #eneroOverlay .en-de { animation: enDe 14.5s ease-in-out both; }
+    @keyframes enDe { 0%, 57.24% { transform: rotate(-7deg); } 60%, 100% { transform: rotate(-135deg); } }
+    #eneroOverlay .en-de2 { animation: enDeB 14.5s ease-in-out both; }
+    @keyframes enDeB { 0%, 57.24% { transform: rotate(-5deg); } 60%, 100% { transform: rotate(-45deg); } }
+    #eneroOverlay .en-hoja { animation: enHoja 14.5s linear both; }
+    @keyframes enHoja { 0%, 41.72% { transform: translate(255px,170px) scale(0.07); } 43.66% { transform: translate(278px,153px) scale(0.07); } 45.52%, 46.2% { transform: translate(298px,173px) scale(0.07); } 52.55%, 54.14% { transform: translate(322px,173px) scale(0.07); } 56.2% { transform: translate(334px,173px) scale(0.07); } 57.24% { transform: translate(334px,173px) scale(0.07); animation-timing-function: ease-in-out; } 60% { transform: translate(356px,133px) scale(0.14); } 100% { transform: translate(356px,133px) scale(0.14); } }
     @media (max-width: 760px) {
       #eneroOverlay { padding: 0; background: #fff; }
       #eneroOverlay .en-caja { max-width: none; height: 100%; border-radius: 0; display: flex; flex-direction: column; }
@@ -13838,27 +13848,38 @@
     @media (max-width: 760px) and (min-height: 800px) {
       #eneroOverlay h2 { font-size: 30px; } #eneroOverlay p { font-size: 18px; } #eneroOverlay .en-op b { font-size: 19px; } #eneroOverlay .en-op p { font-size: 17px; }
     }
-    @media (prefers-reduced-motion: reduce) { #eneroOverlay .en-foto * { animation: none !important; } }
-  </style>
-  <div class="palette-overlay" id="eneroOverlay" role="dialog" aria-modal="true" aria-labelledby="eneroTit"><div class="en-caja">
-    <button type="button" id="closeEnero" aria-label="Cerrar">×</button>
-    <svg class="en-foto" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Atardecer en el Delta del Tigre: una lancha colectiva llega al muelle y un marinero le entrega a un cajero la programación de enero">
+      </style>
+  <div class="palette-overlay" id="eneroOverlay" role="dialog" aria-modal="true" aria-labelledby="eneroTit"><div class="en-video" id="enVideo">
+    <svg id="enPeli" viewBox="0 0 400 260" preserveAspectRatio="none" role="img" aria-label="Atardecer en el Delta del Tigre: una lancha colectiva llega al muelle, un marinero le entrega a un cajero la programación de enero y la lancha se va">
       <defs>
         <linearGradient id="enCielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4560"/><stop offset=".5" stop-color="#d0694a"/><stop offset="1" stop-color="#f6b68a"/></linearGradient>
+        <linearGradient id="enAlto" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#35243f"/><stop offset="1" stop-color="#6b4560"/></linearGradient>
         <linearGradient id="enRio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98560"/><stop offset=".35" stop-color="#96603f"/><stop offset="1" stop-color="#5f3a27"/></linearGradient>
         <g id="enSauce"><path d="M-3 0C-1-24-5-44 0-62l5 0C3-42 5-22 6 0z" fill="#3f2a1e"/><path d="M0-88C-30-90-46-66-44-30c3-10 5-14 8-17 0 14 1 24 3 34 3-14 5-24 9-31 1 12 2 22 5 31 3-13 5-22 8-29 2 10 4 18 7 27 3-11 4-19 8-26 2 9 4 17 7 24 2-10 3-18 6-25 3 8 6 15 10 20 1-11 1-18 3-25 3 4 6 8 9 15C42-64 28-87 0-88z"/></g>
         <g id="enPalma"><path d="M-2 0C0-24-3-44 0-66l4 0C2-44 4-24 4 0z" fill="#3f2a1e"/><path d="M2-66c-10-12-24-12-32 0 12-5 20-4 28 2-14 0-22 8-22 22 6-12 14-18 24-20 2 6 8 10 10 24 6-14 2-22-6-26 10 0 18 4 24 14 0-14-10-20-22-18 6-6 14-8 26-4-8-12-22-10-30 6z"/></g>
       </defs>
-      <rect y="-200" width="400" height="201" fill="#6b4560"/><rect width="400" height="150" fill="url(#enCielo)"/>
+      <g class="en-cam">
+      <rect x="-330" y="-420" width="740" height="421" fill="url(#enAlto)"/><g stroke="#f6b68a" stroke-width="9" stroke-linecap="round" opacity=".26"><path d="M44-50h70M62-40h76M160-22h52M244-74h82M262-64h84M308-12h48M-290-34h74M-268-24h60M-150-66h90M-124-56h60M-210-88h44M-60-16h42"/></g>
+      <g fill="none" stroke="#2f2036" stroke-width="2" stroke-linecap="round"><path d="M196-44q5-6 9 0q4-6 9 0M218-56q4-5 7 0q3-5 7 0M176-60q4-5 7 0q3-5 7 0M262-30q4-5 7 0q3-5 7 0M-186-40q5-6 9 0q4-6 9 0M-162-50q4-5 7 0q3-5 7 0"/></g><rect x="-330" width="740" height="150" fill="url(#enCielo)"/>
       <circle cx="262" cy="112" r="25" fill="#ffe3cb"/>
       <path d="M0 124c18-9 30-6 44-12 20-8 34 2 52-3 20-6 34 4 54 1 22-4 38 5 60 2 24-4 40 4 62 0 24-5 42 3 64-3 24-7 42 1 64-5v48H0z" fill="#5a5a3c"/>
-      <rect y="146" width="400" height="116" fill="url(#enRio)"/>
+      <path d="M-330 122c30-8 50 4 78-3 26-7 42 5 66 2 28-4 40-14 66-9 24 5 40 12 62 8 22-3 40 4 60 4v44h-332z" fill="#5a5a3c"/>
+      <rect x="-330" y="146" width="740" height="116" fill="url(#enRio)"/><rect x="-330" y="259" width="740" height="400" fill="#5f3a27"/><g stroke="#8a5a40" stroke-width="2" stroke-linecap="round"><path d="M36 282h42M168 276h30M250 290h46M340 280h34M96 306h30M206 316h40M318 318h28M-300 280h40M-210 292h50M-110 278h36M-40 304h40M-260 314h30M-150 318h36"/></g>
       <g fill="#ffd9b8" opacity=".75"><rect x="238" y="151" width="48" height="2.500" rx="1"/><rect x="246" y="158" width="34" height="2.500" rx="1"/><rect x="234" y="166" width="44" height="2.500" rx="1"/><rect x="250" y="175" width="26" height="2.500" rx="1"/></g>
       <path d="M0 132c40-6 92-5 136 4 16 4 26 9 34 16-50 7-110 8-170 6z" fill="#34452a"/>
       <path d="M400 128c-30-3-56 4-74 14-6 4-10 7-12 11 28 5 56 6 86 5z" fill="#34452a"/>
       <use href="#enPalma" x="0" y="0" transform="translate(22 136) scale(1.150)" fill="#3f5a30"/>
       <use href="#enSauce" transform="translate(362 146) scale(1.200)" fill="#46622f"/>
       <use href="#enSauce" transform="translate(150 142) scale(.8)" fill="#4d6b34"/>
+      <path d="M-330 134c50-9 120-8 166 0 20 4 30 9 36 14-60 7-140 8-202 5z" fill="#34452a"/><path d="M-96 148c10-9 44-17 96-16v22c-36 2-72 0-96-6z" fill="#34452a"/>
+      <use href="#enSauce" transform="translate(-296 142) scale(1.050)" fill="#46622f"/><use href="#enPalma" transform="translate(-158 142) scale(1.050)" fill="#3f5a30"/><use href="#enSauce" transform="translate(-58 148) scale(.950)" fill="#4d6b34"/><use href="#enPalma" transform="translate(-22 146) scale(.8)" fill="#46622f"/>
+      <g transform="translate(-298 2)"><g stroke="#3a261a" stroke-width="3"><path d="M50 118v26M70 118v28M92 118v28M114 118v28"/></g>
+      <rect x="44" y="84" width="58" height="34" fill="#d99a7a"/><path d="M44 92h58M44 100h58M44 108h58" stroke="#bf8063" stroke-width="1"/>
+      <rect x="54" y="92" width="13" height="14" fill="#ffb066" stroke="#f3e6d3" stroke-width="2.500"/><rect x="80" y="91" width="13" height="27" fill="#7a2519"/>
+      <path d="M36 86l16-24h48l22 24z" fill="#3f6b4a"/><path d="M52 62h48l3 3H50z" fill="#2f5038"/>
+      <path d="M118 86v32" stroke="#f3e6d3" stroke-width="2.500"/><path d="M102 107h17M106 107v11M112 107v11" stroke="#f3e6d3" stroke-width="1.800"/>
+      <rect x="40" y="117" width="84" height="4" fill="#5d3e29"/>
+      <path d="M122 119l22 25" stroke="#5d3e29" stroke-width="4"/><path d="M140 144h54" stroke="#6f4b32" stroke-width="5"/><path d="M150 144v20M170 144v22M190 134v32" stroke="#4a3122" stroke-width="3.500"/></g><g fill="#c5281c"><circle cx="-316" cy="136" r="3"/><circle cx="-306" cy="140" r="2.600"/><circle cx="-84" cy="146" r="2.800"/><circle cx="-36" cy="141" r="3"/></g>
       <!-- casa isleña sobre pilotes, con galería y muelle -->
       <g stroke="#3a261a" stroke-width="3"><path d="M50 118v26M70 118v28M92 118v28M114 118v28"/></g>
       <rect x="44" y="84" width="58" height="34" fill="#e8d3b8"/><path d="M44 92h58M44 100h58M44 108h58" stroke="#cdb291" stroke-width="1"/>
@@ -13868,6 +13889,7 @@
       <rect x="40" y="117" width="84" height="4" fill="#5d3e29"/>
       <path d="M122 119l22 25" stroke="#5d3e29" stroke-width="4"/><path d="M140 144h54" stroke="#6f4b32" stroke-width="5"/><path d="M150 144v20M170 144v22M190 134v32" stroke="#4a3122" stroke-width="3.500"/>
       <g fill="#c5281c"><circle cx="8" cy="128" r="3"/><circle cx="16" cy="133" r="2.600"/><circle cx="31" cy="130" r="3"/><circle cx="326" cy="140" r="2.800"/><circle cx="336" cy="135" r="3"/><circle cx="388" cy="134" r="3"/></g>
+      <g stroke="#e0a985" stroke-width="2" stroke-linecap="round" opacity=".6"><path d="M18 184h30M340 180h34M8 214h22M368 218h26M150 250h40M280 253h26M40 247h34M-290 186h34M-180 176h40M-90 196h30M-250 226h30M-130 244h44M-30 222h26"/></g>
       <!-- lancha colectiva -->
       <g class="en-lancha"><g transform="translate(-25 42) scale(.8)">
         <path d="M96 232c60 8 170 8 236 0l34 3c-70 12-230 12-300 2z" fill="#f3cfae" opacity=".55"/>
@@ -13881,7 +13903,7 @@
         <path d="M98 203v-38" stroke="#4a2a18" stroke-width="2"/><path d="M98 165h-19v4h19z" fill="#8fc1e3"/><path d="M98 169h-19v3.500h19z" fill="#fff"/><path d="M98 172.500h-19v4h19z" fill="#8fc1e3"/>
         <text x="205" y="226" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" letter-spacing="2" fill="#f4e7d6">TIGRE · ENERO 2027</text>
       </g></g>
-      <g stroke="#e0a985" stroke-width="2" stroke-linecap="round" opacity=".6"><path d="M18 184h30M340 180h34M8 214h22M368 218h26M150 250h40M280 253h26M40 247h34"/></g>
+      
       <!-- muelle: el marinero baja con la programación y se la entrega al cajero -->
       <path d="M272 210v38M312 210v40M352 210v40M390 210v38" stroke="#3a261a" stroke-width="5"/><rect x="262" y="206" width="140" height="6" fill="#b98a5e"/><path d="M280 206v6M298 206v6M316 206v6M334 206v6M352 206v6M370 206v6M388 206v6" stroke="#7a5337" stroke-width="1"/><path d="M268 206v-9" stroke="#4a3122" stroke-width="4.500" stroke-linecap="round"/>
       <g transform="translate(356 206) scale(1.35)"><g><g stroke-width="4.600" stroke-linecap="round" stroke="#292524"><path d="M-2-15V-2.500M2-15V-2.500"/></g>
@@ -13894,8 +13916,14 @@
           <path d="M-5.500-14v-11c0-3 2-4.500 5.500-4.500s5.500 1.500 5.500 4.500v11z" fill="#fff"/><path d="M-5.500-25h11M-5.500-21.500h11M-5.500-18h11" stroke="#b3261e" stroke-width="1.600"/>
           <circle cy="-34.500" r="5" fill="#e2a982"/><circle cx="2.200" cy="-35" r=".8" fill="#2a1a12"/><path d="M1-32.200c1.200.8 2.200.7 3 0" stroke="#7a3b25" stroke-width=".9" fill="none"/><path d="M-6-37.500h12.500l1.500 1.500H-5z" fill="#2a1a12"/><path d="M-6-37.500c-1-4 2-6 6-6s7 2 6 6z" fill="#fff"/>
           </g></g></g></g>
-      <g class="en-trae"><g class="en-hoja" transform="translate(200 130)"><rect x="-201" y="-131" width="402" height="262" fill="#e9dfd3"/><rect x="-201" y="-131" width="402" height="86" fill="#7a1f2b"/><text y="-65" text-anchor="middle" font-size="30" font-weight="800" letter-spacing="2" fill="#fff">ENERO 2027</text><g id="enTurnos" text-anchor="middle" font-size="19" font-weight="700"><rect x="28.2" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="54.2" y="-15.0" fill="#fff">T</text><text class="en-dia" x="36.2" y="-26.5" fill="#fff">1</text><rect x="83.0" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="109.0" y="-15.0" fill="#fff">T</text><text class="en-dia" x="91.0" y="-26.5" fill="#fff">2</text><rect x="137.8" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="163.8" y="-15.0" fill="#fff">T</text><text class="en-dia" x="145.8" y="-26.5" fill="#fff">3</text><rect x="-191.0" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="18.2" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="6.7" fill="#57534e">4</text><rect x="-136.2" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="-110.2" y="18.2" fill="#57534e">F</text><text class="en-dia" x="-128.2" y="6.7" fill="#57534e">5</text><rect x="-81.4" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-55.4" y="18.2" fill="#fff">N</text><text class="en-dia" x="-73.4" y="6.7" fill="#fff">6</text><rect x="-26.6" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-0.6" y="18.2" fill="#fff">N</text><text class="en-dia" x="-18.6" y="6.7" fill="#fff">7</text><rect x="28.2" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="54.2" y="18.2" fill="#fff">N</text><text class="en-dia" x="36.2" y="6.7" fill="#fff">8</text><rect x="83.0" y="-3.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="109.0" y="18.2" fill="#fff">E</text><text class="en-dia" x="91.0" y="6.7" fill="#fff">9</text><rect x="137.8" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="18.2" fill="#57534e">F</text><text class="en-dia" x="145.8" y="6.7" fill="#57534e">10</text><rect x="-191.0" y="29.4" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="51.4" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="39.9" fill="#57534e">11</text><rect x="-136.2" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-110.2" y="51.4" fill="#fff">T</text><text class="en-dia" x="-128.2" y="39.9" fill="#fff">12</text><rect x="-81.4" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-55.4" y="51.4" fill="#fff">T</text><text class="en-dia" x="-73.4" y="39.9" fill="#fff">13</text><rect x="-26.6" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-0.6" y="51.4" fill="#fff">T</text><text class="en-dia" x="-18.6" y="39.9" fill="#fff">14</text><rect x="28.2" y="29.4" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="54.2" y="51.4" fill="#fff">M</text><text class="en-dia" x="36.2" y="39.9" fill="#fff">15</text><rect x="83.0" y="29.4" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="109.0" y="51.4" fill="#fff">M</text><text class="en-dia" x="91.0" y="39.9" fill="#fff">16</text><rect x="137.8" y="29.4" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="51.4" fill="#57534e">F</text><text class="en-dia" x="145.8" y="39.9" fill="#57534e">17</text><rect x="-191.0" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="84.6" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="73.1" fill="#57534e">18</text><rect x="-136.2" y="62.6" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-110.2" y="84.6" fill="#fff">E</text><text class="en-dia" x="-128.2" y="73.1" fill="#fff">19</text><rect x="-81.4" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-55.4" y="84.6" fill="#fff">N</text><text class="en-dia" x="-73.4" y="73.1" fill="#fff">20</text><rect x="-26.6" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-0.6" y="84.6" fill="#fff">N</text><text class="en-dia" x="-18.6" y="73.1" fill="#fff">21</text><rect x="28.2" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="54.2" y="84.6" fill="#fff">N</text><text class="en-dia" x="36.2" y="73.1" fill="#fff">22</text><rect x="83.0" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="109.0" y="84.6" fill="#57534e">F</text><text class="en-dia" x="91.0" y="73.1" fill="#57534e">23</text><rect x="137.8" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="84.6" fill="#57534e">F</text><text class="en-dia" x="145.8" y="73.1" fill="#57534e">24</text><rect x="-191.0" y="95.8" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-165.0" y="117.8" fill="#fff">T</text><text class="en-dia" x="-183.0" y="106.3" fill="#fff">25</text><rect x="-136.2" y="95.8" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-110.2" y="117.8" fill="#fff">T</text><text class="en-dia" x="-128.2" y="106.3" fill="#fff">26</text><rect x="-81.4" y="95.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-55.4" y="117.8" fill="#fff">E</text><text class="en-dia" x="-73.4" y="106.3" fill="#fff">27</text><rect x="-26.6" y="95.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-0.6" y="117.8" fill="#fff">E</text><text class="en-dia" x="-18.6" y="106.3" fill="#fff">28</text><rect x="28.2" y="95.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="54.2" y="117.8" fill="#57534e">F</text><text class="en-dia" x="36.2" y="106.3" fill="#57534e">29</text><rect x="83.0" y="95.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="109.0" y="117.8" fill="#57534e">F</text><text class="en-dia" x="91.0" y="106.3" fill="#57534e">30</text><rect x="137.8" y="95.8" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="163.8" y="117.8" fill="#fff">M</text><text class="en-dia" x="145.8" y="106.3" fill="#fff">31</text></g></g></g>
+      <path d="M-300 420C-300 380 -302 350 -306 314M-290 420C-290 380 -289 350 -287 300M-281 420C-281 380 -277 350 -272 322M-190 420C-190 380 -193 350 -197 326M-180 420C-180 380 -178 350 -176 310M-92 420C-92 380 -94 350 -96 318M-83 420C-83 380 -81 350 -78 304M-74 420C-74 380 -70 350 -63 326M8 420C8 380 6 350 2 312M18 420C18 380 20 350 22 296M28 420C28 380 32 350 38 318M40 420C40 380 46 350 54 330M150 420C150 380 147 350 142 330M160 420C160 380 161 350 162 318M171 420C171 380 175 350 180 334M186 420C186 380 184 350 182 322M196 420C196 380 198 350 202 308M207 420C207 380 212 350 219 328M296 420C296 380 292 350 286 326M306 420C306 380 306 350 305 310M317 420C317 380 320 350 325 322M372 420C372 380 367 350 360 322M383 420C383 380 382 350 380 304M394 420C394 380 396 350 399 316" stroke="#2c3a22" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g class="en-trae"><g class="en-hoja" id="enHojita"></g></g>
+      </g>
     </svg>
+    <button type="button" id="closeEnVideo">Saltar</button>
+  </div><div class="en-caja">
+    <button type="button" id="closeEnero" aria-label="Cerrar">×</button>
+    <svg class="en-foto" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Tu programación de enero"><g id="enHoja" transform="translate(200 130)"><rect x="-201" y="-131" width="402" height="262" fill="#e9dfd3"/><rect x="-201" y="-131" width="402" height="86" fill="#7a1f2b"/><text y="-65" text-anchor="middle" font-size="30" font-weight="800" letter-spacing="2" fill="#fff">ENERO 2027</text><g id="enTurnos" text-anchor="middle" font-size="19" font-weight="700"><rect x="28.2" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="54.2" y="-15.0" fill="#fff">T</text><text class="en-dia" x="36.2" y="-26.5" fill="#fff">1</text><rect x="83.0" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="109.0" y="-15.0" fill="#fff">T</text><text class="en-dia" x="91.0" y="-26.5" fill="#fff">2</text><rect x="137.8" y="-37.0" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="163.8" y="-15.0" fill="#fff">T</text><text class="en-dia" x="145.8" y="-26.5" fill="#fff">3</text><rect x="-191.0" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="18.2" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="6.7" fill="#57534e">4</text><rect x="-136.2" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="-110.2" y="18.2" fill="#57534e">F</text><text class="en-dia" x="-128.2" y="6.7" fill="#57534e">5</text><rect x="-81.4" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-55.4" y="18.2" fill="#fff">N</text><text class="en-dia" x="-73.4" y="6.7" fill="#fff">6</text><rect x="-26.6" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-0.6" y="18.2" fill="#fff">N</text><text class="en-dia" x="-18.6" y="6.7" fill="#fff">7</text><rect x="28.2" y="-3.8" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="54.2" y="18.2" fill="#fff">N</text><text class="en-dia" x="36.2" y="6.7" fill="#fff">8</text><rect x="83.0" y="-3.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="109.0" y="18.2" fill="#fff">E</text><text class="en-dia" x="91.0" y="6.7" fill="#fff">9</text><rect x="137.8" y="-3.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="18.2" fill="#57534e">F</text><text class="en-dia" x="145.8" y="6.7" fill="#57534e">10</text><rect x="-191.0" y="29.4" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="51.4" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="39.9" fill="#57534e">11</text><rect x="-136.2" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-110.2" y="51.4" fill="#fff">T</text><text class="en-dia" x="-128.2" y="39.9" fill="#fff">12</text><rect x="-81.4" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-55.4" y="51.4" fill="#fff">T</text><text class="en-dia" x="-73.4" y="39.9" fill="#fff">13</text><rect x="-26.6" y="29.4" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-0.6" y="51.4" fill="#fff">T</text><text class="en-dia" x="-18.6" y="39.9" fill="#fff">14</text><rect x="28.2" y="29.4" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="54.2" y="51.4" fill="#fff">M</text><text class="en-dia" x="36.2" y="39.9" fill="#fff">15</text><rect x="83.0" y="29.4" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="109.0" y="51.4" fill="#fff">M</text><text class="en-dia" x="91.0" y="39.9" fill="#fff">16</text><rect x="137.8" y="29.4" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="51.4" fill="#57534e">F</text><text class="en-dia" x="145.8" y="39.9" fill="#57534e">17</text><rect x="-191.0" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="-165.0" y="84.6" fill="#57534e">F</text><text class="en-dia" x="-183.0" y="73.1" fill="#57534e">18</text><rect x="-136.2" y="62.6" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-110.2" y="84.6" fill="#fff">E</text><text class="en-dia" x="-128.2" y="73.1" fill="#fff">19</text><rect x="-81.4" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-55.4" y="84.6" fill="#fff">N</text><text class="en-dia" x="-73.4" y="73.1" fill="#fff">20</text><rect x="-26.6" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="-0.6" y="84.6" fill="#fff">N</text><text class="en-dia" x="-18.6" y="73.1" fill="#fff">21</text><rect x="28.2" y="62.6" width="52" height="30.400" rx="5" fill="#5b3a78"/><text x="54.2" y="84.6" fill="#fff">N</text><text class="en-dia" x="36.2" y="73.1" fill="#fff">22</text><rect x="83.0" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="109.0" y="84.6" fill="#57534e">F</text><text class="en-dia" x="91.0" y="73.1" fill="#57534e">23</text><rect x="137.8" y="62.6" width="52" height="30.400" rx="5" fill="#fff"/><text x="163.8" y="84.6" fill="#57534e">F</text><text class="en-dia" x="145.8" y="73.1" fill="#57534e">24</text><rect x="-191.0" y="95.8" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-165.0" y="117.8" fill="#fff">T</text><text class="en-dia" x="-183.0" y="106.3" fill="#fff">25</text><rect x="-136.2" y="95.8" width="52" height="30.400" rx="5" fill="#ea580c"/><text x="-110.2" y="117.8" fill="#fff">T</text><text class="en-dia" x="-128.2" y="106.3" fill="#fff">26</text><rect x="-81.4" y="95.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-55.4" y="117.8" fill="#fff">E</text><text class="en-dia" x="-73.4" y="106.3" fill="#fff">27</text><rect x="-26.6" y="95.8" width="52" height="30.400" rx="5" fill="#2f7d4f"/><text x="-0.6" y="117.8" fill="#fff">E</text><text class="en-dia" x="-18.6" y="106.3" fill="#fff">28</text><rect x="28.2" y="95.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="54.2" y="117.8" fill="#57534e">F</text><text class="en-dia" x="36.2" y="106.3" fill="#57534e">29</text><rect x="83.0" y="95.8" width="52" height="30.400" rx="5" fill="#fff"/><text x="109.0" y="117.8" fill="#57534e">F</text><text class="en-dia" x="91.0" y="106.3" fill="#57534e">30</text><rect x="137.8" y="95.8" width="52" height="30.400" rx="5" fill="#b3261e"/><text x="163.8" y="117.8" fill="#fff">M</text><text class="en-dia" x="145.8" y="106.3" fill="#fff">31</text></g></g></svg>
     <div class="en-txt">
       <h2 id="eneroTit">Ya está publicada la programación de enero</h2>
       <p>Mirá tus turnos. Si alguno no te queda bien, pedí el cambio con tiempo:</p>
@@ -13933,13 +13961,54 @@
       if (window.__cartelYa || document.hidden || !toca()) return;   // un cartel por vez cada vez que se abre la app
       if (document.querySelector(".open") || document.getElementById("logoNovedad")) return;   // espera a que no haya nada abierto
       window.__cartelYa = 1; previa = false;
-      ponerTurnos();
-      ov.classList.add("open");
+      abrir();
     }
     function cerrar() {
       if (!previa) try { localStorage.setItem(VISTO, "1"); } catch (e) {}   // verlo desde el ☰ no cuenta
-      ov.classList.remove("open");
+      ov.classList.remove("open"); parar();
     }
+    // Película a pantalla completa y después el anuncio. En pantallas altas se ve más cerca y la cámara acompaña.
+    var video = document.getElementById("enVideo"), peli = document.getElementById("enPeli"), foto = ov.querySelector(".en-foto"), fin = 0, vuelo = null;
+    function encuadre() {
+      var w = ov.clientWidth || innerWidth, h = ov.clientHeight || innerHeight, r = w / h;
+      var ancho = Math.max(245, Math.min(400, 245 + (r - .5) * 175)), alto = ancho / r, abajo = 260 + Math.max(0, alto - 260) * .34;
+      peli.setAttribute("viewBox", "0 " + (abajo - alto) + " " + ancho + " " + alto);
+      peli.style.setProperty("--pan", 400 - ancho);
+    }
+    function abrir() {
+      parar(); ponerTurnos();
+      var h = document.getElementById("enHojita"); h.innerHTML = document.getElementById("enHoja").innerHTML; h.style.visibility = "";
+      h.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
+      var quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      ov.classList.toggle("en-pasa", !quieto);
+      ov.classList.add("open");
+      if (quieto) return;
+      encuadre(); fin = setTimeout(terminar, 13700);
+    }
+    function parar() { clearTimeout(fin); fin = 0; if (vuelo) { vuelo.remove(); vuelo = null; } foto.style.visibility = ""; video.style.display = ""; ov.classList.remove("en-pasa"); }
+    // La hoja vuela de las manos del cajero a su lugar, se va el dibujo y aparecen los textos
+    function terminar() {
+      if (!fin) return;
+      var de = document.getElementById("enHojita").getBoundingClientRect();
+      parar(); video.style.display = "block"; document.getElementById("enHojita").style.visibility = "hidden";
+      var a = foto.getBoundingClientRect(), txt = ov.querySelector(".en-txt"), caja = ov.querySelector(".en-caja");
+      vuelo = foto.cloneNode(true); vuelo.setAttribute("class", "en-vuelo"); vuelo.setAttribute("aria-hidden", "true");
+      vuelo.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
+      vuelo.style.cssText = "left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height + "px";
+      ov.appendChild(vuelo); foto.style.visibility = "hidden";
+      var este = vuelo, k = de.width / a.width;
+      video.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 250, fill: "both" });
+      caja.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250, fill: "backwards" });
+      Array.prototype.forEach.call(txt.children, function (x, n) {
+        x.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 850 + n * 130, easing: "ease-out", fill: "backwards" });
+      });
+      este.animate([{ transform: "translate(" + (de.left - a.left) + "px," + (de.top - a.top) + "px) scale(" + k + ")" }, { transform: "none" }], { duration: 1000, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" }).onfinish = function () {
+        if (vuelo !== este) return;
+        parar(); video.getAnimations().forEach(function (x) { x.cancel(); });
+      };
+    }
+    document.getElementById("closeEnVideo").addEventListener("click", terminar);
+    addEventListener("resize", function () { if (ov.classList.contains("en-pasa")) encuadre(); });
     function irAEnero() {
       if (!MES_DATA[MES_AN]) return false;   // el admin lo mira antes de subir enero
       if (currentMes !== MES_AN) { var s = document.getElementById("monthSelect"); s.value = MES_AN; s.dispatchEvent(new Event("change")); }
@@ -13953,7 +14022,7 @@
       if (yo) openPersonCalendar(yo.pi);
     });
     document.getElementById("eneroBanco").addEventListener("click", function () { cerrar(); if (irAEnero()) setPedidosMode(true); });
-    window.verEnero = function () { previa = true; ov.classList.add("open"); };
+    window.verEnero = function () { previa = true; abrir(); };
     setInterval(revisar, 1000);
   })();
   </script>

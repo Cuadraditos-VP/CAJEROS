@@ -201,8 +201,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   del parque, el edificio azul del casino (sin nombre ni pantalla, a pedido de Guillermo, 26/12), el río con un catamarán que entra navegando y fuegos artificiales, y "Cambio Nº 2027: Año viejo → Año nuevo". Del 31/12 a las 10:00 al 1/1 a las 23:59, a los mismos que el de Navidad (a la División no), una vez por aparato
   (`<PROP_PREF>Anio2027`). Tiene prioridad sobre el anuncio de enero (ese sale la próxima vez que abren). El admin lo ve antes en ☰ → "👁 Ver el saludo de Feliz 2027".
   Usa `fiestasEsDiv` del bloque de Fiestas: después del 2/1 se borran juntos.
-- **Anuncio de enero 2027** (solo cajeros, a pedido de Guillermo, 25/12): bloque aparte al final de `index.html` (`eneroOverlay`, `verEnero`), con un dibujo animado del Delta de Tigre (a pedido de Guillermo, 26/12):
-  llega la lancha colectiva, baja un marinero, le entrega la programación a un cajero que la levanta, la lancha se va y la hoja pasa a ocupar todo el dibujo, con los turnos de enero de cada uno (`ponerTurnos`; el admin ve unos de ejemplo; 10,5 s, solo CSS, `enHoja`/`enMarinero`).
+- **Anuncio de enero 2027** (solo cajeros, a pedido de Guillermo, 25/12): bloque aparte al final de `index.html` (`eneroOverlay`, `verEnero`), que empieza con una película del Delta de Tigre a pantalla completa
+  (a pedido de Guillermo, 26/12; 14 s: la lancha navega 6 s, despacio y entera a la vista, hasta que amarra; solo CSS, `enVideo`, botón "Saltar"; Escape también la saltea): llega la lancha colectiva, un marinero le entrega la programación a un cajero que la
+  levanta y la lancha se va. Al terminar (`terminar`), la hoja vuela a su lugar, con los turnos de enero de cada uno (`ponerTurnos`; el admin ve unos de ejemplo), y recién ahí aparecen los textos y botones.
+  En pantallas altas se ve más cerca y la cámara acompaña (`encuadre`, `--pan`). Con "reducir movimiento" va directo al anuncio.
   Sale solo cuando enero está subido con ↑ JSON (`MES_DATA["2027-01"]`), a los cajeros que figuran en ese mes (no al admin, la División ni invitados), una vez por aparato
   (`localStorage` `<PROP_PREF>Enero2027`) y hasta el 15/1. Invita a pedir cambios en el banco o a un compañero; botones "Ver mis turnos de enero" (abre su almanaque) e "Ir al banco de cambios".
   Cuenta como el cartel de esa apertura. El admin lo ve antes en ☰ → "👁 Ver la última novedad". Después del 15/1 se puede borrar el bloque.

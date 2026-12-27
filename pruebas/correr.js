@@ -27,12 +27,12 @@ function chequear(nombre, cond, detalle) {
   const srv = await servir(ROOT, PORT);
   const browser = await chromium.launch();
   const be = crearBackend(APP, TURNOS);
-  // El saludo de Navidad (23 al 25/12) no se mete en las demás pruebas, aunque se corran esos días
+  // Los saludos de Navidad (23 al 25/12) y Feliz 2027 y el anuncio de enero 2027 no se meten en las demás pruebas, aunque se corran esos días
   const celularSinSaludo = be.celular;
   be.celular = async (...a) => {
     const pg = await celularSinSaludo(...a);
-    const visto = () => { if (typeof PROP_PREF !== "undefined" || document.readyState === "loading") try { ["caj", "jef", "maq"].forEach(x => localStorage.setItem(x + "PropNavidad2026", "1")); } catch (e) {}
-      const o = document.getElementById("navidadOverlay"); if (o) o.classList.remove("open"); };
+    const visto = () => { if (typeof PROP_PREF !== "undefined" || document.readyState === "loading") try { ["caj", "jef", "maq"].forEach(x => ["Navidad2026", "Anio2027", "Enero2027"].forEach(k => localStorage.setItem(x + "Prop" + k, "1"))); } catch (e) {}
+      ["navidadOverlay", "anioOverlay", "eneroOverlay"].forEach(i => { const o = document.getElementById(i); if (o) o.classList.remove("open"); }); };
     await pg.addInitScript(visto); await pg.evaluate(visto);
     return pg;
   };

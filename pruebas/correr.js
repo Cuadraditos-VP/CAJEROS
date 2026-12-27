@@ -3057,7 +3057,7 @@ function chequear(nombre, cond, detalle) {
       const habia = Object.keys(be.st[DIVC]), libreN = DE_PRUEBA.find(id => !(be.st["legajos_" + APP] || {})[id] && !habia.includes(id));
       const ND = await celularSinSaludo(browser, URL, "uNavDiv", null, errores, { tactil: true });
       await ND.addInitScript(() => { window.__HOY = Date.parse("2026-12-24T12:00:00-03:00"); });
-      await ND.evaluate(([k, v]) => localStorage.setItem(k, v), [YOKEY, libreN]);
+      await ND.evaluate(([k, v]) => { localStorage.setItem(k, v); localStorage.setItem(PROP_PREF + "Enero2027", "1"); }, [YOKEY, libreN]);   // el anuncio de enero, ya visto
       const mirar = async () => { await ND.reload(); await wait(8000); return ND.evaluate(() => ({ leg: miLegajo, div: soyDivision(), saludo: document.getElementById("navidadOverlay").classList.contains("open"), adorno: document.body.classList.contains("fiestas") })); };
       const d1 = await mirar();
       chequear("un cajero registrado ve el saludo y el adorno", !!libreN && d1.leg === libreN && d1.saludo && d1.adorno, d1);

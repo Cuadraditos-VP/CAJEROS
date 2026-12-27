@@ -3464,8 +3464,8 @@
     if (LINEAS_EN_BLOQUES.length) document.documentElement.classList.add("lineas-en-bloques");
 
     // Días sin programación (a pedido de Guillermo): toda la columna va de un gris parejo, sin turnos ni toques
-    // (salvo LAO y LIC, que se ven encima). Días del mes (1, 2, …). Diciembre 2026: 24, 25 y 31.
-    const DIAS_CERRADOS_BY_MES = { "2026-12": [24, 25, 31] };
+    // (salvo LAO y LIC, que se ven encima). Días del mes (1, 2, …). Diciembre 2026: 24, 25 y 31. Enero 2027: 1.
+    const DIAS_CERRADOS_BY_MES = { "2026-12": [24, 25, 31], "2027-01": [1] };
     function esDiaCerrado(di) { return (DIAS_CERRADOS_BY_MES[currentMes] || []).includes(di + 1); }
     const PASAN_SOBRE_CERRADO = ["LAO", "LIC"];
     // Solo si es una LAO/LIC de verdad: sigue (pasando por días grises) hasta algún día normal con el mismo código.

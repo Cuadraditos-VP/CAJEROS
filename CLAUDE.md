@@ -208,6 +208,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   Sale solo cuando enero está subido con ↑ JSON (`MES_DATA["2027-01"]`), a los cajeros que figuran en ese mes (no al admin, la División ni invitados), una vez por aparato
   (`localStorage` `<PROP_PREF>Enero2027`) y hasta el 15/1. Invita a pedir cambios en el banco o a un compañero; botones "Ver mis turnos de enero" (abre su almanaque) e "Ir al banco de cambios".
   Cuenta como el cartel de esa apertura. El admin lo ve antes en ☰ → "👁 Ver la última novedad". Después del 15/1 se puede borrar el bloque.
+  **Sale apenas se abre la app** (a pedido de Guillermo, 27/12; con mala señal salía recién cuando ya estaban tocando enero): para saber si es de la División usa lo que recuerda
+  el aparato (`fiestasEsDiv`, del bloque de Fiestas: no borrar ese bloque antes que este) en vez de esperar a Firebase. Volver a la app tras 30 min sin usarla cuenta como
+  abrirla de nuevo para "un cartel por vez" (`__cartelYa = 0` en `revisarUso`). El 31/12 y el 1/1 le deja el lugar a Feliz 2027 (`anioToca`).
 - **Avisos** ("Novedades de tus cambios"): interesados en tu pedido, confirmación, pedido
   cerrado con otro, admin lo pasó a lo oficial, admin descartó tu cambio.
   **La División cambió tu turno** (a pedido de Guillermo, 3/12): cuando la División publica a mano un turno de alguien

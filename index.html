@@ -8023,7 +8023,7 @@
     if (!document.hidden) marcarEnUso();
     function revisarUso() {
       if (document.hidden) return;
-      if (volvioTrasPausa()) { aperturaContada = false; centrarAlVolver(); sinPubVisto = false; esRecargaAuto = false; try { revisarSinPublicar(); } catch (e) {} }
+      if (volvioTrasPausa()) { window.__cartelYa = 0; aperturaContada = false; centrarAlVolver(); sinPubVisto = false; esRecargaAuto = false; try { revisarSinPublicar(); } catch (e) {} }
       marcarEnUso();
       contarApertura();
     }
@@ -13748,6 +13748,7 @@
       ov.classList.add("open");
     }
     function toca() { var a = ahora(); try { return a >= DESDE && a < HASTA && !localStorage.getItem(VISTO); } catch (e) { return false; } }
+    window.anioToca = function () { return toca() && fiestasEsDiv() === false; };
     function cerrar() { ov.classList.remove("open"); }
     function revisar() {
       if (ov.classList.contains("open")) { if (!previa && (fiestasEsDiv() || ahora() >= HASTA)) cerrar(); return; }
@@ -13951,7 +13952,10 @@
     // Solo a los cajeros que están en la programación de enero (ni el admin, ni la División, ni invitados)
     function toca() {
       if (currentUser === "ADMIN" || !miLegajo || hoyFecha().getTime() >= HASTA || visto()) return false;
-      if (divSabida !== String(miLegajo) || divisionDoc) return false;
+      // No espera a que Firebase conteste si es de la División: usa lo que este aparato ya recuerda. Con mala señal tardaba varios
+      // segundos y salía recién cuando ya estaban tocando enero (a pedido de Guillermo, 27/12)
+      if (window.fiestasEsDiv ? window.fiestasEsDiv() !== false : (divSabida !== String(miLegajo) || divisionDoc)) return false;
+      if (window.anioToca && window.anioToca()) return false;   // el 31/12 y el 1/1 va primero el saludo de Feliz 2027
       var d = MES_DATA[MES_AN];
       return !!(d && Array.isArray(d.people) && d.people.some(function (p) { return String(p.id) === String(miLegajo); }));
     }
@@ -14020,7 +14024,7 @@
     });
     document.getElementById("eneroBanco").addEventListener("click", function () { cerrar(); if (irAEnero()) setPedidosMode(true); });
     window.verEnero = function () { previa = true; abrir(); };
-    setInterval(revisar, 1000);
+    setInterval(revisar, 250);   // apenas se abre la app
   })();
   </script>
   <!-- Firma del autor: Ctrl (o Alt) + 1318 en la PC; en el celular, mantener apretado el logo 3 s y escribir 1318 -->

@@ -27,12 +27,12 @@ function chequear(nombre, cond, detalle) {
   const srv = await servir(ROOT, PORT);
   const browser = await chromium.launch();
   const be = crearBackend(APP, TURNOS);
-  // El saludo de Navidad (23 al 25/12) no se mete en las demás pruebas, aunque se corran esos días
+  // Los saludos de Navidad (23 al 25/12) y Feliz 2027 y el anuncio de enero 2027 no se meten en las demás pruebas, aunque se corran esos días
   const celularSinSaludo = be.celular;
   be.celular = async (...a) => {
     const pg = await celularSinSaludo(...a);
-    const visto = () => { if (typeof PROP_PREF !== "undefined" || document.readyState === "loading") try { ["caj", "jef", "maq"].forEach(x => localStorage.setItem(x + "PropNavidad2026", "1")); } catch (e) {}
-      const o = document.getElementById("navidadOverlay"); if (o) o.classList.remove("open"); };
+    const visto = () => { if (typeof PROP_PREF !== "undefined" || document.readyState === "loading") try { ["caj", "jef", "maq"].forEach(x => ["Navidad2026", "Anio2027", "Enero2027"].forEach(k => localStorage.setItem(x + "Prop" + k, "1"))); } catch (e) {}
+      ["navidadOverlay", "anioOverlay", "eneroOverlay"].forEach(i => { const o = document.getElementById(i); if (o) o.classList.remove("open"); }); };
     await pg.addInitScript(visto); await pg.evaluate(visto);
     return pg;
   };
@@ -3057,7 +3057,7 @@ function chequear(nombre, cond, detalle) {
       const habia = Object.keys(be.st[DIVC]), libreN = DE_PRUEBA.find(id => !(be.st["legajos_" + APP] || {})[id] && !habia.includes(id));
       const ND = await celularSinSaludo(browser, URL, "uNavDiv", null, errores, { tactil: true });
       await ND.addInitScript(() => { window.__HOY = Date.parse("2026-12-24T12:00:00-03:00"); });
-      await ND.evaluate(([k, v]) => localStorage.setItem(k, v), [YOKEY, libreN]);
+      await ND.evaluate(([k, v]) => { localStorage.setItem(k, v); localStorage.setItem(PROP_PREF + "Enero2027", "1"); }, [YOKEY, libreN]);   // el anuncio de enero, ya visto
       const mirar = async () => { await ND.reload(); await wait(8000); return ND.evaluate(() => ({ leg: miLegajo, div: soyDivision(), saludo: document.getElementById("navidadOverlay").classList.contains("open"), adorno: document.body.classList.contains("fiestas") })); };
       const d1 = await mirar();
       chequear("un cajero registrado ve el saludo y el adorno", !!libreN && d1.leg === libreN && d1.saludo && d1.adorno, d1);

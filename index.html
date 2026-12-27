@@ -2726,7 +2726,7 @@
         .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
       document.addEventListener("DOMContentLoaded", () => revisar(document.body));
     })();
-    const ORDEN_TURNOS = ["MD","MS","T3","T","TE","N","E","E1","X","F","14F","DV","LAO","10A","10J","13D","C/A","LIC"];
+    const ORDEN_TURNOS = ["MD","MS","T3","T","TE","IN","N","E","E1","X","F","14F","DV","LAO","10A","10J","13D","C/A","LIC"];
     // Turnos que en el cuadro del turno van aparte, detrás del botón "Otros" (a pedido de Guillermo, 6/12).
     // Están siempre, aunque el mes no los traiga.
     const OTROS_TURNOS = ["10A","10J","13D","DV","FC"];
@@ -3181,9 +3181,9 @@
     let D_MARKS = {}, D_CODES = [], D_KEYS = {};
     let selectedDay = null; // índice de día (0-based) o null = mes completo
     let daySortByShift = true; // vista día: siempre ordenada por turno
-    const DAY_VIEW_ORDER = ["MD","MS","T3","T","TE","N","E1","E","X","F"];
+    const DAY_VIEW_ORDER = ["MD","MS","T3","T","TE","IN","N","E1","E","X","F"];
     // Filtro de la vista de un día en la PC (a pedido de Guillermo, 9/12): Tarde o Noche
-    const FILTRO_DIA = { tarde: ["MD", "MS", "T3", "T", "TE"], noche: ["N", "E", "E1", "X"] };
+    const FILTRO_DIA = { tarde: ["MD", "MS", "T3", "T", "TE", "IN"], noche: ["N", "E", "E1", "X"] };
     let filtroDia = "";
 
     // Todos los códigos de turno asignables desde el abanico (además de "vacío")

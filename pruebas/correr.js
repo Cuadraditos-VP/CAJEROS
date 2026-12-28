@@ -31,8 +31,8 @@ function chequear(nombre, cond, detalle) {
   const celularSinSaludo = be.celular;
   be.celular = async (...a) => {
     const pg = await celularSinSaludo(...a);
-    const visto = () => { if (typeof PROP_PREF !== "undefined" || document.readyState === "loading") try { ["caj", "jef", "maq"].forEach(x => ["Navidad2026", "Anio2027", "Enero2027"].forEach(k => localStorage.setItem(x + "Prop" + k, "1"))); } catch (e) {}
-      ["navidadOverlay", "anioOverlay", "eneroOverlay"].forEach(i => { const o = document.getElementById(i); if (o) o.classList.remove("open"); }); };
+    const visto = () => { if (typeof PROP_PREF !== "undefined" || document.readyState === "loading") try { ["caj", "jef", "maq"].forEach(x => ["Navidad2026", "Anio2027", "Enero2027", "Directo2027"].forEach(k => localStorage.setItem(x + "Prop" + k, "1"))); } catch (e) {}
+      ["navidadOverlay", "anioOverlay", "eneroOverlay", "directoOverlay"].forEach(i => { const o = document.getElementById(i); if (o) o.classList.remove("open"); }); };
     await pg.addInitScript(visto); await pg.evaluate(visto);
     return pg;
   };
@@ -3066,6 +3066,39 @@ function chequear(nombre, cond, detalle) {
       chequear("a la División no le aparece nada", d2.div && !d2.saludo && !d2.adorno, d2);
       delete be.st[DIVC][libreN];
       await ND.close();
+    }
+
+    if (html.includes("directoOverlay")) {
+      console.log("Cartel \"Pedíselo directo\": sale en el momento de abrir la app");
+      const DIVC = "division_" + APP; be.st[DIVC] = be.st[DIVC] || {};
+      const libre = DE_PRUEBA.find(id => !(be.st["legajos_" + APP] || {})[id] && !be.st[DIVC][id]);
+      const PD = await celularSinSaludo(browser, URL, "uDirecto", null, errores, { tactil: true });
+      await PD.addInitScript(() => { window.__HOY = Date.parse("2027-01-05T12:00:00-03:00");
+        document.addEventListener("DOMContentLoaded", () => { window.__alAbrir = document.getElementById("directoOverlay").classList.contains("open"); }); });
+      await PD.evaluate(([k, v]) => { localStorage.setItem(k, v); localStorage.setItem(PROP_PREF + "Enero2027", "1"); }, [YOKEY, libre]);
+      const abierto = () => PD.evaluate(() => document.getElementById("directoOverlay").classList.contains("open"));
+      const VISTO = "Directo2027", olvidar = () => PD.evaluate(k => localStorage.removeItem(PROP_PREF + k), VISTO);
+      // Primera vez: el aparato todavía no sabe si es de la División. Si ya tocó algo, no le aparece en el medio
+      await PD.addInitScript(() => { if (sessionStorage.getItem("tocaYa")) window.__tocoApp = 1; });
+      await PD.evaluate(() => sessionStorage.setItem("tocaYa", "1"));
+      await PD.reload(); await wait(5000);
+      chequear("si ya empezó a usar la app, no aparece en el medio", !(await abierto()) && !!libre);
+      await PD.evaluate(() => sessionStorage.removeItem("tocaYa"));
+      // Sin ningún mes guardado en el aparato: igual sale al instante
+      await PD.evaluate(() => { Object.keys(localStorage).filter(k => /^(cajTurnos|ctFb):/.test(k)).forEach(k => localStorage.removeItem(k)); window.__cartelYa = 1; });
+      await PD.reload();
+      chequear("sale en el momento de abrir, sin esperar los turnos", await PD.evaluate(() => window.__alAbrir) && await abierto());
+      await wait(1000); await PD.click("#closeDirecto"); await wait(300);
+      const cerrado = !(await abierto()); await PD.reload(); await wait(3000);
+      chequear("con Entendido se cierra y no se repite", cerrado && !(await abierto()));
+      await olvidar(); await PD.evaluate(() => sessionStorage.setItem("recargaAuto", "1")); await PD.reload(); await wait(3000);
+      chequear("la recarga automática no lo muestra en el medio", !(await abierto()));
+      be.st[DIVC][libre] = { name: "Prueba", etapa: 3 };
+      await PD.evaluate(() => { window.__cartelYa = 1; }); await PD.evaluate(k => localStorage.setItem(PROP_PREF + k, "1"), VISTO); await PD.reload(); await wait(4000);
+      await olvidar(); await PD.reload(); await wait(3000);
+      chequear("a la División no le aparece", !(await abierto()) && await PD.evaluate(() => soyDivision()));
+      delete be.st[DIVC][libre];
+      await PD.close();
     }
 
     console.log("");

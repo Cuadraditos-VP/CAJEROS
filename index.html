@@ -7397,7 +7397,7 @@
     }
     // El admin ve la ÚLTIMA novedad cuando quiera: ☰ → "👁 Ver la última novedad" (a pedido de Guillermo, 17/12).
     // Al hacer un cartel de novedad nuevo, cambiar ULTIMA_NOVEDAD para que apunte al nuevo.
-    var ULTIMA_NOVEDAD = () => window.verEnero();   // anuncio de enero 2027 (25/12); antes: window.verNavidad() (23/12); antes: document.getElementById("pushOverlay").classList.add("open") (18/12)
+    var ULTIMA_NOVEDAD = () => window.verDirecto();   // pedirle directo al compañero (28/12); antes: window.verEnero(), anuncio de enero 2027 (25/12); antes: window.verNavidad() (23/12); antes: document.getElementById("pushOverlay").classList.add("open") (18/12)
     (function () {
       const lista = document.getElementById("adminMenuList");
       if (!lista) return;
@@ -8023,7 +8023,7 @@
     if (!document.hidden) marcarEnUso();
     function revisarUso() {
       if (document.hidden) return;
-      if (volvioTrasPausa()) { window.__cartelYa = 0; aperturaContada = false; centrarAlVolver(); sinPubVisto = false; esRecargaAuto = false; try { revisarSinPublicar(); } catch (e) {} }
+      if (volvioTrasPausa()) { window.__cartelYa = 0; window.__tocoApp = 0; aperturaContada = false; centrarAlVolver(); sinPubVisto = false; esRecargaAuto = false; try { revisarSinPublicar(); } catch (e) {} }
       marcarEnUso();
       contarApertura();
     }
@@ -14023,8 +14023,124 @@
       if (yo) openPersonCalendar(yo.pi);
     });
     document.getElementById("eneroBanco").addEventListener("click", function () { cerrar(); if (irAEnero()) setPedidosMode(true); });
+    window.eneroToca = toca;   // el cartel de "Pedíselo directo" le deja el lugar
     window.verEnero = function () { previa = true; abrir(); };
     setInterval(revisar, 250);   // apenas se abre la app
+  })();
+  </script>
+  <!-- "Pedíselo directo" (a pedido de Guillermo, 28/12): invita a pedirle el cambio directamente al compañero. Sale en el mismo momento en que
+       se abre la app, sin esperar a Firebase ni a que se cargue ningún mes; si la persona ya tocó algo, no aparece y queda para la próxima
+       vez que la abra. Después del 31/1/2027 no hace nada: se puede borrar este bloque (y cambiar la línea de ULTIMA_NOVEDAD). -->
+  <style>
+    #directoOverlay { z-index: 3000; background: rgba(28,25,23,.72); padding: 16px; }
+    #directoOverlay .pd-caja { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fff; color: #292524; border-radius: 18px; box-sizing: border-box; }
+    #directoOverlay .pd-escena { background: #292524; color: #fff; padding: 26px 16px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; overflow: hidden; }
+    #directoOverlay .pd-pasos { position: relative; width: 100%; height: 30px; }
+    #directoOverlay .pd-pasos span { position: absolute; inset: 0; text-align: center; font-size: 21px; font-weight: 800; opacity: 0; animation: pdPaso1 10s infinite both; }
+    #directoOverlay .pd-pasos span:nth-child(2) { animation-name: pdPaso2; }
+    #directoOverlay .pd-pasos span:nth-child(3) { animation-name: pdPaso3; color: #86efac; }
+    #directoOverlay .pd-tabla { position: relative; width: 320px; height: 196px; flex: none; }
+    #directoOverlay .pd-tabla > * { position: absolute; box-sizing: border-box; }
+    #directoOverlay .pd-dia { top: 0; width: 46px; text-align: center; font-size: 14px; color: #d6d3d1; font-weight: 600; }
+    #directoOverlay .pd-nom { left: 0; width: 114px; height: 46px; display: flex; align-items: center; font-size: 16px; font-weight: 700; }
+    #directoOverlay .pd-t { width: 46px; height: 46px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
+    #directoOverlay .pd-otro { background: #44403c; color: #a8a29e; }
+    #directoOverlay .pd-baja { animation: pdBaja 10s infinite both; }
+    #directoOverlay .pd-sube { animation: pdSube 10s infinite both; }
+    #directoOverlay .pd-carta { left: 20px; right: 20px; top: 24px; height: 172px; background: #fff; color: #292524; border-radius: 14px; border-top: 6px solid #ea580c; padding: 9px 14px; animation: pdCarta 10s infinite both; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+    #directoOverlay .pd-carta small { display: block; font-size: 13px; color: #57534e; margin-bottom: 5px; }
+    #directoOverlay .pd-carta div { display: flex; align-items: center; justify-content: space-between; font-size: 17px; font-weight: 700; margin-bottom: 5px; }
+    #directoOverlay .pd-carta .pd-t { width: 48px; height: 32px; font-size: 16px; }
+    #directoOverlay .pd-carta strong { display: block; text-align: center; background: #15803d; color: #fff; border-radius: 9px; padding: 8px; font-size: 16px; animation: pdBoton 10s infinite both; }
+    #directoOverlay .pd-dedo { left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(255,255,255,.55); border: 3px solid #ea580c; animation: pdDedo 10s infinite both; }
+    @keyframes pdPaso1 { 0%, 24% { opacity: 1; } 27%, 97% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes pdPaso2 { 0%, 25% { opacity: 0; } 28%, 57% { opacity: 1; } 60%, 100% { opacity: 0; } }
+    @keyframes pdPaso3 { 0%, 58% { opacity: 0; } 61%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+    @keyframes pdDedo { 0% { transform: translate(300px,215px); opacity: 0; } 5% { opacity: 1; } 15% { transform: translate(243px,115px) scale(1); } 18% { transform: translate(243px,115px) scale(.65); } 21% { transform: translate(243px,115px) scale(1); opacity: 1; }
+      25%, 38% { transform: translate(243px,115px); opacity: 0; } 41% { transform: translate(230px,205px); opacity: 1; } 48% { transform: translate(175px,172px) scale(1); } 51% { transform: translate(175px,172px) scale(.65); } 54% { transform: translate(175px,172px) scale(1); opacity: 1; } 58%, 100% { transform: translate(175px,172px); opacity: 0; } }
+    @keyframes pdCarta { 0%, 24% { transform: translateY(50px) scale(.9); opacity: 0; } 29%, 55% { transform: none; opacity: 1; } 59%, 100% { transform: translateY(-14px) scale(.95); opacity: 0; } }
+    @keyframes pdBoton { 0%, 49% { transform: none; } 51% { transform: scale(.94); } 54%, 100% { transform: none; } }
+    @keyframes pdBaja { 0%, 62% { transform: none; box-shadow: 0 0 0 0 #4ade80; opacity: 1; } 71%, 95% { transform: translateY(54px); box-shadow: 0 0 0 3px #4ade80; opacity: 1; } 98% { transform: translateY(54px); opacity: 0; } 98.1% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+    @keyframes pdSube { 0%, 62% { transform: none; box-shadow: 0 0 0 0 #4ade80; opacity: 1; } 71%, 95% { transform: translateY(-54px); box-shadow: 0 0 0 3px #4ade80; opacity: 1; } 98% { transform: translateY(-54px); opacity: 0; } 98.1% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+    #directoOverlay .pd-txt { padding: 20px 22px 22px; }
+    #directoOverlay h2 { font-size: 27px; line-height: 1.12; margin: 0 0 10px; font-weight: 800; text-wrap: balance; }
+    #directoOverlay p { font-size: 17px; line-height: 1.42; margin: 0 0 12px; color: #44403c; }
+    #directoOverlay #closeDirecto { width: 100%; margin-top: 6px; border: 0; border-radius: 12px; padding: 15px 12px; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; background: #c2410c; color: #fff; }
+    @media (max-width: 600px) {
+      #directoOverlay { padding: 0; background: #fff; }
+      #directoOverlay .pd-caja { max-width: none; height: 100%; border-radius: 0; display: flex; flex-direction: column; }
+      #directoOverlay .pd-escena { flex: 1 0 auto; padding-top: calc(26px + env(safe-area-inset-top)); }
+      #directoOverlay .pd-escena > div { zoom: 1.08; }
+      #directoOverlay .pd-txt { flex: none; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 600px) and (max-height: 640px) {
+      #directoOverlay .pd-escena > div { zoom: 1; }
+      #directoOverlay .pd-escena { padding: 14px 12px 10px; gap: 10px; } #directoOverlay .pd-txt { padding: 14px 18px; }
+      #directoOverlay h2 { font-size: 23px; } #directoOverlay p { font-size: 15px; margin-bottom: 8px; } #directoOverlay #closeDirecto { padding: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {   /* quieto: se ve el cambio ya hecho */
+      #directoOverlay .pd-escena * { animation: none !important; }
+      #directoOverlay .pd-pasos span:nth-child(3) { opacity: 1; } #directoOverlay .pd-carta, #directoOverlay .pd-dedo { display: none; }
+      #directoOverlay .pd-baja { transform: translateY(54px); } #directoOverlay .pd-sube { transform: translateY(-54px); }
+    }
+  </style>
+  <div class="palette-overlay" id="directoOverlay" role="dialog" aria-modal="true" aria-labelledby="directoTit"><div class="pd-caja">
+    <div class="pd-escena" aria-hidden="true">
+      <div class="pd-pasos"><span>Tocás su turno</span><span>Le llega tu pedido</span><span>Acepta y queda acordado</span></div>
+      <div class="pd-tabla" id="pdTabla"></div>
+    </div>
+    <div class="pd-txt">
+      <h2 id="directoTit">¿Sabés con quién querés cambiar? Pedíselo directo</h2>
+      <p>Tocá el turno de tu compañero en la grilla y mandale el pedido. Le llega solo a esa persona y te responde desde la app.</p>
+      <p>Si acepta, el cambio queda acordado con su número. Después lo avala la División.</p>
+      <button type="button" id="closeDirecto">Entendido</button>
+    </div>
+  </div></div>
+  <script>
+  (function () {
+    var DESDE = Date.parse("2026-12-28T00:00:00-03:00"), HASTA = Date.parse("2027-02-01T00:00:00-03:00"), VISTO = PROP_PREF + "Directo2027";
+    var ov = document.getElementById("directoOverlay"), previa = false, abiertoT = 0;
+    // Si ya empezó a usar la app, el cartel no le sale en el medio: queda para la próxima vez que la abra
+    ["pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { window.__tocoApp = 1; }, true); });
+    function dibujar() {
+      function t(c, x, y, cl) {
+        var bg = colorMap[c] || "#e2e8f0";
+        return '<b class="pd-t ' + (cl || "") + '" style="left:' + x + "px;top:" + y + "px;background:" + escH(bg) + ";color:" + escH(fgFor(c, bg)) + '">' + c + "</b>";
+      }
+      var X = [116, 168, 220, 272], h = "";
+      [18, 19, 20, 21].forEach(function (d, i) { h += '<span class="pd-dia" style="left:' + X[i] + 'px">' + d + "</span>"; });
+      h += '<span class="pd-nom" style="top:28px">Vos</span><span class="pd-nom" style="top:82px">Compañero</span>';
+      [["F", 0, 28], ["N", 1, 28], ["N", 3, 28], ["MD", 0, 82], ["F", 1, 82], ["MD", 3, 82]].forEach(function (a) {
+        h += '<b class="pd-t pd-otro" style="left:' + X[a[1]] + "px;top:" + a[2] + 'px">' + a[0] + "</b>"; });
+      h += t("N", 220, 28, "pd-baja") + t("MD", 220, 82, "pd-sube");
+      function chip(c) { return t(c, 0, 0).replace("left:0px;top:0px;", ""); }
+      h += '<div class="pd-carta"><small>En el celular de tu compañero</small><div>Te pide tu ' + chip("MD") + "</div><div>Te da su " + chip("N") + "</div><strong>Acepto</strong></div>";
+      document.getElementById("pdTabla").innerHTML = h + '<i class="pd-dedo"></i>';
+    }
+    function abrir(comoPrevia) { previa = comoPrevia; abiertoT = Date.now(); dibujar(); ov.classList.add("open"); }
+    // Solo a los cajeros (ni el admin, ni la División, ni invitados). Todo sale de lo que el aparato ya recuerda: no espera a Firebase.
+    function toca() {
+      var a = hoyFecha().getTime();
+      if (a < DESDE || a >= HASTA || currentUser === "ADMIN" || !miLegajo || !/^\d+$/.test(String(miLegajo))) return false;
+      try { if (localStorage.getItem(VISTO)) return false; } catch (e) { return false; }
+      if (fiestasEsDiv() !== false || (people.length && !miPersona())) return false;   // usa el bloque de Fiestas: no borrarlo antes que este
+      return !anioToca() && !eneroToca();   // un cartel por vez: primero Feliz 2027 y el anuncio de enero, si no los vio
+    }
+    function revisar() {
+      if (window.__cartelYa || window.__tocoApp || esRecargaAuto || document.hidden || !toca()) return;
+      if (document.querySelector(".open") || document.getElementById("logoNovedad")) return;
+      window.__cartelYa = 1;
+      abrir(false);
+    }
+    document.getElementById("closeDirecto").addEventListener("click", function () {
+      if (Date.now() - abiertoT < 700) return;   // un toque que venía de antes no lo cierra sin leer
+      if (!previa) try { localStorage.setItem(VISTO, "1"); } catch (e) {}   // verlo desde el ☰ no cuenta
+      ov.classList.remove("open"); document.getElementById("pdTabla").innerHTML = "";
+      if (!previa) try { revisarAvisosVentana(); } catch (e) {}   // si justo le pidieron un cambio, se abre ahora
+    });
+    window.verDirecto = function () { abrir(true); };
+    revisar();   // en el momento de abrir la app
+    setInterval(revisar, 250);
   })();
   </script>
   <!-- Firma del autor: Ctrl (o Alt) + 1318 en la PC; en el celular, mantener apretado el logo 3 s y escribir 1318 -->

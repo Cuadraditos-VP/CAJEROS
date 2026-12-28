@@ -3088,7 +3088,14 @@ function chequear(nombre, cond, detalle) {
       await PD.evaluate(() => { Object.keys(localStorage).filter(k => /^(cajTurnos|ctFb):/.test(k)).forEach(k => localStorage.removeItem(k)); window.__cartelYa = 1; });
       await PD.reload();
       chequear("sale en el momento de abrir, sin esperar los turnos", await PD.evaluate(() => window.__alAbrir) && await abierto());
-      await wait(1000); await PD.click("#closeDirecto"); await wait(300);
+      await wait(1000);
+      // Con los turnos cargados: su nombre y sus turnos de verdad de esos días
+      const real = await PD.evaluate(() => { const me = miPersona(), m = mesInfo(currentMes); window.__HOY = new Date(m.y, m.m - 1, 5, 12).getTime(); verDirecto();
+        const f = document.querySelector("#pdFoto .pd-yo").parentNode, dias = [...document.querySelectorAll("#pdFoto th")].slice(1).map(x => parseInt(x.lastChild.textContent, 10));
+        const esp = dias.map(d => (DIAS_CERRADOS_BY_MES[currentMes] || []).includes(d) ? "" : verCod(codesInMonth(currentMes, me.p.id, "actual")[d - 1]));
+        return { nom: f.cells[0].textContent, esNom: me.p.name, tiene: [...f.cells].slice(1).map(x => x.textContent), esp, ej: !!document.querySelector("#pdFoto .pd-ejemplo") }; });
+      chequear("muestra su nombre con sus turnos de verdad", real.nom === real.esNom && !real.ej && real.tiene.length === 4 && JSON.stringify(real.tiene) === JSON.stringify(real.esp), real);
+      await PD.reload(); await wait(1500); await PD.click("#closeDirecto"); await wait(300);
       const cerrado = !(await abierto()); await PD.reload(); await wait(3000);
       chequear("con Entendido se cierra y no se repite", cerrado && !(await abierto()));
       await olvidar(); await PD.evaluate(() => sessionStorage.setItem("recargaAuto", "1")); await PD.reload(); await wait(3000);

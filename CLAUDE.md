@@ -211,8 +211,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Sale apenas se abre la app** (a pedido de Guillermo, 27/12; con mala señal salía recién cuando ya estaban tocando enero): para saber si es de la División usa lo que recuerda
   el aparato (`fiestasEsDiv`, del bloque de Fiestas: no borrar ese bloque antes que este) en vez de esperar a Firebase. Volver a la app tras 30 min sin usarla cuenta como
   abrirla de nuevo para "un cartel por vez" (`__cartelYa = 0` en `revisarUso`). El 31/12 y el 1/1 le deja el lugar a Feliz 2027 (`anioToca`).
-- **Cartel "Pedíselo directo"** (solo cajeros, a pedido de Guillermo, 28/12): bloque aparte al final de `index.html` (`directoOverlay`, `verDirecto`), con una animación de
-  cómo pedirle el cambio a un compañero. **Sale en el momento de abrir la app** (el de enero a muchos les salió recién al tocar enero): decide solo con lo que recuerda el aparato
+- **Cartel "Pedíselo directo"** (solo cajeros, a pedido de Guillermo, 28/12): bloque aparte al final de `index.html` (`directoOverlay`, `verDirecto`), con una imagen fija
+  de cómo pedirle el cambio a un compañero, igual a la app: la grilla y el cuadro "Te pido tu / Te doy mi" (Guillermo no quiso la animación: no se parecía a la app).
+  En la grilla va **el nombre de cada uno con sus turnos de verdad** de los próximos días (`misDias`); "OTRO CAJERO" y "TU COMPAÑERO" son inventados. Si el aparato no tiene
+  sus turnos, dice "VOS" con turnos inventados y EJEMPLO en naranja. **Sale en el momento de abrir la app** (el de enero a muchos les salió recién al tocar enero): decide solo con lo que recuerda el aparato
   (`fiestasEsDiv`, del bloque de Fiestas: no borrarlo antes que este), sin esperar a Firebase ni a ningún mes. Si la persona ya tocó algo (`window.__tocoApp`) o fue una recarga
   automática, no aparece en el medio: queda para la próxima vez que abra. Una vez por aparato (`<PROP_PREF>Directo2027`), del 28/12 al 31/1; no a la División, al admin ni a invitados.
   Le dejan el lugar Feliz 2027 y el anuncio de enero si todavía no los vio (`anioToca`, `eneroToca`). El admin lo ve en ☰ → "👁 Ver la última novedad".

@@ -161,6 +161,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   (`delDia` en `openPedido`; lo mismo en Autorizar con "Cualquiera" y en Cambio de palabra, `turnosDelDia`), F siempre, y al final **14F** (se guarda como C/A, `PED_14F`; titila 2 veces al abrir el cuadro, `ped-titila`; "Cualquiera" no lo
   incluye, `aceptaTurno`). Un pedido que busca **solo 14F**: en la vista D lleva la rayita naranja más gruesa (`prop-14f`) que titila 2 veces cada vez que se abre la app (`titila14F`);
   a los usuarios comunes no les aparece (ni en la grilla ni en el banco; `propuestaEn`), salvo al que lo pidió.
+  **Coincidencias al pedir** (a pedido de Guillermo, 28/12): si al marcar en "Acepto a cambio" un turno ya hay quien da ese turno ese día y acepta el tuyo, no se carga
+  el pedido: sale "¡Ya hay alguien que busca lo tuyo!" con todos los que coinciden (el que pidió primero, arriba), cada uno con **Me sirve**, y Cancelar (`coincidenCon`,
+  `abrirCoincide`, `coincideOverlay`). **No hay "cargar igual"** (Guillermo: o agarra ese o cancela). Los que ya respondió no cuentan: si el otro no confirma, puede cargar el suyo.
+  Si dos pedidos ya cargados coinciden y ninguno respondió, les avisa a los dos en Novedades (tipo `co`, "Ver su pedido", en `calcAvisos`). Los avisos push no lo mandan. No necesita reglas nuevas.
   **Propuestas en la grilla** (vista A y D, `propClase`/`propuestaEn`): en la celda del que ofrece (o del franco ofrecido)
   va una rayita abajo: **verde + borde verde** = te sirve (`prop-sirve`), **gris** = no te sirve (`prop`), **★** = tu propio pedido
   (`prop-mio`). Hoy y lo pasado, nada. Tocar la celda de otro abre el pedido (con "✎ Cambiar a mano"). El admin y la División

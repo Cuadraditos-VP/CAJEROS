@@ -14127,6 +14127,10 @@
       return !anioToca() && !eneroToca();   // un cartel por vez: primero Feliz 2027 y el anuncio de enero, si no los vio
     }
     function revisar() {
+      // Siempre, aunque no toque mostrarlo: así el aparato recuerda si es de la División y la próxima vez lo sabe al instante
+      // (el adorno de Fiestas, que lo hacía, deja de preguntarlo el 2/1)
+      var div = fiestasEsDiv();
+      if (div && !previa && ov.classList.contains("open")) { ov.classList.remove("open"); return; }   // recién lo hicieron de la División
       if (window.__cartelYa || window.__tocoApp || esRecargaAuto || document.hidden || !toca()) return;
       if (document.querySelector(".open") || document.getElementById("logoNovedad")) return;
       window.__cartelYa = 1;

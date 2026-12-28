@@ -31,8 +31,8 @@ function chequear(nombre, cond, detalle) {
   const celularSinSaludo = be.celular;
   be.celular = async (...a) => {
     const pg = await celularSinSaludo(...a);
-    const visto = () => { if (typeof PROP_PREF !== "undefined" || document.readyState === "loading") try { ["caj", "jef", "maq"].forEach(x => ["Navidad2026", "Anio2027", "Enero2027"].forEach(k => localStorage.setItem(x + "Prop" + k, "1"))); } catch (e) {}
-      ["navidadOverlay", "anioOverlay", "eneroOverlay"].forEach(i => { const o = document.getElementById(i); if (o) o.classList.remove("open"); }); };
+    const visto = () => { if (typeof PROP_PREF !== "undefined" || document.readyState === "loading") try { ["caj", "jef", "maq"].forEach(x => ["Navidad2026", "Anio2027", "Enero2027", "Directo2027"].forEach(k => localStorage.setItem(x + "Prop" + k, "1"))); } catch (e) {}
+      ["navidadOverlay", "anioOverlay", "eneroOverlay", "directoOverlay"].forEach(i => { const o = document.getElementById(i); if (o) o.classList.remove("open"); }); };
     await pg.addInitScript(visto); await pg.evaluate(visto);
     return pg;
   };
@@ -3066,6 +3066,92 @@ function chequear(nombre, cond, detalle) {
       chequear("a la División no le aparece nada", d2.div && !d2.saludo && !d2.adorno, d2);
       delete be.st[DIVC][libreN];
       await ND.close();
+    }
+
+    if (html.includes("coincideOverlay")) {
+      console.log("Al pedir un cambio que otro ya ofrece (coincidencias)");
+      const LEG = be.st["legajos_" + APP] || {}, DV = be.st["division_" + APP] || {};
+      const dosC = DE_PRUEBA.filter(id => !LEG[id] && !DV[id]).slice(0, 2);
+      const C1 = await cel("uCoin1", dosC[0]), C2 = await cel("uCoin2", dosC[1]);
+      const quitarOv = pg => pg.evaluate(() => document.querySelectorAll(".palette-overlay.open").forEach(o => o.classList.remove("open")));
+      await quitarOv(C1); await quitarOv(C2);
+      // Dos días en los que los dos trabajan en turnos distintos y nadie tiene pedidos
+      const ds = await C1.evaluate(([a, b]) => { const pa = people.findIndex(p => p.id === a), pb = people.findIndex(p => p.id === b), o = [];
+        for (let d = 1; d < DAYS; d++) { const x = actualDe(pa, d), y = actualDe(pb, d);
+          if (trabaja(x) && trabaja(y) && x !== y && !propuestasDelDia(d).length && !Object.values(pedidosDocs).some(q => Number(q.dia) === d + 1)) o.push({ d, x, y, pa, pb }); }
+        return o; }, dosC);
+      const idDoc = (id, d) => M0.mes + "_" + id + "_" + (d + 1), PD0 = () => be.st["pedidos_" + APP] || {};
+      const pedir = (pg, pi, d, t) => pg.evaluate(([pi, d, t]) => { openPedido(pi, d); [...document.querySelectorAll("#pedidoGrid .shift-option")].find(o => o.textContent === t).click();
+        const ov = document.getElementById("coincideOverlay"); return { abre: ov.classList.contains("open"), txt: ov.textContent }; }, [pi, d, t]);
+      chequear("hay días para probar", ds.length > 1, ds.length);
+      const s1 = ds[0], s2 = ds[1];
+      const p1 = await pedir(C1, s1.pa, s1.d, s1.y); await wait(800);
+      const docs1 = Object.keys(PD0()).filter(k => PD0()[k].id === dosC[0] && PD0()[k].dia === s1.d + 1);
+      chequear("si nadie lo ofrece, el pedido se carga como siempre", !p1.abre && docs1.length === 1, { p1, docs1 });
+      const p2 = await pedir(C2, s1.pb, s1.d, s1.x); await wait(500);
+      const mios = () => Object.values(PD0()).filter(q => q.id === dosC[1] && q.dia === s1.d + 1).length;
+      chequear("si otro ya lo ofrece, le muestra ese y no carga el pedido", p2.abre && !/igual/.test(p2.txt) && !mios(), p2);
+      await C2.click("#coincideNo"); await wait(300);
+      chequear("con Cancelar no se carga nada", !mios() && !(await C2.evaluate(() => document.getElementById("coincideOverlay").classList.contains("open"))));
+      await pedir(C2, s1.pb, s1.d, s1.x); await C2.click("#coincideBody .ped-act"); await wait(1000);
+      const resp = (PD0()[docs1[0]] || {}).respuestas || {};
+      const ve = await C1.evaluate(id => respuestasPendientes().some(x => String(x.r.id) === id), dosC[1]);
+      chequear("con Me sirve le llega al otro para confirmar, sin cargar otro pedido", !!resp[dosC[1]] && !mios() && ve, { resp, ve });
+      // Los dos ya habían cargado su pedido sin verse: aviso a los dos
+      await quitarOv(C1); await quitarOv(C2);
+      await C1.evaluate(s => { pedTengoSel = actualDe(s.pa, s.d); guardarPedido(s.pa, s.d, [s.y]); closePedido(); }, s2);
+      await C2.evaluate(s => { pedTengoSel = actualDe(s.pb, s.d); guardarPedido(s.pb, s.d, [s.x]); closePedido(); }, s2); await wait(1200);
+      const av = pg => pg.evaluate(() => calcAvisos().filter(a => a.tipo === "co").length);
+      const a1 = await av(C1), a2 = await av(C2);
+      chequear("si los dos pedidos coinciden, les avisa a los dos", a1 === 1 && a2 === 1, { a1, a2 });
+      await C2.evaluate(s => { document.querySelectorAll(".palette-overlay.open").forEach(o => o.classList.remove("open")); openPedido(s.pa, s.d); responderPedido(s.pa, s.d, true); }, s2); await wait(1000);
+      const b1 = await av(C1), b2 = await av(C2);
+      chequear("cuando uno responde, el aviso se va", b1 === 0 && b2 === 0, { b1, b2 });
+      await C1.close(); await C2.close();
+    }
+
+    if (html.includes("directoOverlay")) {
+      console.log("Cartel \"Pedíselo directo\": sale en el momento de abrir la app");
+      const DIVC = "division_" + APP; be.st[DIVC] = be.st[DIVC] || {};
+      const libre = DE_PRUEBA.find(id => !(be.st["legajos_" + APP] || {})[id] && !be.st[DIVC][id]);
+      const PD = await celularSinSaludo(browser, URL, "uDirecto", null, errores, { tactil: true });
+      await PD.addInitScript(() => { window.__HOY = Date.parse(sessionStorage.getItem("pruebaHoy") || "2027-01-08T12:00:00-03:00");
+        document.addEventListener("DOMContentLoaded", () => { window.__alAbrir = document.getElementById("directoOverlay").classList.contains("open"); }); });
+      await PD.evaluate(([k, v]) => { localStorage.setItem(k, v); localStorage.setItem(PROP_PREF + "Enero2027", "1"); }, [YOKEY, libre]);
+      const abierto = () => PD.evaluate(() => document.getElementById("directoOverlay").classList.contains("open"));
+      const VISTO = "Directo2027", olvidar = () => PD.evaluate(k => localStorage.removeItem(PROP_PREF + k), VISTO);
+      // Primera vez: el aparato todavía no sabe si es de la División. Si ya tocó algo, no le aparece en el medio
+      await PD.addInitScript(() => { if (sessionStorage.getItem("tocaYa")) window.__tocoApp = 1; });
+      await PD.evaluate(() => sessionStorage.setItem("tocaYa", "1"));
+      await PD.reload(); await wait(5000);
+      chequear("si ya empezó a usar la app, no aparece en el medio", !(await abierto()) && !!libre);
+      await PD.evaluate(() => sessionStorage.removeItem("tocaYa"));
+      // Sin ningún mes guardado en el aparato: igual sale al instante
+      await PD.evaluate(() => { Object.keys(localStorage).filter(k => /^(cajTurnos|ctFb):/.test(k)).forEach(k => localStorage.removeItem(k)); window.__cartelYa = 1; });
+      await PD.reload();
+      chequear("sale en el momento de abrir, sin esperar los turnos", await PD.evaluate(() => window.__alAbrir) && await abierto());
+      await wait(1000);
+      // Con los turnos cargados: su nombre y sus turnos de verdad de esos días
+      const real = await PD.evaluate(() => { const me = miPersona(), m = mesInfo(currentMes); window.__HOY = new Date(m.y, m.m - 1, 5, 12).getTime(); verDirecto();
+        const f = document.querySelector("#pdFoto .pd-yo").parentNode, dias = [...document.querySelectorAll("#pdFoto th")].slice(1).map(x => parseInt(x.lastChild.textContent, 10));
+        const esp = dias.map(d => (DIAS_CERRADOS_BY_MES[currentMes] || []).includes(d) ? "" : verCod(codesInMonth(currentMes, me.p.id, "actual")[d - 1]));
+        return { nom: f.cells[0].textContent, esNom: me.p.name, tiene: [...f.cells].slice(1).map(x => x.textContent), esp, ej: !!document.querySelector("#pdFoto .pd-ejemplo") }; });
+      chequear("muestra su nombre con sus turnos de verdad", real.nom === real.esNom && !real.ej && real.tiene.length === 4 && JSON.stringify(real.tiene) === JSON.stringify(real.esp), real);
+      await PD.reload(); await wait(1500); await PD.click("#closeDirecto"); await wait(300);
+      const cerrado = !(await abierto()); await PD.reload(); await wait(3000);
+      chequear("con Entendido se cierra y no se repite", cerrado && !(await abierto()));
+      await olvidar(); await PD.evaluate(() => sessionStorage.setItem("pruebaHoy", "2027-01-07T07:58:00-03:00")); await PD.reload(); await wait(2000);
+      const antes = await abierto();
+      await PD.evaluate(() => sessionStorage.setItem("pruebaHoy", "2027-01-07T08:00:00-03:00")); await PD.reload(); await wait(500);
+      chequear("sale recién desde el 7/1 a las 8:00", !antes && await abierto());
+      await PD.evaluate(() => { sessionStorage.removeItem("pruebaHoy"); sessionStorage.setItem("recargaAuto", "1"); }); await PD.reload(); await wait(3000);
+      chequear("la recarga automática no lo muestra en el medio", !(await abierto()));
+      be.st[DIVC][libre] = { name: "Prueba", etapa: 3 };
+      await PD.evaluate(() => { window.__cartelYa = 1; }); await PD.evaluate(k => localStorage.setItem(PROP_PREF + k, "1"), VISTO); await PD.reload(); await wait(4000);
+      await olvidar(); await PD.reload(); await wait(3000);
+      chequear("a la División no le aparece", !(await abierto()) && await PD.evaluate(() => soyDivision()));
+      delete be.st[DIVC][libre];
+      await PD.close();
     }
 
     console.log("");

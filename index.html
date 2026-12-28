@@ -1810,6 +1810,13 @@
     #novDirBody .dir-fila { font-size: 1.5rem; }
     #novDirOverlay .palette-actions { margin-top: 22px; max-width: 520px; }
     #novDirOk { font-size: 1.3rem; padding: 18px; width: 100%; border-radius: 14px; }
+    #coincideOverlay { z-index: 1260; }
+    #coincideBody { max-height: 60vh; overflow-y: auto; }
+    #coincideBody .pill { display: inline-block; padding: 2px 9px; border-radius: 7px; font-weight: 700; border: 1px solid rgba(15,23,42,.18); }
+    #coincideBody .co-vos { margin: 0 0 10px; color: #475569; }
+    #coincideBody .co-uno { border: 2px solid #15803d; border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #f0fdf4; color: #1e293b; }
+    #coincideBody .co-uno b { display: block; font-size: 1.1rem; margin-bottom: 6px; }
+    #coincideBody .co-uno .ped-act { width: 100%; margin-top: 10px; }
     .dir-big { display: grid; gap: 10px; margin: 12px 0 4px; }
     .dir-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px;
       background: #f8fafc; border: 1px solid #e2e8f0; font-size: 1.4rem; font-weight: 800; color: #1e293b; }
@@ -2407,6 +2414,11 @@
   <div class="palette-overlay" id="borrAdmOverlay"><div class="palette-modal"><div class="palette-header"><h3 id="borrAdmTitle">✎ Sin publicar de la División</h3><button class="close-btn" id="closeBorrAdm" title="Cerrar">×</button></div><div id="borrAdmBody"></div></div></div>
   <div class="palette-overlay" id="pushOverlay"><div class="palette-modal"><span class="nov-tag">NOVEDAD</span><h3>🔔 Avisos en el celular</h3><div id="pushBody"><p>El celular te puede avisar, <b>aunque la app esté cerrada</b>, cuando:</p><ul><li>un compañero te pide un cambio,</li><li>te aceptan un pedido (o alguien se interesa en el tuyo).</li></ul><p>Al tocar <b>Activar avisos</b> el celular te pregunta si permitís las notificaciones: decí que <b>sí</b>.</p></div><div class="palette-actions"><button class="btn btn-clear" id="pushNo">Ahora no</button><button class="btn btn-done" id="pushSi">🔔 Activar avisos</button></div></div></div>
   <div class="palette-overlay" id="dirListOverlay"><div class="palette-modal"><div class="palette-header"><h3 id="dirListTitle">⇄ Pedidos entre compañeros</h3><button class="close-btn" id="closeDirList" title="Cerrar">×</button></div><div id="dirListBody"></div></div></div>
+  <div class="palette-overlay" id="coincideOverlay"><div class="palette-modal">
+    <div class="palette-header"><h3 id="coincideTit"></h3><button class="close-btn" id="closeCoincide" title="Cerrar">×</button></div>
+    <div id="coincideBody"></div>
+    <div class="palette-actions"><button type="button" class="btn btn-clear" id="coincideNo">Cancelar</button></div>
+  </div></div>
   <div class="palette-overlay" id="dirOverlay">
     <div class="palette-modal">
       <div class="palette-header">
@@ -5063,6 +5075,9 @@
           const i = pedAceptaSel.indexOf(code);
           if (i >= 0) pedAceptaSel.splice(i, 1);
           else {
+            // Si alguien ya ofrece justo eso y le sirve lo que doy, va ese pedido en vez de cargar otro (a pedido de Guillermo, 28/12)
+            const hay = coincidenCon(pi, di, code);
+            if (hay.length) { abrirCoincide(pi, di, code, hay); return; }
             // "Cualquiera" reemplaza a los turnos sueltos (F va aparte)
             if (code === "*") pedAceptaSel = pedAceptaSel.filter(c => c === "F");
             else if (code !== "F") pedAceptaSel = pedAceptaSel.filter(c => c !== "*");
@@ -5423,6 +5438,39 @@
         : "No se pudo guardar. Revisá la conexión.");
     }
     // Otro cajero avisa que el pedido le sirve (o lo retira)
+    // Propuestas de ese día que dan "code" (o cualquier turno, con "*") y aceptan el turno que tengo. Las que ya respondí no cuentan:
+    // si el otro no confirma, puedo cargar el mío. La que pidió primero va arriba.
+    function coincidenCon(pi, di, code) {
+      const tengo = actualDe(pi, di);
+      return propuestasDelDia(di).filter(x => {
+        if (x.mio || x.avisado || !x.sirve) return false;
+        if (x.tipo === "franco") return code === "F";   // da su franco de ese día
+        const da = String(x.d.ofrece || "").toUpperCase();
+        return aceptaTurno(x.d, tengo) && (code === "*" ? trabaja(da) : da === code);
+      }).sort((a, b) => (Number(a.d.t) || 0) - (Number(b.d.t) || 0));
+    }
+    function abrirCoincide(pi, di, code, hay) {
+      const ov = document.getElementById("coincideOverlay"), body = document.getElementById("coincideBody");
+      document.getElementById("coincideTit").textContent = hay.length === 1 ? "¡Ya hay alguien que busca lo tuyo!" : "¡Ya hay " + hay.length + " que buscan lo tuyo!";
+      body.innerHTML = '<p class="co-vos">El ' + fechaTxt(di) + " vos das " + pill(actualDe(pi, di)) + " y buscás " + (code === "*" ? "cualquier turno" : pill(code)) + ".</p>";
+      hay.forEach(x => {
+        const div = document.createElement("div"), fr = x.tipo === "franco";
+        div.className = "co-uno";
+        div.innerHTML = "<b>" + escH(people[x.pi].name) + "</b>" + (fr
+          ? "Da su " + pill("F") + " y busca " + pill("F") + " el " + fechaTxt(x.src)
+          : "Da " + pill(x.d.ofrece) + " y " + verboAcepta(x.d).toLowerCase() + " " + aceptaTxt(x.d));
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "ped-act"; b.textContent = fr ? "Ver" : "Me sirve";
+        b.addEventListener("click", () => {
+          ov.classList.remove("open");
+          if (fr) openPedido(x.pi, x.di); else responderPedido(x.pi, x.di, true);
+        });
+        div.appendChild(b);
+        body.appendChild(div);
+      });
+      ov.classList.add("open");
+    }
+    ["closeCoincide", "coincideNo"].forEach(i => document.getElementById(i).addEventListener("click", () => document.getElementById("coincideOverlay").classList.remove("open")));
     function responderPedido(pi, di, si, extra) {
       const me = miPersona();
       if (!me) { pedirYo(); return; }
@@ -5850,7 +5898,18 @@
           return;
         }
         if (d.estado !== "acordado") {
-          if (String(d.id) !== yo || !d.respuestas || pedidoVencido(d)) return;
+          if (String(d.id) !== yo || pedidoVencido(d)) return;
+          // Otro pidió justo lo contrario (él da lo que busco y busca lo que doy) y ninguno le respondió al otro (a pedido de Guillermo, 28/12)
+          Object.keys(pedidosDocs).forEach(k2 => {
+            const o = pedidosDocs[k2];
+            if (!o || k2 === k || o.mes !== d.mes || Number(o.dia) !== Number(d.dia) || String(o.id) === yo || !o.quiere || esDirigido(o) ||
+              cerrado(o) || o.estado === "rechazado" || pedidoVencido(o) || solo14F({ tipo: "pide", d: o })) return;
+            if (!aceptaTurno(o, d.ofrece) || !aceptaTurno(d, o.ofrece)) return;
+            if ((o.respuestas || {})[yo] || (d.respuestas || {})[o.id]) return;
+            out.push({ k: "co:" + k + ":" + o.id + ":" + Math.max(d.t || 0, o.t || 0), tipo: "co", t: Math.max(d.t || 0, o.t || 0), mes: o.mes, id: o.id, dia: o.dia,
+              txt: "<b>" + escH(o.name) + "</b> da su " + escH(o.ofrece) + " del " + fechaAviso(o.mes, o.dia) + " y le sirve tu " + escH(d.ofrece) + ": coincide con tu pedido." });
+          });
+          if (!d.respuestas) return;
           Object.values(d.respuestas).forEach(r => {
             if (!r || String(r.id) === yo) return;
             out.push({ k: "r:" + k + ":" + r.id + ":" + (r.t || 0), doc: k, tipo: "r", t: r.t || 0, mes: d.mes, id: d.id, dia: d.dia,
@@ -6149,6 +6208,11 @@
         if (a.tipo === "r") {
           const b = document.createElement("button");
           b.type = "button"; b.className = "ped-act"; b.textContent = "Ver y confirmar";
+          b.addEventListener("click", () => { cerrarAvisos(); abrirMiPedido(a.mes, a.id, a.dia); });
+          row.appendChild(b);
+        } else if (a.tipo === "co") {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "ped-act"; b.textContent = "Ver su pedido";
           b.addEventListener("click", () => { cerrarAvisos(); abrirMiPedido(a.mes, a.id, a.dia); });
           row.appendChild(b);
         } else if (a.tipo === "q") {
@@ -7397,7 +7461,7 @@
     }
     // El admin ve la ÚLTIMA novedad cuando quiera: ☰ → "👁 Ver la última novedad" (a pedido de Guillermo, 17/12).
     // Al hacer un cartel de novedad nuevo, cambiar ULTIMA_NOVEDAD para que apunte al nuevo.
-    var ULTIMA_NOVEDAD = () => window.verEnero();   // anuncio de enero 2027 (25/12); antes: window.verNavidad() (23/12); antes: document.getElementById("pushOverlay").classList.add("open") (18/12)
+    var ULTIMA_NOVEDAD = () => window.verDirecto();   // pedirle directo al compañero (28/12); antes: window.verEnero(), anuncio de enero 2027 (25/12); antes: window.verNavidad() (23/12); antes: document.getElementById("pushOverlay").classList.add("open") (18/12)
     (function () {
       const lista = document.getElementById("adminMenuList");
       if (!lista) return;
@@ -8023,7 +8087,7 @@
     if (!document.hidden) marcarEnUso();
     function revisarUso() {
       if (document.hidden) return;
-      if (volvioTrasPausa()) { window.__cartelYa = 0; aperturaContada = false; centrarAlVolver(); sinPubVisto = false; esRecargaAuto = false; try { revisarSinPublicar(); } catch (e) {} }
+      if (volvioTrasPausa()) { window.__cartelYa = 0; window.__tocoApp = 0; aperturaContada = false; centrarAlVolver(); sinPubVisto = false; esRecargaAuto = false; try { revisarSinPublicar(); } catch (e) {} }
       marcarEnUso();
       contarApertura();
     }
@@ -14023,8 +14087,137 @@
       if (yo) openPersonCalendar(yo.pi);
     });
     document.getElementById("eneroBanco").addEventListener("click", function () { cerrar(); if (irAEnero()) setPedidosMode(true); });
+    window.eneroToca = toca;   // el cartel de "Pedíselo directo" le deja el lugar
     window.verEnero = function () { previa = true; abrir(); };
     setInterval(revisar, 250);   // apenas se abre la app
+  })();
+  </script>
+  <!-- "Pedíselo directo" (a pedido de Guillermo, 28/12): invita a pedirle el cambio directamente al compañero. Sale en el mismo momento en que
+       se abre la app, sin esperar a Firebase ni a que se cargue ningún mes; si la persona ya tocó algo, no aparece y queda para la próxima
+       vez que la abra. Después del 31/1/2027 no hace nada: se puede borrar este bloque (y cambiar la línea de ULTIMA_NOVEDAD). -->
+  <style>
+    #directoOverlay { z-index: 3000; background: rgba(28,25,23,.72); padding: 16px; }
+    #directoOverlay .pd-caja { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #fff; color: #292524; border-radius: 18px; box-sizing: border-box; }
+    #directoOverlay .pd-escena { background: #e7e5e4; color: #0f172a; padding: 20px 10px; display: flex; align-items: center; justify-content: center; }
+    #directoOverlay .pd-foto { width: 100%; max-width: 350px; }
+    /* La grilla, como se ve en la app */
+    #directoOverlay .pd-foto table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: #fff; border: 1.5px solid #0f172a; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 14px rgba(15,23,42,.22); font-size: 14px; text-align: center; }
+    #directoOverlay .pd-foto th, #directoOverlay .pd-foto td { position: relative; padding: 0; height: 36px; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; font-weight: 500; }
+    #directoOverlay .pd-foto th { height: 46px; border-bottom: 2px solid #0f172a; font-size: 18px; line-height: 1.1; font-weight: 600; }
+    #directoOverlay .pd-foto th small { display: block; font-size: 11px; color: #64748b; font-weight: 500; }
+    #directoOverlay .pd-foto tr > *:first-child:first-child { width: 41%; text-align: left; padding: 0 6px 0 12px !important; font-size: 13px; font-weight: 700 !important; border-right: 2px solid #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #directoOverlay .pd-foto .pd-yo { background: #ccfbf1; color: #115e59; }
+    #directoOverlay .pd-foto .pd-ejemplo { background: #ea580c; color: #fff; font-size: 17px !important; letter-spacing: .04em; }
+    #directoOverlay .pd-foto .pd-aca::after { content: ""; position: absolute; inset: 0; border: 4px solid #ea580c; border-radius: 9px; }
+    /* El cuadro que se abre al tocar el turno del compañero */
+    #directoOverlay .pd-cuadro { margin: 12px 12px 0; background: #fff; border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 14px 34px rgba(15,23,42,.38); }
+    #directoOverlay .pd-cuadro h4 { margin: 0 0 9px; font-size: 15px; font-weight: 600; color: #1e293b; }
+    #directoOverlay .pd-cuadro .dir-big { gap: 7px; margin: 0 0 10px; } #directoOverlay .pd-cuadro .dir-fila { padding: 7px 12px; font-size: 19px; }
+    #directoOverlay .pd-boton { display: block; text-align: center; background: #1e3a5f; color: #fff; border-radius: 9px; padding: 10px; font-size: 16px; font-weight: 700; }
+    #directoOverlay .pd-txt { padding: 20px 22px 22px; }
+    #directoOverlay h2 { font-size: 27px; line-height: 1.12; margin: 0 0 10px; font-weight: 800; text-wrap: balance; }
+    #directoOverlay p { font-size: 17px; line-height: 1.42; margin: 0 0 12px; color: #44403c; }
+    #directoOverlay #closeDirecto { width: 100%; margin-top: 6px; border: 0; border-radius: 12px; padding: 15px 12px; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; background: #c2410c; color: #fff; }
+    @media (max-width: 600px) {
+      #directoOverlay { padding: 0; background: #fff; }
+      #directoOverlay .pd-caja { max-width: none; height: 100%; border-radius: 0; display: flex; flex-direction: column; }
+      #directoOverlay .pd-escena { flex: 1 0 auto; padding-top: calc(20px + env(safe-area-inset-top)); }
+      #directoOverlay .pd-txt { flex: none; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 600px) and (max-height: 800px) {
+      #directoOverlay .pd-foto { width: 350px; zoom: .88; } #directoOverlay .pd-escena { padding: 14px 10px; } #directoOverlay .pd-txt { padding: 16px 18px; }
+      #directoOverlay h2 { font-size: 24px; } #directoOverlay p { font-size: 16px; margin-bottom: 9px; }
+    }
+    @media (max-width: 600px) and (max-height: 700px) {
+      #directoOverlay .pd-foto { zoom: .72; } #directoOverlay .pd-escena { padding: 12px; } #directoOverlay .pd-txt { padding: 14px 18px; }
+      #directoOverlay h2 { font-size: 23px; } #directoOverlay p { font-size: 15px; margin-bottom: 8px; } #directoOverlay #closeDirecto { padding: 12px; }
+    }
+  </style>
+  <div class="palette-overlay" id="directoOverlay" role="dialog" aria-modal="true" aria-labelledby="directoTit"><div class="pd-caja">
+    <div class="pd-escena" aria-hidden="true"><div class="pd-foto" id="pdFoto"></div></div>
+    <div class="pd-txt">
+      <h2 id="directoTit">¿Sabés con quién querés cambiar? Pedíselo directo</h2>
+      <p>Tocá el turno de tu compañero en la grilla y mandale el pedido. Le llega solo a esa persona y te responde desde la app.</p>
+      <p>Si acepta, el cambio queda acordado con su número. Después lo avala la División.</p>
+      <button type="button" id="closeDirecto">Entendido</button>
+    </div>
+  </div></div>
+  <script>
+  (function () {
+    var DESDE = Date.parse("2027-01-07T08:00:00-03:00"), HASTA = Date.parse("2027-02-01T00:00:00-03:00"), VISTO = PROP_PREF + "Directo2027";
+    var ov = document.getElementById("directoOverlay"), previa = false, abiertoT = 0, dibujado = "";
+    // Si ya empezó a usar la app, el cartel no le sale en el medio: queda para la próxima vez que la abra
+    ["pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { window.__tocoApp = 1; }, true); });
+    // Cuatro días seguidos de la programación de verdad de esta persona, desde mañana, con uno que se pueda cambiar (a pedido de Guillermo:
+    // con su nombre al lado, unos turnos inventados harían creer que le cambiaron la programación). null si el aparato no los tiene.
+    function misDias() {
+      var me = miPersona();
+      if (!me) return null;
+      var h = hoyFecha(), dias = [], cods = {}, k, i;
+      for (i = 1; i <= 25; i++) {
+        var f = new Date(h.getFullYear(), h.getMonth(), h.getDate() + i), mes = f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0"), n = f.getDate();
+        if (!MES_DATA[mes] && mes !== currentMes) break;
+        if (!cods[mes]) cods[mes] = codesInMonth(mes, me.p.id, "actual");
+        var gris = (DIAS_CERRADOS_BY_MES[mes] || []).indexOf(n) >= 0, c = cods[mes][n - 1] || "";
+        dias.push({ wd: ["DO", "LU", "MA", "MI", "JU", "VI", "SA"][f.getDay()], n: n, m: f.getMonth() + 1, mes: mes, c: c, gris: gris,
+          sirve: !gris && !!c && c !== "F" && BLOCK_CODES.indexOf(c) < 0 });
+      }
+      for (k = 0; k < dias.length && !dias[k].sirve; k++);
+      if (k === dias.length || dias.length < 4) return null;
+      var desde = Math.max(0, Math.min(k - 2, dias.length - 4));
+      return { nombre: me.p.name, dias: dias.slice(desde, desde + 4), cual: k - desde };
+    }
+    function dibujar() {
+      var r = null;
+      try { r = misDias(); } catch (e) { console.warn(e); }
+      var ej = !r;   // sin sus turnos: "VOS", turnos inventados y EJEMPLO bien visible
+      if (ej) r = { nombre: "VOS", cual: 2, dias: [["JU", 14, "T"], ["VI", 15, "N"], ["SA", 16, "E"], ["DO", 17, "F"]].map(function (d) { return { wd: d[0], n: d[1], m: 1, c: d[2] }; }) };
+      var d = r.dias[r.cual], pide = d.c === "TE" ? "T" : "TE";
+      // Las otras dos filas son siempre inventadas
+      var otro = ["MS", "F", "N", "T3"], comp = ["F", "T", "N", "N"];
+      comp[r.cual] = pide;
+      function td(c, gris, cl) {
+        var bg = gris ? "#a3a3a3" : c ? (colorMap[c] || "#fff") : "#fff";
+        return '<td' + (cl ? ' class="' + cl + '"' : "") + ' style="background:' + escH(bg) + ";color:" + escH(gris || !c ? "#292524" : fgFor(c, bg)) + '">' + (gris || c === "LIC" ? "" : escH(verCod(c))) + "</td>";
+      }
+      function fila(nom, cods, cl, aca) {
+        return '<tr><td class="' + cl + '">' + escH(nom) + "</td>" + cods.map(function (c, i) { return td(c, r.dias[i].gris, aca && i === r.cual ? "pd-aca" : ""); }).join("") + "</tr>";
+      }
+      var h = "<table><tr>" + (ej ? '<th class="pd-ejemplo">EJEMPLO</th>' : "<th>" + mesInfo(d.mes).nombre + "</th>") +
+        r.dias.map(function (x) { return "<th><small>" + x.wd + "</small>" + x.n + "</th>"; }).join("") + "</tr>" +
+        fila("OTRO CAJERO", otro, "") + fila(r.nombre, r.dias.map(function (x) { return x.c; }), "pd-yo") + fila("TU COMPAÑERO", comp, "", true) + "</table>" +
+        '<div class="pd-cuadro"><h4>TU COMPAÑERO · ' + d.wd + " " + d.n + "/" + d.m + "</h4>" + dirFilas("Te pido tu", pide, "Te doy mi", d.c) + '<span class="pd-boton">⇄ Pedir cambio</span></div>';
+      if (h !== dibujado) { dibujado = h; document.getElementById("pdFoto").innerHTML = h; }
+    }
+    function abrir(comoPrevia) { previa = comoPrevia; abiertoT = Date.now(); dibujar(); ov.classList.add("open"); }
+    // Solo a los cajeros (ni el admin, ni la División, ni invitados). Todo sale de lo que el aparato ya recuerda: no espera a Firebase.
+    function toca() {
+      var a = hoyFecha().getTime();
+      if (a < DESDE || a >= HASTA || currentUser === "ADMIN" || !miLegajo || !/^\d+$/.test(String(miLegajo))) return false;
+      try { if (localStorage.getItem(VISTO)) return false; } catch (e) { return false; }
+      if (fiestasEsDiv() !== false || (people.length && !miPersona())) return false;   // usa el bloque de Fiestas: no borrarlo antes que este
+      return !anioToca() && !eneroToca();   // un cartel por vez: primero Feliz 2027 y el anuncio de enero, si no los vio
+    }
+    function revisar() {
+      // Siempre, aunque no toque mostrarlo: así el aparato recuerda si es de la División y la próxima vez lo sabe al instante
+      // (el adorno de Fiestas, que lo hacía, deja de preguntarlo el 2/1)
+      var div = fiestasEsDiv();
+      if (div && !previa && ov.classList.contains("open")) { ov.classList.remove("open"); return; }   // recién lo hicieron de la División
+      if (ov.classList.contains("open")) { dibujar(); return; }   // si recién ahora llegan sus turnos, o le cambiaron uno
+      if (window.__cartelYa || window.__tocoApp || esRecargaAuto || document.hidden || !toca()) return;
+      if (document.querySelector(".open") || document.getElementById("logoNovedad")) return;
+      window.__cartelYa = 1;
+      abrir(false);
+    }
+    document.getElementById("closeDirecto").addEventListener("click", function () {
+      if (Date.now() - abiertoT < 700) return;   // un toque que venía de antes no lo cierra sin leer
+      if (!previa) try { localStorage.setItem(VISTO, "1"); } catch (e) {}   // verlo desde el ☰ no cuenta
+      ov.classList.remove("open");
+      if (!previa) try { revisarAvisosVentana(); } catch (e) {}   // si justo le pidieron un cambio, se abre ahora
+    });
+    window.verDirecto = function () { abrir(true); };
+    revisar();   // en el momento de abrir la app
+    setInterval(revisar, 250);
   })();
   </script>
   <!-- Firma del autor: Ctrl (o Alt) + 1318 en la PC; en el celular, mantener apretado el logo 3 s y escribir 1318 -->

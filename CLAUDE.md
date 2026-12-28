@@ -161,6 +161,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   (`delDia` en `openPedido`; lo mismo en Autorizar con "Cualquiera" y en Cambio de palabra, `turnosDelDia`), F siempre, y al final **14F** (se guarda como C/A, `PED_14F`; titila 2 veces al abrir el cuadro, `ped-titila`; "Cualquiera" no lo
   incluye, `aceptaTurno`). Un pedido que busca **solo 14F**: en la vista D lleva la rayita naranja más gruesa (`prop-14f`) que titila 2 veces cada vez que se abre la app (`titila14F`);
   a los usuarios comunes no les aparece (ni en la grilla ni en el banco; `propuestaEn`), salvo al que lo pidió.
+  **Coincidencias al pedir** (a pedido de Guillermo, 28/12): si al marcar en "Acepto a cambio" un turno ya hay quien da ese turno ese día y acepta el tuyo, no se carga
+  el pedido: sale "¡Ya hay alguien que busca lo tuyo!" con todos los que coinciden (el que pidió primero, arriba), cada uno con **Me sirve**, y Cancelar (`coincidenCon`,
+  `abrirCoincide`, `coincideOverlay`). **No hay "cargar igual"** (Guillermo: o agarra ese o cancela). Los que ya respondió no cuentan: si el otro no confirma, puede cargar el suyo.
+  Si dos pedidos ya cargados coinciden y ninguno respondió, les avisa a los dos en Novedades (tipo `co`, "Ver su pedido", en `calcAvisos`). Los avisos push no lo mandan. No necesita reglas nuevas.
   **Propuestas en la grilla** (vista A y D, `propClase`/`propuestaEn`): en la celda del que ofrece (o del franco ofrecido)
   va una rayita abajo: **verde + borde verde** = te sirve (`prop-sirve`), **gris** = no te sirve (`prop`), **★** = tu propio pedido
   (`prop-mio`). Hoy y lo pasado, nada. Tocar la celda de otro abre el pedido (con "✎ Cambiar a mano"). El admin y la División
@@ -211,6 +215,14 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Sale apenas se abre la app** (a pedido de Guillermo, 27/12; con mala señal salía recién cuando ya estaban tocando enero): para saber si es de la División usa lo que recuerda
   el aparato (`fiestasEsDiv`, del bloque de Fiestas: no borrar ese bloque antes que este) en vez de esperar a Firebase. Volver a la app tras 30 min sin usarla cuenta como
   abrirla de nuevo para "un cartel por vez" (`__cartelYa = 0` en `revisarUso`). El 31/12 y el 1/1 le deja el lugar a Feliz 2027 (`anioToca`).
+- **Cartel "Pedíselo directo"** (solo cajeros, a pedido de Guillermo, 28/12): bloque aparte al final de `index.html` (`directoOverlay`, `verDirecto`), con una imagen fija
+  de cómo pedirle el cambio a un compañero, igual a la app: la grilla y el cuadro "Te pido tu / Te doy mi" (Guillermo no quiso la animación: no se parecía a la app).
+  En la grilla va **el nombre de cada uno con sus turnos de verdad** de los próximos días (`misDias`); "OTRO CAJERO" y "TU COMPAÑERO" son inventados. Si el aparato no tiene
+  sus turnos, dice "VOS" con turnos inventados y EJEMPLO en naranja. **Sale en el momento de abrir la app** (el de enero a muchos les salió recién al tocar enero): decide solo con lo que recuerda el aparato
+  (`fiestasEsDiv`, del bloque de Fiestas: no borrarlo antes que este), sin esperar a Firebase ni a ningún mes. Si la persona ya tocó algo (`window.__tocoApp`) o fue una recarga
+  automática, no aparece en el medio: queda para la próxima vez que abra. Una vez por aparato (`<PROP_PREF>Directo2027`), del 7/1 a las 8:00 (fecha que eligió Guillermo) al 31/1; no a la División, al admin ni a invitados.
+  Le dejan el lugar Feliz 2027 y el anuncio de enero si todavía no los vio (`anioToca`, `eneroToca`). El admin lo ve en ☰ → "👁 Ver la última novedad".
+  **Todo cartel nuevo tiene que salir así, al instante de abrir.**
 - **Avisos** ("Novedades de tus cambios"): interesados en tu pedido, confirmación, pedido
   cerrado con otro, admin lo pasó a lo oficial, admin descartó tu cambio.
   **La División cambió tu turno** (a pedido de Guillermo, 3/12): cuando la División publica a mano un turno de alguien

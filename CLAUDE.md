@@ -216,7 +216,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   En la grilla va **el nombre de cada uno con sus turnos de verdad** de los próximos días (`misDias`); "OTRO CAJERO" y "TU COMPAÑERO" son inventados. Si el aparato no tiene
   sus turnos, dice "VOS" con turnos inventados y EJEMPLO en naranja. **Sale en el momento de abrir la app** (el de enero a muchos les salió recién al tocar enero): decide solo con lo que recuerda el aparato
   (`fiestasEsDiv`, del bloque de Fiestas: no borrarlo antes que este), sin esperar a Firebase ni a ningún mes. Si la persona ya tocó algo (`window.__tocoApp`) o fue una recarga
-  automática, no aparece en el medio: queda para la próxima vez que abra. Una vez por aparato (`<PROP_PREF>Directo2027`), del 28/12 al 31/1; no a la División, al admin ni a invitados.
+  automática, no aparece en el medio: queda para la próxima vez que abra. Una vez por aparato (`<PROP_PREF>Directo2027`), del 7/1 a las 8:00 (fecha que eligió Guillermo) al 31/1; no a la División, al admin ni a invitados.
   Le dejan el lugar Feliz 2027 y el anuncio de enero si todavía no los vio (`anioToca`, `eneroToca`). El admin lo ve en ☰ → "👁 Ver la última novedad".
   **Todo cartel nuevo tiene que salir así, al instante de abrir.**
 - **Avisos** ("Novedades de tus cambios"): interesados en tu pedido, confirmación, pedido

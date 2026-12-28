@@ -3073,7 +3073,7 @@ function chequear(nombre, cond, detalle) {
       const DIVC = "division_" + APP; be.st[DIVC] = be.st[DIVC] || {};
       const libre = DE_PRUEBA.find(id => !(be.st["legajos_" + APP] || {})[id] && !be.st[DIVC][id]);
       const PD = await celularSinSaludo(browser, URL, "uDirecto", null, errores, { tactil: true });
-      await PD.addInitScript(() => { window.__HOY = Date.parse("2027-01-05T12:00:00-03:00");
+      await PD.addInitScript(() => { window.__HOY = Date.parse(sessionStorage.getItem("pruebaHoy") || "2027-01-08T12:00:00-03:00");
         document.addEventListener("DOMContentLoaded", () => { window.__alAbrir = document.getElementById("directoOverlay").classList.contains("open"); }); });
       await PD.evaluate(([k, v]) => { localStorage.setItem(k, v); localStorage.setItem(PROP_PREF + "Enero2027", "1"); }, [YOKEY, libre]);
       const abierto = () => PD.evaluate(() => document.getElementById("directoOverlay").classList.contains("open"));
@@ -3098,7 +3098,11 @@ function chequear(nombre, cond, detalle) {
       await PD.reload(); await wait(1500); await PD.click("#closeDirecto"); await wait(300);
       const cerrado = !(await abierto()); await PD.reload(); await wait(3000);
       chequear("con Entendido se cierra y no se repite", cerrado && !(await abierto()));
-      await olvidar(); await PD.evaluate(() => sessionStorage.setItem("recargaAuto", "1")); await PD.reload(); await wait(3000);
+      await olvidar(); await PD.evaluate(() => sessionStorage.setItem("pruebaHoy", "2027-01-07T07:58:00-03:00")); await PD.reload(); await wait(2000);
+      const antes = await abierto();
+      await PD.evaluate(() => sessionStorage.setItem("pruebaHoy", "2027-01-07T08:00:00-03:00")); await PD.reload(); await wait(500);
+      chequear("sale recién desde el 7/1 a las 8:00", !antes && await abierto());
+      await PD.evaluate(() => { sessionStorage.removeItem("pruebaHoy"); sessionStorage.setItem("recargaAuto", "1"); }); await PD.reload(); await wait(3000);
       chequear("la recarga automática no lo muestra en el medio", !(await abierto()));
       be.st[DIVC][libre] = { name: "Prueba", etapa: 3 };
       await PD.evaluate(() => { window.__cartelYa = 1; }); await PD.evaluate(k => localStorage.setItem(PROP_PREF + k, "1"), VISTO); await PD.reload(); await wait(4000);

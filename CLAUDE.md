@@ -205,7 +205,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   arbolito de turnos y "Cambio Nº 25: Nochebuena → Navidad" (sin "Avalado por Papá Noel": lo sacó Guillermo). Cuenta como el cartel de esa apertura. El admin lo ve antes en ☰ → "👁 Ver la última novedad".
   Después del 2/1 no hace nada y se puede borrar el bloque (y volver a apuntar `ULTIMA_NOVEDAD`).
 - **Saludo de Feliz 2027** (solo cajeros, a pedido de Guillermo, 25/12): bloque aparte después del de Fiestas (`anioOverlay`, `verAnio`): dibujo al atardecer de la vuelta al mundo
-  del parque, el edificio azul del casino (sin nombre ni pantalla, a pedido de Guillermo, 26/12), el río con un catamarán que entra navegando y fuegos artificiales, y "Cambio Nº 2027: Año viejo → Año nuevo". Del 31/12 a las 10:00 al 1/1 a las 23:59, a los mismos que el de Navidad (a la División no), una vez por aparato
+  del parque, el edificio azul del casino (sin nombre ni pantalla, a pedido de Guillermo, 26/12), el río con un catamarán que entra navegando y fuegos artificiales, y "Cambio Nº 2027: Año viejo → Año nuevo". Del 30/12 a las 21:00 (Guillermo lo adelantó el 30/12; iba a ser el 31 a las 10:00) al 1/1 a las 23:59, a los mismos que el de Navidad (a la División no), una vez por aparato
   (`<PROP_PREF>Anio2027`). Tiene prioridad sobre el anuncio de enero (ese sale la próxima vez que abren). El admin lo ve antes en ☰ → "👁 Ver el saludo de Feliz 2027".
   Usa `fiestasEsDiv` del bloque de Fiestas: después del 2/1 se borran juntos.
 - **Anuncio de enero 2027** (solo cajeros, a pedido de Guillermo, 25/12): bloque aparte al final de `index.html` (`eneroOverlay`, `verEnero`), que empieza con una película del Delta de Tigre a pantalla completa
@@ -217,7 +217,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   Cuenta como el cartel de esa apertura. El admin lo ve antes en ☰ → "👁 Ver la última novedad". Después del 15/1 se puede borrar el bloque.
   **Sale apenas se abre la app** (a pedido de Guillermo, 27/12; con mala señal salía recién cuando ya estaban tocando enero): para saber si es de la División usa lo que recuerda
   el aparato (`fiestasEsDiv`, del bloque de Fiestas: no borrar ese bloque antes que este) en vez de esperar a Firebase. Volver a la app tras 30 min sin usarla cuenta como
-  abrirla de nuevo para "un cartel por vez" (`__cartelYa = 0` en `revisarUso`). El 31/12 y el 1/1 le deja el lugar a Feliz 2027 (`anioToca`).
+  abrirla de nuevo para "un cartel por vez" (`__cartelYa = 0` en `revisarUso`). Del 30/12 a las 21:00 al 1/1 le deja el lugar a Feliz 2027 (`anioToca`).
 - **Cartel "Pedíselo directo"** (solo cajeros, a pedido de Guillermo, 28/12): bloque aparte al final de `index.html` (`directoOverlay`, `verDirecto`), con una imagen fija
   de cómo pedirle el cambio a un compañero, igual a la app: la grilla y el cuadro "Te pido tu / Te doy mi" (Guillermo no quiso la animación: no se parecía a la app).
   En la grilla va **el nombre de cada uno con sus turnos de verdad** de los próximos días (`misDias`); "OTRO CAJERO" y "TU COMPAÑERO" son inventados. Si el aparato no tiene

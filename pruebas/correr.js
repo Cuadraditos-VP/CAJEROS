@@ -3164,6 +3164,9 @@ function chequear(nombre, cond, detalle) {
       await PD.close();
     }
 
+    // Cartel "Cambios sin publicar" de la División, con la app siempre abierta y de varios meses (30/12)
+    await require("./sinpub")(chequear);
+
     console.log("");
     chequear("sin errores de JavaScript en las páginas", !errores.length, errores);
   } catch (e) {

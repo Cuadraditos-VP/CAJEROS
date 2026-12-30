@@ -13807,7 +13807,7 @@
     setInterval(revisar, 1000);
   })();
   </script>
-  <!-- Saludo de Feliz 2027 (a pedido de Guillermo, 25/12): del 31/12 a las 10:00 al 1/1 a las 23:59, una vez por aparato. Va con el bloque de Fiestas
+  <!-- Saludo de Feliz 2027 (a pedido de Guillermo, 25/12): del 30/12 a las 21:00 (lo adelantó él; iba a ser el 31 a las 10:00) al 1/1 a las 23:59, una vez por aparato. Va con el bloque de Fiestas
        (usa fiestasEsDiv): después del 2/1/2027 se borran juntos. -->
   <style>
     #anioOverlay { z-index: 3000; background: rgba(28,20,24,.8); padding: 16px; }
@@ -13845,7 +13845,7 @@
   </div></div>
   <script>
   (function () {
-    var DESDE = Date.parse("2026-12-31T10:00:00-03:00"), HASTA = Date.parse("2027-01-02T00:00:00-03:00"), VISTO = PROP_PREF + "Anio2027";
+    var DESDE = Date.parse("2026-12-30T21:00:00-03:00"), HASTA = Date.parse("2027-01-02T00:00:00-03:00"), VISTO = PROP_PREF + "Anio2027";
     var ov = document.getElementById("anioOverlay"), abiertoT = 0, previa = false, desdeCuando = 0;
     function ahora() { return hoyFecha().getTime(); }
     function abrir(comoPrevia) {
@@ -14064,7 +14064,7 @@
       // No espera a que Firebase conteste si es de la División: usa lo que este aparato ya recuerda. Con mala señal tardaba varios
       // segundos y salía recién cuando ya estaban tocando enero (a pedido de Guillermo, 27/12)
       if (window.fiestasEsDiv ? window.fiestasEsDiv() !== false : (divSabida !== String(miLegajo) || divisionDoc)) return false;
-      if (window.anioToca && window.anioToca()) return false;   // el 31/12 y el 1/1 va primero el saludo de Feliz 2027
+      if (window.anioToca && window.anioToca()) return false;   // del 30/12 a las 21:00 al 1/1 va primero el saludo de Feliz 2027
       var d = MES_DATA[MES_AN];
       return !!(d && Array.isArray(d.people) && d.people.some(function (p) { return String(p.id) === String(miLegajo); }));
     }

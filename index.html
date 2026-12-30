@@ -2960,7 +2960,7 @@
       return t;
     }
     // Días con horas distintas por excepción (a pedido de Guillermo, 30/12): solo esa fecha y esos turnos; mandan sobre el cuadro
-    const HORAS_EXCEPCION = { "2026-12-30": { E1: 4, X: 3.5 } };
+    const HORAS_EXCEPCION = { "2026-12-23": { E1: 4, X: 3.5 }, "2026-12-30": { E1: 4, X: 3.5 } };
     function horasDe(code, info, fers, di) {
       const c = String(code || "").trim().toUpperCase();
       const exc = HORAS_EXCEPCION[info.y + "-" + String(info.m).padStart(2, "0") + "-" + String(di + 1).padStart(2, "0")];

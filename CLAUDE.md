@@ -594,7 +594,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   las reglas de antes (`OT_DEFAULT`: T3, TE, E, E1, X; JU VÍSPERA = día común, todavía no hubo caso). Viaja en los colores publicados como
   `HORAS` (JSON) con ⬆ Publicar y vale para **todos los meses** (`ultimoPublicado`, `tablaHoras`, `horasDe`). "↺ Volver a lo de siempre".
   **Excepciones por fecha** (a pedido de Guillermo, 30/12): `HORAS_EXCEPCION` (en `index.html`, no en el cuadro) da otras horas a un turno en un día puntual
-  y manda sobre el cuadro. Hoy: solo el 30/12/2026, E1 = 4 h y X = 3,5 h.
+  y manda sobre el cuadro. Hoy: solo el 23/12 y el 30/12/2026, E1 = 4 h y X = 3,5 h.
 - **C/A se ve como 14F** (solo cajeros, a pedido de Guillermo, 18/12): en toda la app (grilla, cuadro del turno, Colores, Acordados, ticket,
   almanaque y su imagen) donde decía "C/A" dice "14F". Es solo lo que se ve: los datos siguen guardados como C/A (Firebase, Control VP y
   Programar Cajeros no cambian). Lo hace un MutationObserver que cambia el texto de la página (`verCod` para la imagen del almanaque).

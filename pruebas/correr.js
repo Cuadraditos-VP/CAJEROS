@@ -884,8 +884,11 @@ function chequear(nombre, cond, detalle) {
         const con = { id: "0", name: "OTRO", tiene: "N", recibe: "T" };
         const ver = d => { pedidosDocs.zzPrueba = Object.assign({}, base, d); const a = calcAvisos().filter(x => /:zzPrueba$/.test(x.k)).map(x => x.txt).join(" | "); delete pedidosDocs.zzPrueba; return a; };
         return { autAdm: ver({ estado: "autorizado", palabra: false, por: { name: "x", adm: true } }), autDiv: ver({ estado: "autorizado", palabra: false, por: { name: "x" } }),
+          recAdm: ver({ estado: "rechazado", con, rechazo: { motivo: "zz", por: "x", adm: true, t: 1 } }), recDiv: ver({ estado: "rechazado", con, rechazo: { motivo: "zz", por: "x", t: 1 } }),
           palAdm: ver({ estado: "acordado", con, pasado: true }), palDiv: ver({ estado: "acordado", con, pasado: true, pasadoPor: "x" }) };
       }, s);
+      chequear("si el admin rechaza un cambio, el aviso no dice que fue él (y sí el motivo)",
+        /^❌ Se rechazó tu cambio del .*Motivo: zz/.test(avTx.recAdm) && !/admin/i.test(avTx.recAdm) && /^❌ La División rechazó tu cambio del /.test(avTx.recDiv), avTx);
       const avDs = await B.evaluate(s => {
         const k = s.mes + "_" + miLegajo, antes = propDocs[k];
         const ver = por => { propDocs[k] = { mes: s.mes, id: miLegajo, edits: {}, t: {}, descartados: { d19: Object.assign({ c: "T", t: Date.now() }, por) } };

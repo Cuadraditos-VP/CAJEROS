@@ -518,7 +518,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   banco, Acordados y ticket, les dice solo "la División" (`nomDivVisible`, `laDivision`, `textoAutorizado`, `textoRechazo`).
   **Lo que avaló el administrador lo sabe solo él** (a pedido de Guillermo, 22/12; `soloAdm`): al empleado le llega "✅ Tu cambio del N con X fue
   avalado" (o "Avalado: tu pedido…"), y a la División no le figura quién fue (cuadro del turno, Cambios del día, Acordados, pedido). El ticket tampoco
-  lo nombra, ni impreso por el admin. Los descartes tampoco ("Se descartó tu cambio…", 30/12); los rechazos sí siguen diciendo que fue él.
+  lo nombra, ni impreso por el admin. Los descartes y los rechazos tampoco ("Se descartó tu cambio…", "Se rechazó tu cambio…", 30/12; en Acordados, a los demás les dice solo "Rechazado").
   El nombre igual se guarda en Firebase (`por`, `pasadoPor`, `rechazo.por`, `publicadoPor`, historial).
   **Etapas** (a pedido de Guillermo, para arrancar de a poco): el admin elige en Celulares, en la fila de la División, el botón
   "Etapa N" (cada toque avanza 1 → 2 → 3; campo `etapa` en `division_*`, sin campo = 3). 1 (de práctica): D e I, cambiar a mano,

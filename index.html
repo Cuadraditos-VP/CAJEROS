@@ -5794,7 +5794,7 @@
           const r = e.rech.rechazo || {};
           nuevo = "";
           extra = '<span style="color:#b91c1c">rechazado</span>';
-          quienTxt = r.adm ? "Administrador" : (r.por || "División");
+          quienTxt = r.adm ? soloAdm("Administrador") : (r.por || "División");
         } else {
           const x = e.pub;
           quienTxt = x.sinQuien ? "" : quien(x);
@@ -11643,7 +11643,7 @@
         else { tipo = a.num ? "Nº " + a.num : "Acordado"; por = a.pasado ? (a.pasadoPor || soloAdm("Administrador"))
           // Se avala desde acá mismo (a pedido de Guillermo, 22/12)
           : '<span style="color:#be185d;font-weight:700">falta avalar</span>' + (a.estado === "acordado" && puedeAutorizar() ? ' <button type="button" class="ped-act cd-avalar" data-k="' + escHtmlIni(pk) + '" style="margin-left:6px">Avalar</button>' : ""); }
-        if (a.estado === "rechazado") { const r = a.rechazo || {}; tipo += ' <span style="color:#b91c1c;font-weight:700">rechazado</span>'; por = r.adm ? "Administrador" : (r.por || "División"); }
+        if (a.estado === "rechazado") { const r = a.rechazo || {}; tipo += ' <span style="color:#b91c1c;font-weight:700">rechazado</span>'; por = r.adm ? soloAdm("Administrador") : (r.por || "División"); }
         filas.push({ t: Number(a.estado === "rechazado" && a.rechazo && a.rechazo.t) || Number(a.t) || 0, tipo, partes, por });
       });
       // Lo publicado a mano (y los intercambios con doble clic, de a dos)
@@ -11682,7 +11682,7 @@
         f.partes.join("") +
         // quién lo publicó: a la derecha, a media altura del grupo (a pedido de Guillermo, 15/12)
         '<span class="cd-por" style="grid-column:3;grid-row:1 / span ' + f.partes.length + ';align-self:center;font-size:12px;color:#64748b;white-space:nowrap;padding-left:10px;text-align:right">' +
-        (/rechazado/.test(f.tipo) ? '<span style="color:#b91c1c;font-weight:700">rechazado</span> · ' : "") + f.por + "</span>" +
+        (/rechazado/.test(f.tipo) ? '<span style="color:#b91c1c;font-weight:700">rechazado</span>' + (f.por ? " · " : "") : "") + f.por + "</span>" +
         "</div></div>").join("")
         : '<p style="color:#64748b;margin:6px 0">Ese día no hubo cambios de turno.</p>';
       document.getElementById("cambiosDiaOverlay").classList.add("open");

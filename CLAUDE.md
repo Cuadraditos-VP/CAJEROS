@@ -406,7 +406,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **Lo oficial que cambió la División o el admin lo ven todos en verde en todas las filas** (a pedido de Guillermo, 3/12; igual
   que en jefes), aunque lo hayan vuelto a lo de la inicial (`publicadoPor`, `ppMesActual` en `cellMark`). El ⬆ Publicar del admin
   y "Pasar a lo oficial" de CJ anotan `publicadoPor[k] = {n: "admin", t, adm: 1}` (`publicadoPorAdmin`; antes lo borraban).
-  Al empleado no le llega aviso por lo del admin (a pedido de Guillermo).
+  Al empleado le llega "Cambiaron tu turno del N: ahora tenés X", sin decir quién fue (a pedido de Guillermo, 30/12; antes no le llegaba nada;
+  `AVISO_ADM_MANO_DESDE`, clave `am:`). No sale si por lo mismo ya le llega "Se descartó tu cambio" o "Se quitó tu pedido". Y lo que el admin autoriza
+  o carga de palabra ya no dice "Ya está en la programación oficial" (lo de la División sí).
   **Sacar la marquita verde** (a pedido de Guillermo, 6/12; caso Ortiz, LAO cambiado sin querer y vuelto): si lo oficial quedó igual a la inicial
   pero con `publicadoPor`, al admin le sale en el cuadro del turno "Sacar la marquita verde" (`marcaVerdeSobrante`, `sacarMarcaVerde`: borra esa
   clave de `publicadoPor` con una transacción y lo anota en el historial).
@@ -516,7 +518,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   banco, Acordados y ticket, les dice solo "la División" (`nomDivVisible`, `laDivision`, `textoAutorizado`, `textoRechazo`).
   **Lo que avaló el administrador lo sabe solo él** (a pedido de Guillermo, 22/12; `soloAdm`): al empleado le llega "✅ Tu cambio del N con X fue
   avalado" (o "Avalado: tu pedido…"), y a la División no le figura quién fue (cuadro del turno, Cambios del día, Acordados, pedido). El ticket tampoco
-  lo nombra, ni impreso por el admin. Los rechazos y descartes del admin siguen diciendo que fue él.
+  lo nombra, ni impreso por el admin. Los descartes tampoco ("Se descartó tu cambio…", 30/12); los rechazos sí siguen diciendo que fue él.
   El nombre igual se guarda en Firebase (`por`, `pasadoPor`, `rechazo.por`, `publicadoPor`, historial).
   **Etapas** (a pedido de Guillermo, para arrancar de a poco): el admin elige en Celulares, en la fila de la División, el botón
   "Etapa N" (cada toque avanza 1 → 2 → 3; campo `etapa` en `division_*`, sin campo = 3). 1 (de práctica): D e I, cambiar a mano,

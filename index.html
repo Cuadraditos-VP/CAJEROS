@@ -5914,7 +5914,7 @@
           if (!d.con || (String(d.id) !== yo && String(d.con.id) !== yo)) return;
           const r = d.rechazo || {};
           out.push({ k: "n:" + k, tipo: "x", t: r.t || d.t || 0,
-            txt: "❌ " + escH(textoRechazo(d)) + " rechazó tu cambio del " + fechaAviso(d.mes, d.dia) + " con <b>" + escH(String(d.id) === yo ? d.con.name : d.name) +
+            txt: "❌ " + escH(textoRechazo(d)) + " tu cambio del " + fechaAviso(d.mes, d.dia) + " con <b>" + escH(String(d.id) === yo ? d.con.name : d.name) +
               "</b>." + (r.motivo ? " Motivo: " + escH(r.motivo) + "." : "") + " Volvés a tu turno oficial." });
           return;
         }
@@ -6885,7 +6885,8 @@
     function textoRechazo(a) {
       const r = a && a.rechazo || {};
       // Solo el admin ve quién de la División lo rechazó (a pedido de Guillermo)
-      return r.adm ? "El administrador" : laDivision(r.por);
+      // Si fue el admin, no se dice quién (a pedido de Guillermo, 30/12)
+      return r.adm ? "Se rechazó" : laDivision(r.por) + " rechazó";
     }
     function rechazarAcuerdo(k, a) {
       if (!puedeAutorizar() || !a || a.estado !== "acordado" || a.pasado || !a.con) return;
@@ -7094,7 +7095,7 @@
           (a.pasadoPor && (a.palabra || currentUser === "ADMIN") ? '<div style="font-size:0.72rem;color:#5b21b6">' + (a.palabra ? "De palabra · lo cargó " : "Lo pasó a lo oficial ") + (nomDivVisible(a.pasadoPor) ? escH(a.pasadoPor) + ' (División)' : 'la División') + '</div>'
             : a.palabra ? '<div style="font-size:0.72rem;color:#5b21b6">De palabra' + soloAdm(' · lo cargó el admin') + '</div>' : '') +
           noOficialesDeAcuerdo(a).map(x => '<div class="ped-note warn acu-nooficial" style="margin-top:4px">⚠ ' + escH(textoNoOficial(x)) + '</div>').join("") +
-          (a.estado === "rechazado" ? '<div style="font-size:0.75rem;color:#b91c1c;font-weight:700">❌ Rechazado por ' + escH(a.rechazo && a.rechazo.adm ? "el admin" : (nomDivVisible(a.rechazo && a.rechazo.por) || "la División")) +
+          (a.estado === "rechazado" ? '<div style="font-size:0.75rem;color:#b91c1c;font-weight:700">❌ Rechazado' + escH(a.rechazo && a.rechazo.adm ? (currentUser === "ADMIN" ? " por el admin" : "") : " por " + (nomDivVisible(a.rechazo && a.rechazo.por) || "la División")) +
             (a.rechazo && a.rechazo.motivo ? ' · ' + escH(a.rechazo.motivo) : '') + '</div>' : '');
         if (a.estado === "rechazado") {
           if (currentUser === "ADMIN") {

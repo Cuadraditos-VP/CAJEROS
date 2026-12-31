@@ -2959,8 +2959,13 @@
       tablaHorasCache = { txt, t };
       return t;
     }
+    // Días con horas distintas por excepción (a pedido de Guillermo, 30/12): solo esa fecha y esos turnos; mandan sobre el cuadro
+    const HORAS_EXCEPCION = { "2026-12-23": { E1: 4, X: 3.5 }, "2026-12-30": { E1: 4, X: 3.5 } };
     function horasDe(code, info, fers, di) {
-      const row = tablaHoras()[String(code || "").trim().toUpperCase()];
+      const c = String(code || "").trim().toUpperCase();
+      const exc = HORAS_EXCEPCION[info.y + "-" + String(info.m).padStart(2, "0") + "-" + String(di + 1).padStart(2, "0")];
+      if (exc && exc[c] != null) return exc[c];
+      const row = tablaHoras()[c];
       return row ? (row[dayKindOf(info, fers, di)] || 0) : 0;
     }
     /** ¿El día siguiente es feriado? (el último día del mes mira el 1 del mes siguiente) */

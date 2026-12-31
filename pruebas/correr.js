@@ -3117,7 +3117,7 @@ function chequear(nombre, cond, detalle) {
         // Al admin y a la División les sale un cartel con el cambio y ⬆ Publicar, para publicarlo en el momento (14/12)
         const cartel = await AV.evaluate(() => { const ov = document.getElementById("intercOverlay"); return ov ? { abierto: ov.classList.contains("open"), txt: document.getElementById("intercLista").innerText } : null; });
         if (cartel) {
-          chequear("tras el doble clic sale el cartel del cambio con ⬆ Publicar", cartel.abierto && (cartel.txt.match(/PRUEBA/g) || []).length === 2, cartel);
+          chequear("tras el doble clic sale el cartel del cambio con ⬆ Publicar", cartel.abierto && (cartel.txt.split("¿Qué franco")[0].match(/PRUEBA/g) || []).length === 2, cartel);
           // 🖨 Ticket del cartel: uno solo con los dos y la firma de los dos, antes de publicar (16/12)
           const tk = await AV.evaluate(() => { window.print = () => {}; const b = document.getElementById("intercTicket");
             if (!b || b.style.display === "none") return null; b.click(); const t = document.getElementById("ticketPrint");

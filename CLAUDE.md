@@ -250,6 +250,12 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   `avisosPedidos` (al cambiar un `pedidos_*`; textos en `functions/avisos.js`, se prueban con `node functions/probar.js`) y `recordatorioAvalar`
   (cada hora; marca lo mandado en `push_enviados_*`). Antes de mandar mira que el `yo_*` de ese uid siga siendo de ese legajo (si no, borra el token).
   Se sube con `bash functions/subir.sh` en Cloud Shell (pone la región de la base en `functions/region.json`). Reglas: `REGLAS-FIREBASE-AVISOS.md`.
+  **También suena al avalar, rechazar o anular** (a pedido de Guillermo, 31/12): a los dos (o a uno, si se autorizó sin contraparte), con el turno en que queda o el motivo,
+  sin decir quién fue (punto 4 de `alCambiar`). Los cambios de palabra, al cargarlos, no.
+  **Y lo cambiado a mano o con doble clic** por el admin o la División (a pedido de Guillermo, 31/12): `avisosTurnos` mira `publicadoPor` del doc oficial del mes (`alPublicar`); un aviso por persona
+  con todos sus días ("Ahora el vie 4/12 tenés F, el sáb 5/12 tenés E"; si se había adelantado, "Tu cambio fue confirmado"). Días pasados y meses recién subidos, no.
+  Por única vez, `avisarAvalados` (en `functions/index.js`, corre con el recordatorio de cada hora) avisa lo avalado desde 6 h antes del 31/12 a las 0:35 (`AVALADOS_DESDE`);
+  la marca `<pedido>_av` en `push_enviados_*` evita avisar dos veces el mismo aval. Después del 4/1 se puede borrar.
   Si se cambia un texto de Novedades de esos avisos, cambiarlo también en `functions/avisos.js` y volver a subir.
   **Numerito en el ícono de la app** (a pedido de Guillermo, 19/12): las novedades sin ver (el globito rojo de Cambios) van al ícono con
   `navigator.setAppBadge` (en iPhone, número con la app instalada y avisos permitidos; en Android, según el celular, un puntito). La app lo pone
@@ -374,6 +380,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   pasado) y "Ninguno". Elegir un día lo cambia en el momento (`elegirFrancoInterc`), y ⬆ Publicar no sale sin elegir. Se publican los dos días juntos, el 🖨 Ticket lleva
   los dos, y otro doble clic para deshacer vuelve también el franco (`deshacerFrancoInterc`, si no se publicó ni se recargó). "Anular" reconoce los dos días por la misma
   hora de publicación y los turnos al revés, y anula los dos (`pedidoDeMano` con `tipo: "franco"`).
+  **Tu cambio fue confirmado** (a pedido de Guillermo, 31/12): si el dueño se había adelantado y ya tenía cargado en su fila ese mismo turno, al publicarlo el admin o la
+  División queda `ya: 1` en `publicadoPor` (`yaLoTenia`) y le llega "✅ Tu cambio del N fue confirmado: tenés X" en lugar de "Cambiaron tu turno".
+  **Doble clic solo en la D** (a pedido de Guillermo, 31/12): en la A se ve lo que cada uno cargó en su fila y, si los dos se habían adelantado, el doble clic lo daba vuelta
+  y descartaba lo de los dos (caso Ventriglia). En la A sale un cartelito que manda a la D.
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE, IN (intermedia, desde enero 2027, sin horas extra); Noche = N, E, E1, X. Se mantiene al pasar de
   día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.
@@ -507,8 +517,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   cambios oficiales que las horas extra sí contaban, caso Rojas.) **Esquinita fucsia** = acordado sin avalar (antes naranja; a pedido de Guillermo, 3/12, para no confundirlo con el ámbar).
   El admin, en la vista **A**, también ve en fucsia los acuerdos sin avalar (`cellMark` → `dacu` con `ACU_CELDAS`); los usuarios comunes no:
   así el azul le queda solo para lo que cada uno cambió a mano en su fila. NO muestra lo que los demás usuarios
-  cambiaron a mano (propios, CJ) mientras no pase a lo oficial. (En jefes, desde la etapa 2, la D sí muestra lo que cada uno
-  publicó en su fila; en cajeros se probó el 2/12 y Guillermo pidió dejarlo como antes: **no ponerlo acá**.) Esquinita fucsia = acordado entre los dos (falta
+  cambiaron a mano (propios, CJ) mientras no pase a lo oficial. (Se probó mostrarlo
+  el 2/12 y Guillermo pidió que no: **no ponerlo**; en jefes se sacó el 31/12.) Esquinita fucsia = acordado entre los dos (falta
   avalarlo), verde = avalado (pasado a lo oficial, autorizado, de palabra o publicado a mano por la División). En D se
   cambian turnos a mano igual que en A (ámbar hasta que la División toca ⬆ Publicar; ahí pasan a verde); tocar una celda de un cambio acordado abre Acordados filtrado a ese
   cambio (`abrirCeldaD`, `acuFiltro`, con "Ver todos") para pasarlo a lo oficial, imprimir el

@@ -360,6 +360,20 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   solo el cuadro); otro Ctrl + H lo cierra.
   **Avalar desde ahí** (a pedido de Guillermo, 22/12): al lado de "falta avalar" hay un botón **Avalar** (admin y División desde la etapa 2;
   `cd-avalar`), que hace lo mismo que "Pasar a lo oficial" de Acordados (`oficializarAcuerdo`); el cuadro sigue abierto y se actualiza.
+  **Anular lo avalado** (a pedido de Guillermo, 31/12): en "📜 Cambios del día", al lado de quién lo avaló hay un botón **Anular** (admin y División desde la
+  etapa 2; `cd-anular`, `sePuedeAnular`, `anularAvalado`) en los acordados pasados a lo oficial, los de palabra y los autorizados. Pide el motivo, lo oficial vuelve
+  a lo de antes (`vueltasDeAnular`: la `d` de `histCeldas`; si no se sabe, lo que dio cada uno; suma un renglón con `a: 4`), se sacan los propios iguales y a los dos les
+  llega "La División anuló tu cambio…, que estaba avalado" (si fue el admin, "Se anuló…"); al admin, quién fue. Queda `estado: "rechazado"` con
+  `rechazo = {motivo, por, t, anulado: 1, era}` (`esAnulado`, `estadoAntesDeAnular`) y en Acordados "✗ Anulado". No deja si después se volvió a cambiar alguno de
+  esos turnos o si alguno ya acordó otro cambio con ese turno (dice por qué). No necesita reglas nuevas.
+  **También lo hecho a mano o con doble clic** (a pedido de Guillermo, 31/12), solo desde "Cambios del día": como no tiene pedido, al anularlo se crea uno ya
+  anulado en `pedidos_*` (`pedidoDeMano`, id `mano_…`, `mano: 1`, `ts` = cuándo se publicó cada casillero; `manoAnulada` saca el renglón original).
+  El mismo botón está en Acordados (`botonAnular`, `bt-anular`) y en el cuadro del turno de la vista D, debajo de su renglón (`ponerBotonesAcuerdo`).
+  **Doble clic con un franco de por medio** (a pedido de Guillermo, 31/12): si uno trabaja y el otro tiene F, el que se queda con el franco le da uno de los suyos.
+  En el cartel del cambio sale "¿Qué franco le da X a Y?" con los días en que X tiene F e Y trabaja (`francosInterc`; los pasados no, salvo que el cambio sea de un día
+  pasado) y "Ninguno". Elegir un día lo cambia en el momento (`elegirFrancoInterc`), y ⬆ Publicar no sale sin elegir. Se publican los dos días juntos, el 🖨 Ticket lleva
+  los dos, y otro doble clic para deshacer vuelve también el franco (`deshacerFrancoInterc`, si no se publicó ni se recargó). "Anular" reconoce los dos días por la misma
+  hora de publicación y los turnos al revés, y anula los dos (`pedidoDeMano` con `tipo: "franco"`).
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE, IN (intermedia, desde enero 2027, sin horas extra); Noche = N, E, E1, X. Se mantiene al pasar de
   día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.

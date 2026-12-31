@@ -374,6 +374,10 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   pasado) y "Ninguno". Elegir un día lo cambia en el momento (`elegirFrancoInterc`), y ⬆ Publicar no sale sin elegir. Se publican los dos días juntos, el 🖨 Ticket lleva
   los dos, y otro doble clic para deshacer vuelve también el franco (`deshacerFrancoInterc`, si no se publicó ni se recargó). "Anular" reconoce los dos días por la misma
   hora de publicación y los turnos al revés, y anula los dos (`pedidoDeMano` con `tipo: "franco"`).
+  **Tu cambio fue confirmado** (a pedido de Guillermo, 31/12): si el dueño se había adelantado y ya tenía cargado en su fila ese mismo turno, al publicarlo el admin o la
+  División queda `ya: 1` en `publicadoPor` (`yaLoTenia`) y le llega "✅ Tu cambio del N fue confirmado: tenés X" en lugar de "Cambiaron tu turno".
+  **Doble clic solo en la D** (a pedido de Guillermo, 31/12): en la A se ve lo que cada uno cargó en su fila y, si los dos se habían adelantado, el doble clic lo daba vuelta
+  y descartaba lo de los dos (caso Ventriglia). En la A sale un cartelito que manda a la D.
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE, IN (intermedia, desde enero 2027, sin horas extra); Noche = N, E, E1, X. Se mantiene al pasar de
   día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.

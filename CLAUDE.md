@@ -90,6 +90,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   El código de la invitación es de 3 cifras (`codigoInvitacionLibre`, no repite uno existente; a pedido de Guillermo;
   en cajeros, las de Control VP siguen con el código largo).
   `EXTERNOS` en `index.html` quedó vacío (Valeria pasó a invitación).
+  **Ven solo lo oficial** (a pedido de Guillermo, 31/12, por Caja Central; `soloOficial`, dentro de `veCambiosAjenos`): la inicial más lo avalado por la
+  División o el admin, esto último en verde. No ven lo que cada uno cargó en su fila, ni los acordados sin avalar, ni los pedidos (en Cambios se lo
+  explica). El invitado que es de la División sigue igual, con su vista D. Es lo que muestra la app: las reglas de Firebase no cambiaron. Prueba: `node pruebas/invitado.js`.
 - **Fila propia vs. ajena**: cada uno cambia solo **su propia fila** (desde el 17/12; el admin y la División, cualquiera). Solo
   lo de **su propia fila** se publica para todos (colección `propios_cajeros`, doc
   `<mes>_<legajo>`, días como `d0`, `d1`…). (Antes del 17/12 lo de filas ajenas quedaba solo en ese celular.)

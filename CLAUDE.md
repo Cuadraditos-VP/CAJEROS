@@ -511,8 +511,8 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   cambios oficiales que las horas extra sí contaban, caso Rojas.) **Esquinita fucsia** = acordado sin avalar (antes naranja; a pedido de Guillermo, 3/12, para no confundirlo con el ámbar).
   El admin, en la vista **A**, también ve en fucsia los acuerdos sin avalar (`cellMark` → `dacu` con `ACU_CELDAS`); los usuarios comunes no:
   así el azul le queda solo para lo que cada uno cambió a mano en su fila. NO muestra lo que los demás usuarios
-  cambiaron a mano (propios, CJ) mientras no pase a lo oficial. (En jefes, desde la etapa 2, la D sí muestra lo que cada uno
-  publicó en su fila; en cajeros se probó el 2/12 y Guillermo pidió dejarlo como antes: **no ponerlo acá**.) Esquinita fucsia = acordado entre los dos (falta
+  cambiaron a mano (propios, CJ) mientras no pase a lo oficial. (Se probó mostrarlo
+  el 2/12 y Guillermo pidió que no: **no ponerlo**; en jefes se sacó el 31/12.) Esquinita fucsia = acordado entre los dos (falta
   avalarlo), verde = avalado (pasado a lo oficial, autorizado, de palabra o publicado a mano por la División). En D se
   cambian turnos a mano igual que en A (ámbar hasta que la División toca ⬆ Publicar; ahí pasan a verde); tocar una celda de un cambio acordado abre Acordados filtrado a ese
   cambio (`abrirCeldaD`, `acuFiltro`, con "Ver todos") para pasarlo a lo oficial, imprimir el

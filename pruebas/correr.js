@@ -2932,6 +2932,11 @@ function chequear(nombre, cond, detalle) {
       chequear("arranca con los turnos de siempre (T3, TE, E, E1, X)", ["T3","TE","E","E1","X"].every(c => ini.includes(c)) && ini.length === 5, ini);
       chequear("las reglas de siempre: E el domingo 2, el feriado igual que el domingo", await AH.evaluate(() => { const t = tablaHoras();
         return t.E.do === OT_DEFAULT.E.do && t.E.fer === t.E.do && t.T3.lu === OT_DEFAULT.T3.lu; }));
+      if (html.includes("HORAS_EXCEPCION")) {
+        const ex = await AH.evaluate(() => { const h = (c, mes, dia) => horasDe(c, mesInfo(mes), [], dia - 1);
+          return [h("E1", "2026-12", 30), h("X", "2026-12", 30), h("E", "2026-12", 30), h("T3", "2026-12", 30), h("E1", "2026-12", 29), h("X", "2026-12", 29), h("E1", "2027-01", 30), h("X", "2026-12", 16), h("E1", "2026-12", 23), h("X", "2026-12", 23), h("E", "2026-12", 23)]; });
+        chequear("solo el 23/12 y el 30/12/2026 la E1 vale 4 h y la X 3,5 h (los demás turnos y días, lo de siempre)", ex.join() === "4,3.5,2,2.5,2,3,2,3,4,3.5,2", ex);
+      }
       await AH.evaluate(() => { const i = document.querySelector('#horasTabla tr[data-ct="E"] input[data-k="lu"]'); i.value = "3,5"; i.dispatchEvent(new Event("change", { bubbles: true })); });
       chequear("cambiar un valor (con coma) cambia el cálculo", await AH.evaluate(() => tablaHoras().E.lu === 3.5));
       await AH.evaluate(() => document.querySelector('#horasTabla tr[data-ct="X"] .horas-quitar').click());

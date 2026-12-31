@@ -32,7 +32,7 @@ module.exports = async function (chequear, fotos) {
       const p = await be.celular(browser, URL, uid, null, errores, {});
       await p.setViewportSize({ width: 1300, height: 800 });
       await p.addInitScript(() => { window.__cartelYa = 1; });
-      await p.evaluate(([k, v]) => { localStorage.setItem(k, v); localStorage.setItem("cajInvNombre", "Caja Central"); localStorage.setItem(PROP_PREF + "NovedadLogo2", "1"); }, [YOKEY, id]);
+      await p.evaluate(([k, v, nom]) => { localStorage.setItem(k, v); localStorage.setItem(nom, "Caja Central"); localStorage.setItem(PROP_PREF + "NovedadLogo2", "1"); }, [YOKEY, id, YOKEY.replace("Yo", "InvNombre")]);
       await p.reload(); await wait(4500); return p;
     };
     const [PI, PD, PC] = await Promise.all([abrir("uInvA", "inv-111"), abrir("uInvB", "inv-222"), abrir("uInvC", D.id)]);
@@ -52,7 +52,7 @@ module.exports = async function (chequear, fotos) {
     const b = await PI.evaluate(() => { setPedidosMode(true); const r = { txt: document.getElementById("bancoDia").innerText, cant: [...document.querySelectorAll("#bancoCal .bc-cant")].filter(x => x.textContent !== "·").length,
       yo: document.getElementById("yoOverlay").classList.contains("open"), lab: document.getElementById("pedidosLabel").textContent }; return r; });
     if (fotos) await PI.screenshot({ path: path.join(fotos, "inv_banco.png") });
-    chequear("invitado: en Cambios no hay propuestas y se lo explica, sin pedirle quién es", /solo para los cajeros/.test(b.txt) && !b.cant && !b.yo && b.lab === "Caja Central", b);
+    chequear("invitado: en Cambios no hay propuestas y se lo explica, sin pedirle quién es", /son solo para los/.test(b.txt) && !b.cant && !b.yo && b.lab === "Caja Central", b);
     await PI.evaluate(() => setPedidosMode(false));
     if (fotos) await PI.screenshot({ path: path.join(fotos, "inv_grilla.png") });
 

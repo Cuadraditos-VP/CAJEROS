@@ -365,6 +365,11 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   **También lo hecho a mano o con doble clic** (a pedido de Guillermo, 31/12), solo desde "Cambios del día": como no tiene pedido, al anularlo se crea uno ya
   anulado en `pedidos_*` (`pedidoDeMano`, id `mano_…`, `mano: 1`, `ts` = cuándo se publicó cada casillero; `manoAnulada` saca el renglón original).
   El mismo botón está en Acordados (`botonAnular`, `bt-anular`) y en el cuadro del turno de la vista D, debajo de su renglón (`ponerBotonesAcuerdo`).
+  **Doble clic con un franco de por medio** (a pedido de Guillermo, 31/12): si uno trabaja y el otro tiene F, el que se queda con el franco le da uno de los suyos.
+  En el cartel del cambio sale "¿Qué franco le da X a Y?" con los días en que X tiene F e Y trabaja (`francosParaDar`; los pasados no, salvo que el cambio sea de un día
+  pasado) y "Ninguno". Elegir un día lo cambia en el momento (`elegirFrancoInterc`), y ⬆ Publicar no sale sin elegir. Se publican los dos días juntos, el 🖨 Ticket lleva
+  los dos, y otro doble clic para deshacer vuelve también el franco (`deshacerFrancoInterc`, si no se publicó ni se recargó). "Anular" reconoce los dos días por la misma
+  hora de publicación y los turnos al revés, y anula los dos (`pedidoDeMano` con `tipo: "franco"`).
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE, IN (intermedia, desde enero 2027, sin horas extra); Noche = N, E, E1, X. Se mantiene al pasar de
   día con las flechitas. En el celular no aparece ni filtra. Jefes y máquinas tienen otros turnos: si lo piden, va con sus propias listas.

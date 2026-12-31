@@ -3129,11 +3129,53 @@ function chequear(nombre, cond, detalle) {
             document.body.classList.remove("imprimiendo-ticket"); return t ? t.innerText : ""; }, sw.di);
           chequear("el 🖨 Ticket del casillero intercambiado también sale con los dos", (tk2.match(/Firma/g) || []).length === 2 &&
             tk2.indexOf(sw.ca + " → " + sw.cb) >= 0 && tk2.indexOf(sw.cb + " → " + sw.ca) >= 0, tk2);
+          if (html.includes("function francosParaDar")) await AV.evaluate(() => { const b = document.querySelector('#intercFranco button[data-d2="-1"]'); if (b) b.click(); });
           await AV.evaluate(() => { window.confirm = () => true; document.getElementById("intercPublicar").click(); }); await wait(2500);
           chequear("y ⬆ Publicar del cartel lo pasa a lo oficial", await AV.evaluate(([di, ca, cb]) => (ORIGINAL_CODES[1] || [])[di] === cb && (ORIGINAL_CODES[2] || [])[di] === ca &&
             !document.getElementById("intercOverlay").classList.contains("open"), [sw.di, sw.ca, sw.cb]));
         } else {
           await AV.evaluate(() => { window.confirm = () => true; document.getElementById("btnPublish").click(); }); await wait(2500);
+        }
+        // Doble clic con un franco de por medio: el que se lo queda le da uno de los suyos, y se publica, imprime y anula todo junto (31/12)
+        if (html.includes("function francosParaDar")) {
+          const PG = AV, I = [1, 2];
+          const fr = await PG.evaluate(([a, b]) => { document.querySelectorAll(".palette-overlay.open").forEach(o => o.classList.remove("open"));
+            for (let d = 0; d < DAYS; d++) for (const [x, y] of [[a, b], [b, a]]) if (trabaja(codesFor(x)[d]) && codesFor(y)[d] === "F" && !esDiaCerrado(d)
+              && !acuerdosPendientesEn(x, d).length && !acuerdosPendientesEn(y, d).length && francosParaDar(x, y, d).length >= 2) return { d, da: x, rec: y, t: codesFor(x)[d], dias: francosParaDar(x, y, d) }; return null; }, I);
+          chequear("(franco) hay un día para probar", !!fr);
+          if (fr) {
+            const [e1, e2] = fr.dias, dobleF = () => PG.evaluate(([pi, d]) => { const td = document.querySelector('#groupCards td[data-pi="' + pi + '"][data-di="' + d + '"], #scheduleWrap td[data-pi="' + pi + '"][data-di="' + d + '"]');
+              for (let i = 0; i < 2; i++) td.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); }, [fr.da, fr.d]);
+            const verF = () => PG.evaluate(([x, y, ds]) => ds.map(d => codesFor(x)[d] + "/" + codesFor(y)[d]).join(" "), [fr.da, fr.rec, [fr.d, e1.d, e2.d]]);
+            const ofiF = () => PG.evaluate(([x, y, ds]) => ds.map(d => (ORIGINAL_CODES[x][d] || "") + "/" + (ORIGINAL_CODES[y][d] || "")).join(" "), [fr.da, fr.rec, [fr.d, e1.d, e2.d]]);
+            const eligeF = d => PG.evaluate(d => document.querySelector('#intercFranco button[data-d2="' + d + '"]').click(), d);
+            const antesF = await verF(), antesO = await ofiF();
+            await dobleF(); await wait(600);
+            await PG.evaluate(() => { window.confirm = () => true; document.getElementById("intercPublicar").click(); }); await wait(1200);
+            const sinElegir = await PG.evaluate(() => document.getElementById("intercLista").innerText);
+            chequear("si uno se queda con el franco, no publica hasta elegir qué franco le da", /¿Qué franco le da/.test(sinElegir) && /Elegí uno antes/.test(sinElegir) && (await ofiF()) === antesO, sinElegir);
+            await eligeF(e1.d); await wait(200); const v1 = await verF();
+            await eligeF(e2.d); await wait(200); const v2 = await verF();
+            const [q0, q1, q2] = antesF.split(" ");
+            chequear("al elegir el día cambia también ese franco, y al elegir otro vuelve el primero", v1 === "F/" + fr.t + " " + e1.t + "/F " + q2 && v2 === "F/" + fr.t + " " + q1 + " " + e2.t + "/F", { antesF, v1, v2 });
+            const tkF = await PG.evaluate(() => { window.print = () => {}; document.getElementById("intercTicket").click(); const t = document.getElementById("ticketPrint"); document.body.classList.remove("imprimiendo-ticket"); return t ? t.innerText : ""; });
+            chequear("el ticket lleva los dos días y las dos firmas", (tkF.match(/Firma/g) || []).length === 2 && tkF.includes(fr.t + " → F") && tkF.includes("F → " + e2.t), tkF);
+            // Deshacerlo con otro doble clic vuelve los dos días
+            await PG.evaluate(() => document.getElementById("intercLuego").click()); await wait(300);
+            await dobleF(); await wait(700);
+            chequear("otro doble clic deshace el cambio y también el franco que se había dado", (await verF()) === antesF, { antesF, ahora: await verF() });
+            await PG.evaluate(() => document.querySelectorAll(".palette-overlay.open").forEach(o => o.classList.remove("open")));
+            await dobleF(); await wait(600); await eligeF(e2.d); await wait(200);
+            await PG.evaluate(() => { window.confirm = () => true; document.getElementById("intercPublicar").click(); }); await wait(2500);
+            const pubF = await ofiF();
+            chequear("⬆ Publicar pasa a lo oficial los dos días de los dos", pubF.split(" ")[0] === "F/" + fr.t && pubF.split(" ")[2] === e2.t + "/F", pubF);
+            const anF = await PG.evaluate(async ([d, n]) => { abrirCambiosDia(d);
+              const f = [...document.querySelectorAll("#cambiosDiaLista .cd-fila")].filter(x => x.innerText.includes(n) && x.querySelector(".cd-anular")).pop();
+              const op = window.prompt, oa = window.alert; let preg = "", av = ""; window.prompt = t => { preg = t; return "Prueba de franco"; }; window.alert = t => { av = t; };
+              if (f) f.querySelector(".cd-anular").click(); await new Promise(r => setTimeout(r, 3000)); window.prompt = op; window.alert = oa;
+              document.getElementById("closeCambiosDia").click(); return { hay: !!f, preg, av }; }, [e2.d, await PG.evaluate(pi => people[pi].name, fr.da)]);
+            chequear("al anularlo (desde cualquiera de los dos días) vuelven los dos días juntos", anF.hay && (anF.preg.match(/→/g) || []).length === 4 && (await ofiF()) === antesO, { anF, antesO, ahora: await ofiF() });
+          }
         }
         const hs = await AV.evaluate(([a, di]) => ((docMesOficial(currentMes).histCeldas || {})[a + ":" + di] || []).slice(-1)[0] || null, [sw.a, sw.di]);
         chequear("al publicarlo, la historia del casillero guarda con quién cambió", !!hs && String(hs.con) === String(sw.b), hs);
@@ -3158,7 +3200,7 @@ function chequear(nombre, cond, detalle) {
           // sin fecha ni descripción: solo quién lo publicó, abajo
           const fCambio = cd.filas.find(f => (f.match(/PRUEBA/g) || []).length === 2) || "";
           chequear("\"Cambios del día\" junta el intercambio en un solo renglón con los dos",
-            cd.vis && /Administrador\s*$/.test(fCambio) && !/Cambio ·/.test(fCambio) && cd.filas.filter(f => (f.match(/PRUEBA/g) || []).length === 2).length === 1, cd);
+            cd.vis && /Administrador( Anular)?\s*$/.test(fCambio) && !/Cambio ·/.test(fCambio) && cd.filas.filter(f => (f.match(/PRUEBA/g) || []).length === 2).length === 1, cd);
           // ← → con el cuadro abierto pasan de día (y el cuadro sigue abierto)
           await AV.evaluate(di => { document.querySelectorAll(".palette-overlay.open").forEach(o => o.classList.remove("open"));
             selectedDay = di; refreshAfterEdit(); document.getElementById("btnCambiosDia").click(); }, sw.di);

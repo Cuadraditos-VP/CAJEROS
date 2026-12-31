@@ -3107,7 +3107,7 @@ function chequear(nombre, cond, detalle) {
       // Intercambio con doble clic en dos filas filtradas (12/12): al publicar queda "Cambió con X · lo avaló Y" (solo cajeros: el filtro es de acá)
       if (await AV.evaluate(() => !!document.getElementById("filtroNom1"))) {
         await AV.setViewportSize({ width: 1300, height: 800 }); await wait(500);
-        const vistaAntes = await AV.evaluate(() => { const v = viewMode; viewMode = "division"; rebuildDMarks(); refreshAfterEdit(); return v; });   // el doble clic es solo en la D
+        const vistaAntes = await AV.evaluate(() => { const v = viewMode; ponerVista("division"); refreshAfterEdit(); return v; });   // el doble clic es solo en la D
         const sw = await AV.evaluate(() => {
           const celda = (pi, d) => document.querySelector('#groupCards td[data-pi="' + pi + '"][data-di="' + d + '"]');
           const d = [...Array(DAYS).keys()].reverse().find(d => (codesFor(1)[d] || "") !== (codesFor(2)[d] || "") && puedeEditar(1, d) && puedeEditar(2, d) &&
@@ -3193,7 +3193,7 @@ function chequear(nombre, cond, detalle) {
           openShiftPicker(1, di); const t = document.getElementById("shiftIni").innerText; closeShiftPicker(); viewMode = antes; return t;
         }, sw.di);
         chequear("en la D dice \"con … · quién lo avaló\"", /con PRUEBA.+ · Administrador/.test(hv2), hv2);
-        await AV.evaluate(v => { viewMode = v; refreshAfterEdit(); }, vistaAntes);
+        await AV.evaluate(v => { ponerVista(v); refreshAfterEdit(); }, vistaAntes);
         if (html.includes('id="btnCambiosDia"')) {
           // 📜 Cambios del día: el intercambio va en un solo renglón con las dos personas
           const cd = await AV.evaluate(di => {

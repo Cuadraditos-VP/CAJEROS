@@ -366,7 +366,7 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   anulado en `pedidos_*` (`pedidoDeMano`, id `mano_…`, `mano: 1`, `ts` = cuándo se publicó cada casillero; `manoAnulada` saca el renglón original).
   El mismo botón está en Acordados (`botonAnular`, `bt-anular`) y en el cuadro del turno de la vista D, debajo de su renglón (`ponerBotonesAcuerdo`).
   **Doble clic con un franco de por medio** (a pedido de Guillermo, 31/12): si uno trabaja y el otro tiene F, el que se queda con el franco le da uno de los suyos.
-  En el cartel del cambio sale "¿Qué franco le da X a Y?" con los días en que X tiene F e Y trabaja (`francosParaDar`; los pasados no, salvo que el cambio sea de un día
+  En el cartel del cambio sale "¿Qué franco le da X a Y?" con los días en que X tiene F e Y trabaja (`francosInterc`; los pasados no, salvo que el cambio sea de un día
   pasado) y "Ninguno". Elegir un día lo cambia en el momento (`elegirFrancoInterc`), y ⬆ Publicar no sale sin elegir. Se publican los dos días juntos, el 🖨 Ticket lleva
   los dos, y otro doble clic para deshacer vuelve también el franco (`deshacerFrancoInterc`, si no se publicó ni se recargó). "Anular" reconoce los dos días por la misma
   hora de publicación y los turnos al revés, y anula los dos (`pedidoDeMano` con `tipo: "franco"`).

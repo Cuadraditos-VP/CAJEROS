@@ -11598,7 +11598,7 @@
     // en el momento sin ir al botón de arriba (a pedido de Guillermo, 14/12). Devuelve false si no hay nada que publicar.
     let intercPend = null;
     // Francos que "da" le puede dar a "rec": días en que da tiene F y rec trabaja (los que ya pasaron no, salvo que el cambio sea de un día pasado)
-    function francosParaDar(da, rec, di) {
+    function francosInterc(da, rec, di) {
       const out = [];
       for (let d = 0; d < DAYS; d++) {
         if (d === di || esDiaCerrado(d) || (diaPasado(d) && !diaPasado(di))) continue;
@@ -11665,7 +11665,7 @@
         fila(a, ca, cb) + fila(b, cb, ca) + '</div><div id="intercFranco"></div>';
       // Uno de los dos se queda con el franco del otro: le tiene que dar uno de los suyos (a pedido de Guillermo, 31/12)
       const da = cb === "F" && trabaja(ca) ? a : ca === "F" && trabaja(cb) ? b : -1;
-      if (da >= 0) { intercPend.da = da; intercPend.rec = da === a ? b : a; intercPend.dias = francosParaDar(da, intercPend.rec, di); }
+      if (da >= 0) { intercPend.da = da; intercPend.rec = da === a ? b : a; intercPend.dias = francosInterc(da, intercPend.rec, di); }
       pintarFrancoInterc();
       const btn = document.getElementById("intercPublicar");
       btn.disabled = false; btn.textContent = "⬆ Publicar";

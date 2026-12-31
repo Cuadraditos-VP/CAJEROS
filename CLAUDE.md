@@ -361,7 +361,9 @@ errores de JavaScript. Si agregás algo importante, sumale una prueba (y copiala
   a lo de antes (`vueltasDeAnular`: la `d` de `histCeldas`; si no se sabe, lo que dio cada uno; suma un renglón con `a: 4`), se sacan los propios iguales y a los dos les
   llega "La División anuló tu cambio…, que estaba avalado" (si fue el admin, "Se anuló…"); al admin, quién fue. Queda `estado: "rechazado"` con
   `rechazo = {motivo, por, t, anulado: 1, era}` (`esAnulado`, `estadoAntesDeAnular`) y en Acordados "✗ Anulado". No deja si después se volvió a cambiar alguno de
-  esos turnos o si alguno ya acordó otro cambio con ese turno (dice por qué). Lo publicado a mano no tiene Anular. No necesita reglas nuevas.
+  esos turnos o si alguno ya acordó otro cambio con ese turno (dice por qué). No necesita reglas nuevas.
+  **También lo hecho a mano o con doble clic** (a pedido de Guillermo, 31/12), solo desde "Cambios del día": como no tiene pedido, al anularlo se crea uno ya
+  anulado en `pedidos_*` (`pedidoDeMano`, id `mano_…`, `mano: 1`, `ts` = cuándo se publicó cada casillero; `manoAnulada` saca el renglón original).
   El mismo botón está en Acordados (`botonAnular`, `bt-anular`) y en el cuadro del turno de la vista D, debajo de su renglón (`ponerBotonesAcuerdo`).
   **Filtro Tarde / Noche** (solo cajeros, a pedido de Guillermo, 9/12): en esa vista, en la PC (≥760px), la barra de arriba tiene
   Tarde · Noche (`#diaFiltro`, `FILTRO_DIA`, `filtroDia`; desde el 13/12 el botón activo dice "Todos" y al tocarlo vuelve a todos): Tarde = MD, MS, T3, T, TE, IN (intermedia, desde enero 2027, sin horas extra); Noche = N, E, E1, X. Se mantiene al pasar de
